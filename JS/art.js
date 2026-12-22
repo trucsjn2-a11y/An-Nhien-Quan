@@ -1,6 +1,84 @@
 (()=>{
-const paths={shop:'M4 9h16l-2 12H6z M8 10V6a4 4 0 0 1 8 0v4',import:'M3 7l9-4 9 4v13H3z M3 7l9 4 9-4 M12 11v9 M8 5l9 4',vip:'M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8z M4 20h16',wardrobe:'M9 3l3 3 3-3 3 6-3 3 5 9H4l5-9-3-3z',decor:'M3 11h18v8H3z M5 11V7q0-3 3-3h8q3 0 3 3v4 M5 19v2 M19 19v2 M12 11v8',life:'M3 11l9-8 9 8 M5 10v11h14V10 M10 21v-7h4v7',upgrade:'M3 12l9-9 9 9 M6 11v10h12V11 M12 18V9 M9 12l3-3 3 3',ledger:'M4 4h7q1 0 1 2 0-2 2-2h6v16h-6q-2 0-2 1-1-1-2-1H4z M12 6v14 M6 8h3 M15 8h3 M6 12h3 M15 12h3',guest:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M4 21v-3a8 8 0 0 1 16 0v3z',rack:'M12 7q-3-1-2-3 1-3 4-1 2 2-2 5v2l9 6q2 2-1 3H4q-3-1-1-3l9-6',quest:'M6 3h12v18H6z M9 7h6 M9 11h6 M9 15h4',settings:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M18 6l-2 2 M8 16l-2 2 M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12 M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4'};
-const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-document.querySelectorAll('.nav button').forEach(b=>b.querySelector('.nav-ico').innerHTML=icon(b.dataset.tab));document.querySelectorAll('.hud-rail .side-btn').forEach((b,i)=>b.querySelector('span').innerHTML=icon(['guest','rack','quest','ledger'][i]));document.querySelectorAll('.top-actions [data-tab]').forEach(b=>b.querySelector('span').innerHTML=icon(b.dataset.tab==='life'?'quest':'ledger'));document.getElementById('settings').innerHTML=icon('settings');
-const log=document.createElement('div');log.className='art-log';log.setAttribute('aria-live','polite');document.getElementById('shop').append(log);const update=()=>{log.textContent=document.getElementById('sceneNotice').textContent};new MutationObserver(update).observe(document.getElementById('sceneNotice'),{childList:true,subtree:true,characterData:true});update();
+const V='?v=2.25.0';
+const map={
+ shop:'ico_shop',
+ import:'ico_import',
+ warehouse:'ico_warehouse',
+ vip:'ico_vip',
+ wardrobe:'ico_warehouse',
+ decor:'ico_decor',
+ life:'ico_life',
+ calendar:'ico_calendar',
+ upgrade:'ico_decor',
+ ledger:'ico_ledger',
+ guest:'ico_shop',
+ rack:'ico_rack',
+ quest:'ico_quest',
+ settings:'ico_settings',
+ sound:'ico_sound',
+ day:'ico_day',
+ cash:'ico_cash',
+ rep:'ico_rep',
+ energy:'ico_energy'
+};
+const ico=(k,cls='')=>`<img class="ui-ico${cls?' '+cls:''}" src="Assets/ui/${map[k]||'ico_shop'}.webp${V}" alt="" draggable="false" aria-hidden="true">`;
+
+document.querySelectorAll('.nav button').forEach(b=>{
+ const el=b.querySelector('.nav-ico');
+ if(el)el.innerHTML=ico(b.dataset.tab,'ui-ico-nav');
+});
+document.querySelectorAll('.hud-rail .side-btn').forEach((b,i)=>{
+ const el=b.querySelector('span');
+ if(el)el.innerHTML=ico(['guest','rack','quest','ledger'][i],'ui-ico-rail');
+});
+document.querySelectorAll('.top-actions [data-tab]').forEach(b=>{
+ const el=b.querySelector('span');
+ if(el)el.innerHTML=ico(b.dataset.tab==='life'?'quest':'ledger','ui-ico-top');
+});
+const st=document.getElementById('settings');
+if(st)st.innerHTML=ico('settings','ui-ico-round');
+const snd=document.getElementById('soundToggle');
+if(snd&&!snd.querySelector('.ui-ico'))snd.innerHTML=ico('sound','ui-ico-round');
+
+// Inject hand-painted game icons into top HUD resource plates
+const metricIcons=['day','cash','rep','energy'];
+document.querySelectorAll('.top-metrics .metric').forEach((m,i)=>{
+ if(m.querySelector('.metric-ico'))return;
+ const k=metricIcons[i];
+ if(!k)return;
+ const wrap=document.createElement('div');
+ wrap.className='metric-body';
+ while(m.firstChild)wrap.appendChild(m.firstChild);
+ const ic=document.createElement('span');
+ ic.className='metric-ico';
+ ic.innerHTML=ico(k,'ui-ico-metric');
+ m.append(ic,wrap);
+});
+
+// Live glowing Energy progress bar inside #energyMetric
+const em=document.getElementById('energyMetric');
+const te=document.getElementById('topEnergy');
+if(em&&te&&!em.querySelector('.energy-bar')){
+ const bar=document.createElement('div');
+ bar.className='energy-bar';
+ bar.innerHTML='<i class="energy-fill"></i>';
+ const mb=em.querySelector('.metric-body')||em;
+ mb.appendChild(bar);
+ const syncEnergy=()=>{
+  const pct=Math.max(0,Math.min(100,parseInt(te.textContent,10)||0));
+  const fill=bar.querySelector('.energy-fill');
+  if(fill)fill.style.width=pct+'%';
+  em.classList.toggle('is-low-energy',pct<=25);
+ };
+ new MutationObserver(syncEnergy).observe(te,{childList:true,subtree:true,characterData:true});
+ syncEnergy();
+}
+
+const log=document.createElement('div');
+log.className='art-log';
+log.setAttribute('aria-live','polite');
+document.getElementById('shop').append(log);
+const update=()=>{log.textContent=document.getElementById('sceneNotice').textContent};
+new MutationObserver(update).observe(document.getElementById('sceneNotice'),{childList:true,subtree:true,characterData:true});
+update();
 })();

@@ -1,0 +1,1738 @@
+/* ==========================================================================
+   An Nhiên Boutique v2.24.0 — Đèn Lồng & Sổ Lụa Boutique (Handcrafted Game UI)
+   Warm Mahogany Lantern HUD + Tactile Cream-Silk Lookbook & Order Ledger
+   ========================================================================== */
+:root{
+  --bg:#211410 !important;
+  --panel:#f7eedf !important;
+  --paper:#fffaf0 !important;
+  --line:#dcc39e !important;
+  --ink:#2f1d15 !important;
+  --muted:#75594a !important;
+  --gold:#b87d32 !important;
+  --rose:#c25b65 !important;
+  --green:#2f7d57 !important;
+
+  --wood-top:#3d251d;
+  --wood-mid:#2c1a14;
+  --wood-deep:#1c100c;
+  --brass:#d9a962;
+  --brass-bright:#f7dba4;
+  --brass-dark:#8e5e25;
+  --silk:#faf2e4;
+  --silk-deep:#f0e2ca;
+  --card-ivory:#fffbf3;
+  --terracotta:#c45c63;
+  --terracotta-soft:rgba(196,92,99,.13);
+  --font-sans:"Be Vietnam Pro","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-serif:"Playfair Display",Georgia,"Times New Roman",serif;
+}
+
+/* Warm Lantern-Lit Wood Backdrop */
+html,body{
+  font-family:var(--font-sans) !important;
+  color:var(--ink) !important;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(235,168,88,.20) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 15% 100%, rgba(196,92,99,.12) 0%, transparent 55%),
+    linear-gradient(180deg, #281813 0%, #190e0b 100%) !important;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,.brand h1,.section-head h2,.panel-title h2,.modal-head h2,.upgrade-card h3,.story-title{
+  font-family:var(--font-serif) !important;
+  letter-spacing:.01em;
+}
+
+*{scrollbar-width:thin;scrollbar-color:rgba(184,125,50,.45) transparent}
+*::-webkit-scrollbar{width:7px;height:7px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(184,125,50,.40);border-radius:99px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(184,125,50,.65)}
+
+.app{padding:10px 14px !important;gap:10px !important}
+
+/* ==========================================================================
+   1. SCULPTED MAHOGANY & BRASS TOP HUD BAR
+   ========================================================================== */
+header.top,
+body:has(#shop:not([hidden])) header.top{
+  background:linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 100%) !important;
+  border:1.5px solid rgba(217,169,98,.55) !important;
+  border-radius:16px !important;
+  padding:7px 14px !important;
+  color:#fdf4e4 !important;
+  box-shadow:inset 0 1px 0 rgba(255,236,202,.20), 0 8px 22px rgba(0,0,0,.42) !important;
+}
+
+.brand.is-profile-btn{
+  padding:3px 12px 3px 4px;
+  border-radius:999px;
+  background:rgba(255,238,208,.07);
+  border:1px solid rgba(217,169,98,.28);
+  transition:all .16s ease;
+}
+.brand.is-profile-btn:hover{
+  background:rgba(247,219,164,.16);
+  border-color:var(--brass-bright);
+}
+.brand.is-profile-btn.active{
+  background:linear-gradient(135deg, rgba(247,219,164,.26), rgba(196,92,99,.24));
+  border-color:var(--brass-bright);
+}
+.brand-mark{
+  width:46px !important;
+  height:46px !important;
+  border:2.5px solid var(--brass-bright) !important;
+  box-shadow:0 0 0 2px #5c3720, 0 4px 12px rgba(0,0,0,.45) !important;
+  background:#4a2f24 !important;
+}
+.brand h1{
+  font-size:21px !important;
+  font-weight:700 !important;
+  color:#fff5e4 !important;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.brand-tag{
+  font-family:var(--font-sans) !important;
+  font-size:10px !important;
+  font-weight:700 !important;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:2px 8px !important;
+  border-radius:999px !important;
+  background:linear-gradient(180deg, #f6daa2, #d8a258) !important;
+  border:1px solid #fff3d6 !important;
+  color:#341c11 !important;
+}
+.brand p{color:#d8bda2 !important;font-size:11px !important}
+
+/* Brass Stat Capsules */
+.top-metrics{gap:8px !important}
+.metric{
+  background:linear-gradient(180deg, #21130e 0%, #170d09 100%) !important;
+  border:1px solid rgba(217,169,98,.38) !important;
+  border-radius:12px !important;
+  padding:5px 14px !important;
+  min-width:90px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45) !important;
+}
+.metric small{
+  font-size:9.5px !important;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:#cfb294 !important;
+}
+.metric b{font-size:15px !important;font-weight:700 !important;color:var(--brass-bright) !important}
+.metric-energy b{color:#9ce0b5 !important}
+
+/* Top Action Buttons (Hide duplicate Nhiệm vụ in header; Đời sống tab covers it) */
+.top-actions{gap:7px !important}
+.top-actions [data-tab="life"]{display:none !important}
+.top-actions .side-btn,
+.top-actions .round{
+  background:linear-gradient(180deg, #4b2f24 0%, #331e17 100%) !important;
+  border:1px solid rgba(217,169,98,.48) !important;
+  color:var(--brass-bright) !important;
+  border-radius:12px !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,210,.15), 0 2px 0 #1b0f0b !important;
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  transition:all .15s ease;
+}
+.top-actions .side-btn{height:38px;padding:0 13px !important;font-size:12px !important;font-weight:600;min-width:auto !important}
+.top-actions .round{width:38px;height:38px;padding:0 !important}
+.top-actions .side-btn span{display:inline-flex !important;align-items:center}
+.top-actions .side-btn svg,.top-actions .round svg{width:18px !important;height:18px !important}
+.top-actions .side-btn:hover,.top-actions .round:hover{
+  background:linear-gradient(180deg, #5e3b2c 0%, #3f251c 100%) !important;
+  border-color:var(--brass-bright) !important;
+  transform:translateY(-1px);
+}
+
+/* ==========================================================================
+   2. CENTERED SCULPTED FLOATING GAME DOCK (BOTTOM NAV)
+   ========================================================================== */
+main>.nav,
+body:has(#shop:not([hidden])) main>.nav{
+  width:min(960px, 100%) !important;
+  margin:0 auto !important;
+  background:linear-gradient(180deg, #3c241c 0%, #261610 100%) !important;
+  border:1.5px solid rgba(217,169,98,.58) !important;
+  border-radius:18px !important;
+  padding:6px 8px !important;
+  gap:6px !important;
+  box-shadow:inset 0 1px 0 rgba(255,238,206,.20), 0 10px 26px rgba(0,0,0,.48) !important;
+}
+
+.nav button{
+  height:52px !important;
+  border-radius:13px !important;
+  background:rgba(255,236,204,.04) !important;
+  border:1px solid transparent !important;
+  color:#e4cab0 !important;
+  font-weight:600 !important;
+  font-size:12px !important;
+  gap:3px !important;
+  box-shadow:none !important;
+  transition:all .16s ease !important;
+}
+.nav button:before,.nav button:after{display:none !important}
+.nav button .nav-ico{color:currentColor !important;filter:none !important}
+.nav button .nav-ico svg{width:20px !important;height:20px !important;filter:none !important}
+.nav button:hover:not(.active){
+  background:rgba(247,219,164,.12) !important;
+  color:#fff6e6 !important;
+  border-color:rgba(217,169,98,.32) !important;
+}
+/* Active tab = Warm Cream-Gold Sculpted Medallion! */
+.nav button.active{
+  background:linear-gradient(180deg, #fff5e1 0%, #ebd1a3 100%) !important;
+  border:1.5px solid #fffaf0 !important;
+  color:#351e13 !important;
+  font-weight:700 !important;
+  box-shadow:0 3px 0 var(--brass-dark), 0 6px 16px rgba(0,0,0,.35) !important;
+  transform:translateY(-1px);
+}
+.nav button.active .nav-ico{color:#7c471b !important}
+
+/* ==========================================================================
+   3. SHOP SCENE + HANDCRAFTED CREAM-SILK ORDER BOOK (#salesPanel)
+   ========================================================================== */
+body:has(#shop:not([hidden])) main>#shop{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+#shop .shop-layout{gap:12px !important;grid-template-columns:minmax(0,1fr) 330px !important}
+
+/* Wooden Brass Showcase Frame around the Boutique Scene */
+#shop .scene-wrap{background:transparent !important;border-radius:18px !important}
+#shop #scene,.scene{
+  border:2px solid rgba(217,169,98,.65) !important;
+  border-radius:18px !important;
+  box-shadow:inset 0 0 0 2px rgba(42,24,18,.6), 0 12px 32px rgba(0,0,0,.52) !important;
+}
+
+/* Remove duplicate floating buttons on desktop (keep ONLY Giá treo!) */
+@media(min-width:900px){
+  .hud-rail .side-btn:nth-child(1),
+  .hud-rail .side-btn:nth-child(3),
+  .hud-rail .side-btn:nth-child(4){display:none !important}
+  #shop #sceneAction{display:none !important}
+}
+.hud-rail .side-btn{
+  background:linear-gradient(180deg, rgba(58,36,28,.90) 0%, rgba(35,21,16,.94) 100%) !important;
+  border:1.5px solid rgba(217,169,98,.65) !important;
+  color:var(--brass-bright) !important;
+  border-radius:14px !important;
+  box-shadow:0 4px 14px rgba(0,0,0,.45) !important;
+}
+.scene-label{
+  background:rgba(32,19,14,.86) !important;
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(217,169,98,.55) !important;
+  border-radius:999px !important;
+  padding:6px 14px !important;
+  color:#fff3df !important;
+  font-weight:600;
+}
+.scene-label i{background:#f7c974 !important;box-shadow:0 0 10px #f7c974 !important}
+.scene-notice,.art-log{
+  background:rgba(32,19,14,.86) !important;
+  border:1px solid rgba(217,169,98,.48) !important;
+  color:#fff2dc !important;
+  border-radius:12px !important;
+}
+.scene-footer{color:#fff3df !important;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+
+/* RIGHT PANEL = TACTILE CREAM-SILK BOUTIQUE ORDER LEDGER */
+.sales-panel{
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 0%, #fffdf8 0%, transparent 65%),
+    linear-gradient(180deg, var(--silk) 0%, var(--silk-deep) 100%) !important;
+  color:var(--ink) !important;
+  border:2px solid #c99754 !important;
+  border-radius:18px !important;
+  box-shadow:
+    inset 0 0 0 4px #faf2e4,
+    inset 0 0 0 5px rgba(184,125,50,.32),
+    0 12px 30px rgba(0,0,0,.45) !important;
+  padding:18px 16px !important;
+}
+.sales-panel .panel-title{
+  padding-bottom:10px;
+  border-bottom:1.5px dashed rgba(184,125,50,.35);
+}
+.sales-panel .panel-title small,.eyebrow{
+  color:var(--terracotta) !important;
+  font-weight:700 !important;
+  letter-spacing:.12em !important;
+  text-transform:uppercase;
+}
+.sales-panel .panel-title h2{
+  color:#2b1810 !important;
+  font-size:23px !important;
+  font-weight:700 !important;
+}
+.sales-panel .counter{
+  background:#fffaf0 !important;
+  border:1.5px solid #d5b485 !important;
+  color:#6c4119 !important;
+  border-radius:999px !important;
+  font-weight:700;
+  padding:4px 10px !important;
+}
+.sales-panel .customer-content{color:#3c261c !important;font-size:13.5px !important}
+.sales-panel .customer-content .quote{
+  background:#fffcf6 !important;
+  border:1px solid #e4cfa9 !important;
+  border-left:4px solid var(--terracotta) !important;
+  color:#2f1c14 !important;
+  border-radius:12px !important;
+  box-shadow:0 3px 10px rgba(84,48,22,.07);
+}
+.sales-panel .detail-list div{
+  background:#fffaf0 !important;
+  border:1px solid #e0c7a0 !important;
+  border-radius:10px !important;
+  box-shadow:0 2px 6px rgba(84,48,22,.05);
+}
+.sales-panel .detail-list small{color:#7a5e4f !important}
+.sales-panel .detail-list b{color:#2f1c14 !important;font-size:13px !important}
+.sales-panel .sale-feedback{color:#8f3d42 !important;font-weight:600}
+.sales-panel .daily{
+  border-top:1.5px dashed rgba(184,125,50,.35) !important;
+  padding-top:12px !important;
+}
+.sales-panel .daily small{color:#7a5e4f !important}
+.sales-panel .daily b{color:#8e511b !important;font-size:17px !important}
+
+/* Display Rack Drawer (Warm Cream Silk) */
+.display-area{
+  background:linear-gradient(180deg, var(--silk) 0%, var(--silk-deep) 100%) !important;
+  color:var(--ink) !important;
+  border:2px solid #c99754 !important;
+  border-radius:16px !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.42) !important;
+}
+.display-head h2{color:#2c1911 !important}
+.display-head span{color:#75594a !important}
+.textbtn{color:#9a581c !important;font-weight:700 !important}
+.rack-item{
+  background:var(--card-ivory) !important;
+  border:1px solid #dfc59c !important;
+  color:var(--ink) !important;
+  border-radius:11px !important;
+  box-shadow:0 2px 6px rgba(72,40,18,.07);
+}
+.rack-item:hover{border-color:var(--terracotta) !important;transform:translateY(-1px)}
+.rack-item.selected{border-color:var(--terracotta) !important;box-shadow:0 0 0 2px rgba(196,92,99,.28) !important}
+.rack-item .art{
+  background:radial-gradient(circle at 50% 45%, #f2e5d2, #e2ceb0) !important;
+  border-radius:8px !important;
+}
+.rack-item b{color:#2e1c14 !important}
+.rack-item small{color:#75594a !important}
+.rack-item .price{color:#9e5318 !important;font-weight:700}
+
+/* ==========================================================================
+   4. WARM CREAM-SILK WORKSPACE PAGES (WARDROBE, CATALOG, WAREHOUSE, VIP...)
+   ========================================================================== */
+main>.screen:not([hidden]){
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 0%, #fffdf8 0%, transparent 65%),
+    linear-gradient(180deg, var(--silk) 0%, var(--silk-deep) 100%) !important;
+  color:var(--ink) !important;
+  border:2px solid #c99754 !important;
+  border-radius:18px !important;
+  box-shadow:inset 0 0 0 4px #faf2e4, 0 14px 36px rgba(0,0,0,.45) !important;
+  padding:16px 18px !important;
+}
+
+.section-head,.wardrobe-heading{
+  border-bottom:1.5px dashed rgba(184,125,50,.32);
+  padding-bottom:10px;
+  margin-bottom:12px !important;
+}
+.section-head h2,.wardrobe-heading h2{color:#2a1710 !important;font-size:25px !important;font-weight:700 !important}
+.section-head p,.wardrobe-heading p,.muted{color:#725647 !important}
+.compact-stat{
+  background:var(--card-ivory) !important;
+  border:1.5px solid #dec39a !important;
+  border-radius:12px !important;
+  box-shadow:0 2px 8px rgba(72,40,18,.07);
+}
+.compact-stat small{color:#75594a !important}
+.compact-stat b{color:#9a5519 !important;font-size:18px !important}
+
+/* Tactile 3D Boutique Buttons */
+.primary,.scene-footer .glass{
+  background:linear-gradient(180deg, #f3ce89 0%, #d49a4c 100%) !important;
+  color:#2c170d !important;
+  border:1.5px solid #fae3b5 !important;
+  border-radius:12px !important;
+  font-weight:700 !important;
+  box-shadow:0 3px 0 #956222, 0 6px 14px rgba(133,82,25,.25) !important;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease !important;
+}
+.primary:hover:not(:disabled),.scene-footer .glass:hover{
+  filter:brightness(1.04);
+  transform:translateY(-1px);
+  box-shadow:0 4px 0 #956222, 0 8px 18px rgba(133,82,25,.32) !important;
+}
+.primary:active:not(:disabled){
+  transform:translateY(2px);
+  box-shadow:0 1px 0 #956222 !important;
+}
+
+.secondary,.soft{
+  background:var(--card-ivory) !important;
+  color:#3c2419 !important;
+  border:1.5px solid #d9be95 !important;
+  border-radius:11px !important;
+  font-weight:600 !important;
+  box-shadow:0 2px 0 #d5b98e !important;
+  transition:all .14s ease !important;
+}
+.secondary:hover:not(:disabled),.soft:hover:not(:disabled){
+  background:#fff4e2 !important;
+  border-color:#c28d49 !important;
+  color:#25130b !important;
+}
+
+/* Filter Pills & Inputs on Silk Paper */
+.filters button,.quick-toggles button,.owned-toggle{
+  background:var(--card-ivory) !important;
+  border:1.5px solid #dec49d !important;
+  color:#5d4336 !important;
+  border-radius:999px !important;
+  font-weight:600 !important;
+}
+.filters button:hover,.quick-toggles button:hover,.owned-toggle:hover{
+  border-color:#c28d49 !important;
+  color:#2b1810 !important;
+}
+.filters button.active,.quick-toggles button.active,.owned-toggle.active{
+  background:linear-gradient(180deg, #cf6a70 0%, #b34d55 100%) !important;
+  border-color:#9b3c44 !important;
+  color:#fffaf5 !important;
+  box-shadow:0 2px 0 #7c2d34 !important;
+}
+
+.tool-search,.tool-select,.formrow input{
+  background:#fffdf8 !important;
+  border:1.5px solid #dbc097 !important;
+  border-radius:10px !important;
+  color:#2e1c14 !important;
+}
+.tool-search::placeholder{color:#9a8070 !important}
+.tool-search:focus,.tool-select:focus,.formrow input:focus{
+  outline:none !important;
+  border-color:var(--terracotta) !important;
+  box-shadow:0 0 0 3px rgba(196,92,99,.16) !important;
+}
+
+/* Editorial Garment Cards (Catalog, Wardrobe, Warehouse, Upgrades, Ledger) */
+.product,.fitting-item,.wh-card,.lookbook-card,.upgrade-card,.col-card,.vip-main-card,.decor-bonus-card,.ledger-summary>div,.ledger-row,.life-stat,.daily-quest,.cal-cell,.cal-detail,.ach-card,.skill-node,.cust-book-card{
+  background:var(--card-ivory) !important;
+  color:var(--ink) !important;
+  border:1.5px solid #e1c9a4 !important;
+  border-radius:14px !important;
+  box-shadow:0 3px 10px rgba(82,48,22,.08) !important;
+  transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.product:hover,.fitting-item:hover,.wh-card:hover,.upgrade-card:hover{
+  border-color:#c88e47 !important;
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(82,48,22,.14) !important;
+}
+.fitting-item.active,.fitting-item.chosen,.product.chosen,.upgrade-card.current{
+  border:2px solid var(--terracotta) !important;
+  background:#fff4f3 !important;
+  box-shadow:0 4px 16px rgba(196,92,99,.20) !important;
+}
+.product h3,.fitting-item b,.wh-card b,.upgrade-card h3,.ledger-row b,.col-head b{color:#2c1911 !important}
+.product .meta,.product small,.fitting-item small,.wh-card small,.upgrade-card p,.ledger-row p{color:#75594a !important}
+.product .price-row,.ledger-summary b,.decor-bonus-card b{color:#9a5216 !important;font-weight:700}
+
+.product .product-art,.fitting-item-art{
+  background:radial-gradient(circle at 50% 42%, #f5ead8 0%, #e4d1b4 100%) !important;
+  border-radius:10px !important;
+}
+.product .stock-badge{
+  background:#341f17 !important;
+  color:#f9e2b8 !important;
+  border:1px solid rgba(217,169,98,.6);
+  border-radius:999px !important;
+  padding:2px 9px !important;
+  font-weight:700;
+}
+
+/* Trend & Event Banners */
+.trend-banner,.trend-pill-bar{
+  background:linear-gradient(135deg, #fff5eb 0%, #f9e4df 100%) !important;
+  border:1.5px solid #e0b3a8 !important;
+  color:#4c2620 !important;
+  border-radius:12px !important;
+}
+
+/* ==========================================================================
+   5. ATELIER DRESSING ROOM MIRROR (#wardrobe)
+   ========================================================================== */
+.wardrobe-free .fitting{
+  background:linear-gradient(180deg, #3b241b 0%, #261610 100%) !important;
+  border:2px solid #c99754 !important;
+  border-radius:18px !important;
+  box-shadow:inset 0 1px 0 rgba(255,238,208,.18), 0 10px 26px rgba(40,20,12,.30) !important;
+  padding:12px !important;
+  color:#fdf3e2 !important;
+}
+.wardrobe-free .fitting-stage{
+  background:
+    radial-gradient(ellipse 75% 58% at 50% 35%, #a88a87 0%, #6b5258 55%, #342428 100%) !important;
+  border:2px solid rgba(235,194,132,.55) !important;
+  border-radius:14px !important;
+  box-shadow:inset 0 0 28px rgba(20,10,12,.42) !important;
+}
+.fitting-price-pill,.fitting-zoom-btn{
+  background:rgba(34,20,15,.85) !important;
+  color:#fae0b2 !important;
+  border:1px solid rgba(217,169,98,.6) !important;
+  border-radius:999px !important;
+  box-shadow:none !important;
+}
+.worn-chips > *{
+  background:rgba(255,244,225,.12) !important;
+  color:#fae8cc !important;
+  border:1px solid rgba(217,169,98,.38) !important;
+}
+.profile-strip > *{
+  background:var(--card-ivory) !important;
+  border:1px solid #e0c7a0 !important;
+  color:var(--ink) !important;
+  border-radius:11px !important;
+}
+
+/* ==========================================================================
+   6. MODALS, ZOOM STAGE, STORY & TOASTS
+   ========================================================================== */
+.modal{
+  background:rgba(20,11,8,.74) !important;
+  backdrop-filter:blur(8px);
+}
+.modal-card{
+  background:linear-gradient(180deg, var(--silk) 0%, var(--silk-deep) 100%) !important;
+  color:var(--ink) !important;
+  border:2px solid #c99754 !important;
+  border-radius:18px !important;
+  box-shadow:inset 0 0 0 4px #faf2e4, 0 22px 54px rgba(0,0,0,.62) !important;
+  padding:18px 20px !important;
+}
+.modal-head{
+  background:transparent !important;
+  border-bottom:1.5px dashed rgba(184,125,50,.35);
+  padding-bottom:10px !important;
+  margin-bottom:14px !important;
+}
+.modal-head h2{color:#2c1810 !important;font-size:23px !important;font-weight:700 !important}
+.modal-head .round{
+  background:#fffaf0 !important;
+  color:#4c2b1c !important;
+  border:1.5px solid #d5b485 !important;
+}
+.modal-card p{color:#5e4437 !important}
+.zoom-stage{
+  background:radial-gradient(ellipse 70% 55% at 50% 35%, #a88a87 0%, #6b5258 55%, #342428 100%) !important;
+  border:2px solid #c99754;
+  border-radius:14px !important;
+}
+
+/* Story Visual Novel Card stays dramatic warm mahogany */
+.story-card{
+  background:#221410 !important;
+  border:2px solid #c99754 !important;
+  color:#fdf3e2 !important;
+}
+.story-box{
+  background:linear-gradient(180deg, rgba(46,28,21,.95), rgba(29,17,13,.98)) !important;
+  border-top:1.5px solid rgba(217,169,98,.48) !important;
+  color:#fdf3e2 !important;
+}
+.story-title{color:#fae0b2 !important}
+.story-text{color:#f4e3cb !important}
+
+.toast{
+  background:linear-gradient(180deg, #3f261d 0%, #271610 100%) !important;
+  color:#fae2b6 !important;
+  border:1.5px solid #d9a962 !important;
+  border-radius:999px !important;
+  padding:10px 22px !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.55) !important;
+  font-weight:700 !important;
+}
+
+/* Mobile Polish */
+@media(max-width:720px){
+  .app{padding:6px 8px !important;gap:6px !important}
+  header.top,body:has(#shop:not([hidden])) header.top{padding:6px 8px !important;border-radius:13px !important}
+  .brand-mark{width:38px !important;height:38px !important}
+  .brand h1{font-size:16px !important}
+  .metric{min-width:0 !important;padding:4px 8px !important}
+  .metric b{font-size:12px !important}
+  .nav button{height:46px !important;font-size:10.5px !important}
+}
+
+
+/* ==========================================================================
+   v2.25.0 — HAND-PAINTED 2D GAME UI KIT & ASSETS LAYER
+   16 Painted Game Icons + Avatar Medallion + 9-Slice Frames + 3D Game Buttons
+   ========================================================================== */
+
+/* 1. Painted Game Icons (.ui-ico) */
+.ui-ico{
+  display:block;
+  object-fit:contain;
+  pointer-events:none;
+  user-select:none;
+  filter:drop-shadow(0 2px 3px rgba(18,8,4,.48));
+  transition:transform .16s cubic-bezier(.2,.8,.2,1), filter .16s ease;
+}
+.ui-ico-nav{
+  width:34px;
+  height:34px;
+}
+.ui-ico-metric{
+  width:28px;
+  height:28px;
+  flex-shrink:0;
+}
+.ui-ico-top{
+  width:22px;
+  height:22px;
+}
+.ui-ico-rail{
+  width:28px;
+  height:28px;
+}
+.ui-ico-round{
+  width:25px;
+  height:25px;
+}
+
+/* Muted indicator on painted brass bell */
+#soundToggle{
+  position:relative;
+  overflow:visible !important;
+}
+#soundToggle.is-muted .ui-ico{
+  opacity:.48;
+  filter:grayscale(.55) drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+#soundToggle.is-muted::after{
+  content:"";
+  position:absolute;
+  inset:7px;
+  background:linear-gradient(135deg, transparent 43%, #e05a54 45%, #e05a54 55%, transparent 57%);
+  border-radius:50%;
+  pointer-events:none;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));
+}
+
+/* 2. Ornate Circular Lotus-Gold Avatar Portrait Frame */
+.brand-mark,
+.profile-avatar-ring{
+  position:relative !important;
+  overflow:visible !important;
+  border:none !important;
+  background:radial-gradient(circle at 50% 35%, #f7e6c8, #6b3f2b) !important;
+  box-shadow:0 4px 12px rgba(0,0,0,.48) !important;
+}
+.brand-mark{
+  width:46px !important;
+  height:46px !important;
+  padding:4px !important;
+}
+.profile-avatar-ring{
+  width:66px !important;
+  height:66px !important;
+  padding:6px !important;
+}
+.brand-mark canvas,
+.profile-avatar-ring canvas{
+  width:100% !important;
+  height:100% !important;
+  border-radius:50% !important;
+  display:block;
+}
+.brand-mark::after,
+.profile-avatar-ring::after{
+  content:"";
+  position:absolute;
+  inset:-6px;
+  background:url('../Assets/ui/avatar_frame.webp?v=2.25.0') center / contain no-repeat;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
+}
+
+/* 3. Carved Mahogany HUD Resource Plaques + Painted Icons + Live Energy Bar */
+.top-metrics{
+  gap:8px !important;
+}
+.top-metrics .metric{
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  gap:7px !important;
+  padding:5px 12px 5px 8px !important;
+  border:none !important;
+  background:transparent !important;
+  border-style:solid !important;
+  border-width:9px 14px !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.0') 26 42 fill / 9px 14px / 0 stretch !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.38) !important;
+  min-height:42px;
+}
+.top-metrics .metric .metric-body{
+  display:flex;
+  flex-direction:column;
+  line-height:1.12;
+  min-width:0;
+}
+.top-metrics .metric small{
+  font-size:9.5px !important;
+  letter-spacing:.05em;
+  color:#e4c79a !important;
+  text-shadow:0 1px 1px rgba(0,0,0,.6);
+}
+.top-metrics .metric b{
+  font-size:13.5px !important;
+  color:#fff8ec !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65);
+}
+.top-metrics .metric:hover .ui-ico-metric{
+  transform:scale(1.12) rotate(-3deg);
+}
+
+/* Live glowing Energy bar inside #energyMetric */
+.energy-bar{
+  width:64px;
+  height:5px;
+  margin-top:3px;
+  border-radius:999px;
+  background:rgba(16,8,5,.72);
+  border:1px solid rgba(217,169,98,.42);
+  overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+}
+.energy-fill{
+  display:block;
+  height:100%;
+  width:85%;
+  border-radius:999px;
+  background:linear-gradient(90deg, #43b581, #8be09e, #f6e08b);
+  box-shadow:0 0 6px rgba(102,224,154,.65);
+  transition:width .3s ease, background .3s ease;
+}
+#energyMetric.is-low-energy .energy-fill{
+  background:linear-gradient(90deg, #c9443e, #f07d57);
+  box-shadow:0 0 6px rgba(240,125,87,.7);
+}
+
+/* 4. Top-Right Utility Buttons & Floating Rail on Carved Wood Plaques */
+.top-actions .side-btn,
+.hud-rail .side-btn{
+  border-style:solid !important;
+  border-width:8px 13px !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.0') 26 42 fill / 8px 13px / 0 stretch !important;
+  background:transparent !important;
+  color:#fff4e2 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65);
+  box-shadow:0 4px 10px rgba(0,0,0,.4) !important;
+  gap:6px !important;
+  padding:4px 10px !important;
+}
+.top-actions .side-btn:hover,
+.hud-rail .side-btn:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.08);
+}
+.hud-rail .side-btn{
+  flex-direction:column !important;
+  padding:6px 9px !important;
+  min-width:62px;
+}
+.hud-rail .side-btn span{
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+}
+.top-actions .round{
+  width:40px !important;
+  height:40px !important;
+  background:radial-gradient(circle at 35% 30%, #5e3828, #2c1811) !important;
+  border:2px solid #d9a962 !important;
+  box-shadow:0 3px 8px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,232,190,.35) !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  padding:0 !important;
+}
+.top-actions .round:hover{
+  transform:scale(1.07);
+  border-color:#f6d99a !important;
+}
+
+/* 5. Floating Bottom Game Dock with Large Painted Icons */
+main > .nav{
+  padding:7px 12px !important;
+  gap:6px !important;
+  border-radius:20px !important;
+}
+main > .nav button{
+  padding:6px 10px 7px !important;
+  gap:3px !important;
+  border-radius:14px !important;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1), background .18s ease !important;
+}
+main > .nav button .nav-ico{
+  width:34px !important;
+  height:34px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+main > .nav button:hover .ui-ico-nav{
+  transform:translateY(-3px) scale(1.1);
+  filter:drop-shadow(0 5px 6px rgba(15,6,3,.55));
+}
+main > .nav button.active{
+  border:none !important;
+  border-style:solid !important;
+  border-width:8px 12px !important;
+  border-image:url('../Assets/ui/btn_gold.webp?v=2.25.0') 24 46 fill / 8px 12px / 0 stretch !important;
+  background:transparent !important;
+  color:#3a2011 !important;
+  font-weight:700 !important;
+  transform:translateY(-4px);
+  box-shadow:0 6px 14px rgba(0,0,0,.45) !important;
+}
+main > .nav button.active .ui-ico-nav{
+  transform:scale(1.12);
+  filter:drop-shadow(0 3px 4px rgba(58,32,17,.45));
+}
+
+/* 6. 9-Slice Carved Mahogany & Antique-Gold Game Frames */
+#scene{
+  border-style:solid !important;
+  border-width:12px !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 54 / 12px / 0 stretch !important;
+  border-radius:12px !important;
+  box-shadow:0 14px 36px rgba(14,7,4,.62) !important;
+}
+
+#salesPanel{
+  border-style:solid !important;
+  border-width:14px !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 56 / 14px / 0 stretch !important;
+  background:linear-gradient(180deg, #fbf4e6 0%, #f3e6cf 100%) !important;
+  box-shadow:0 12px 32px rgba(15,7,4,.55), inset 0 0 24px rgba(168,124,72,.14) !important;
+  border-radius:10px !important;
+}
+
+.modal-card{
+  border-style:solid !important;
+  border-width:16px !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 56 / 16px / 0 stretch !important;
+  background:linear-gradient(180deg, #fcf6ea 0%, #f3e6cf 100%) !important;
+  box-shadow:0 20px 56px rgba(10,4,2,.72) !important;
+  border-radius:12px !important;
+}
+
+.fitting-mirror{
+  border-style:solid !important;
+  border-width:12px !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 54 / 12px / 0 stretch !important;
+  border-radius:10px !important;
+}
+
+/* 7. Painted Wooden-Gold Signboard Ribbon for Sales Panel & Modals */
+#salesPanel .panel-title{
+  position:relative;
+  margin:-4px -4px 10px -4px !important;
+  padding:14px 16px 12px !important;
+  background:url('../Assets/ui/banner_ribbon.webp?v=2.25.0') center / 100% 100% no-repeat !important;
+  border-bottom:none !important;
+  min-height:68px;
+  align-items:center !important;
+}
+#salesPanel .panel-title small{
+  color:#f7dca6 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.75);
+}
+#salesPanel .panel-title h2{
+  color:#fff8ea !important;
+  text-shadow:0 2px 4px rgba(0,0,0,.72);
+  font-size:17px !important;
+}
+#salesPanel .panel-title .counter{
+  background:rgba(34,17,10,.78) !important;
+  color:#fce0a6 !important;
+  border:1px solid rgba(226,182,110,.65) !important;
+}
+#salesPanel .panel-title .staff-open-btn{
+  background:rgba(46,24,15,.85) !important;
+  color:#fce5bc !important;
+  border:1px solid rgba(226,182,110,.6) !important;
+}
+
+.modal-head{
+  margin:-6px -6px 12px -6px !important;
+  padding:14px 20px 12px !important;
+  background:url('../Assets/ui/banner_ribbon.webp?v=2.25.0') center / 100% 100% no-repeat !important;
+  border-bottom:none !important;
+  min-height:62px;
+}
+.modal-head h2{
+  color:#fff8ea !important;
+  text-shadow:0 2px 4px rgba(0,0,0,.75);
+  padding-left:18px;
+}
+.modal-head .round{
+  background:radial-gradient(circle at 35% 30%, #6a3d2b, #321a11) !important;
+  border:2px solid #e2b66e !important;
+  color:#fff6e6 !important;
+}
+
+/* 8. Painted 3D 9-Slice Game Buttons (Gold CTA & Terracotta-Rose Secondary) */
+button.primary,
+#saleActions .primary,
+#sceneAction{
+  border-style:solid !important;
+  border-width:11px 20px !important;
+  border-image:url('../Assets/ui/btn_gold.webp?v=2.25.0') 24 46 fill / 11px 20px / 0 stretch !important;
+  background:transparent !important;
+  color:#381e0e !important;
+  font-weight:700 !important;
+  text-shadow:0 1px 0 rgba(255,244,214,.75) !important;
+  box-shadow:0 4px 10px rgba(32,16,8,.28) !important;
+  padding:4px 14px !important;
+  transition:transform .12s ease, filter .14s ease !important;
+}
+button.primary:hover,
+#saleActions .primary:hover,
+#sceneAction:hover{
+  filter:brightness(1.06) saturate(1.06);
+  transform:translateY(-1px);
+}
+button.primary:active,
+#saleActions .primary:active,
+#sceneAction:active{
+  transform:translateY(1px) scale(.985);
+}
+
+button.secondary,
+#saleActions .secondary,
+.filters button.active,
+.quick-toggles button.active{
+  border-style:solid !important;
+  border-width:9px 16px !important;
+  border-image:url('../Assets/ui/btn_rose.webp?v=2.25.0') 24 44 fill / 9px 16px / 0 stretch !important;
+  background:transparent !important;
+  color:#fff8f0 !important;
+  font-weight:600 !important;
+  text-shadow:0 1px 2px rgba(68,20,18,.65) !important;
+  box-shadow:0 3px 8px rgba(42,16,12,.24) !important;
+  padding:4px 12px !important;
+}
+button.secondary:hover,
+#saleActions .secondary:hover{
+  filter:brightness(1.07);
+  transform:translateY(-1px);
+}
+
+/* Mobile Compact Scaling for Painted UI Kit */
+@media (max-width:899px){
+  .ui-ico-nav{width:26px;height:26px}
+  .ui-ico-metric{width:20px;height:20px}
+  .energy-bar{width:44px;height:4px}
+  .top-metrics .metric{
+    border-width:6px 10px !important;
+    padding:3px 7px 3px 5px !important;
+    min-height:34px;
+  }
+  #salesPanel .panel-title{
+    min-height:56px;
+    padding:10px 12px !important;
+  }
+}
+
+
+/* ==========================================================================
+   v2.25.1 — UI KIT POLISH & ALIGNMENT (fixes from live visual review)
+   ========================================================================== */
+
+/* 1. Remove dark charcoal sticky box behind #saleActions (Mở sạp / Đi nhập hàng) */
+#saleActions.sale-actions,
+#shop .sales-panel #saleActions{
+  background:linear-gradient(180deg, rgba(244,232,209,0) 0%, #f4e8d1 18%, #f3e6cf 100%) !important;
+  box-shadow:none !important;
+  border-top:1px dashed rgba(168,126,74,.45) !important;
+  padding:10px 0 6px !important;
+  gap:8px !important;
+}
+#saleActions .primary,
+#saleActions .secondary{
+  min-height:42px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  line-height:1.15 !important;
+  border-width:8px 18px !important;
+  padding:4px 14px !important;
+}
+
+/* 2. Crisp carved wood-and-gold plaque header for #salesPanel (zero text clipping) */
+#salesPanel .panel-title{
+  margin:-2px -2px 10px -2px !important;
+  padding:6px 10px !important;
+  min-height:0 !important;
+  background:transparent !important;
+  border-style:solid !important;
+  border-width:10px 14px !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.1') 26 42 fill / 10px 14px / 0 stretch !important;
+  box-shadow:0 4px 10px rgba(28,14,7,.26) !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:8px !important;
+}
+#salesPanel .panel-title > div:first-child{
+  min-width:0;
+  flex:1 1 auto;
+}
+#salesPanel .panel-title small{
+  display:block;
+  font-size:9.5px !important;
+  letter-spacing:.12em !important;
+  color:#f5d598 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+  margin:0 0 2px !important;
+}
+#salesPanel .panel-title h2{
+  font-size:15.5px !important;
+  line-height:1.2 !important;
+  color:#fff8ea !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.75);
+  margin:0 !important;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#salesPanel .panel-title-right{
+  display:flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  flex-shrink:0;
+}
+#salesPanel .panel-title .staff-open-btn{
+  padding:4px 8px !important;
+  font-size:11px !important;
+  min-height:0 !important;
+  border-radius:8px !important;
+  background:rgba(28,14,8,.78) !important;
+  color:#fce5bc !important;
+  border:1px solid rgba(226,182,110,.65) !important;
+}
+#salesPanel .panel-title .counter{
+  padding:4px 7px !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  border-radius:8px !important;
+  background:rgba(28,14,8,.82) !important;
+  color:#ffe3a8 !important;
+  border:1px solid rgba(226,182,110,.65) !important;
+}
+
+/* Modal header ribbon generous safe padding */
+.modal-head{
+  padding:16px 44px 14px !important;
+  min-height:66px !important;
+}
+.modal-head h2{
+  padding-left:0 !important;
+  font-size:19px !important;
+}
+
+/* 3. Fix Giá treo floating plaque so icon + text sit cleanly inside the wood frame */
+.hud-rail .side-btn{
+  border-width:6px 10px !important;
+  padding:4px 9px 5px !important;
+  min-width:66px !important;
+  height:auto !important;
+  min-height:0 !important;
+  gap:2px !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  line-height:1.15 !important;
+  display:inline-flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.ui-ico-rail{
+  width:26px !important;
+  height:26px !important;
+}
+
+/* 4. Align top HUD metrics, utility plaques & round buttons on one clean baseline */
+.top-metrics .metric{
+  height:42px !important;
+  min-height:42px !important;
+  padding:2px 10px 2px 6px !important;
+  border-width:7px 12px !important;
+}
+.top-actions .side-btn{
+  height:42px !important;
+  min-height:42px !important;
+  padding:2px 10px !important;
+  border-width:7px 12px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+}
+.top-actions .round{
+  width:42px !important;
+  height:42px !important;
+}
+
+/* 5. Balanced Bottom Nav Dock & centered active gold tab */
+main > .nav{
+  padding:5px 10px !important;
+  align-items:center !important;
+  gap:5px !important;
+}
+main > .nav button{
+  min-height:56px !important;
+  padding:5px 10px 6px !important;
+  gap:3px !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+main > .nav button .nav-ico{
+  width:30px !important;
+  height:30px !important;
+}
+.ui-ico-nav{
+  width:30px !important;
+  height:30px !important;
+}
+main > .nav button.active{
+  border-width:6px 11px !important;
+  padding:3px 10px 5px !important;
+  min-height:56px !important;
+  transform:translateY(-2px) !important;
+}
+main > .nav button.active .nav-full,
+main > .nav button.active .nav-short{
+  line-height:1.15 !important;
+}
+
+/* 6. Subtle boutique stationery warmth inside #salesPanel */
+#salesPanel .detail-list div{
+  background:#fffaf0 !important;
+  border:1px solid rgba(186,146,92,.48) !important;
+  box-shadow:0 2px 6px rgba(82,52,24,.06) !important;
+}
+#salesPanel .daily{
+  border-top:1px dashed rgba(168,126,74,.45) !important;
+  padding-top:8px !important;
+}
+
+
+/* ==========================================================================
+   v2.26.0 — COMPLETE CREAM-SILK & ESPRESSO CONTRAST SWEEP (ALL SCREENS & MODALS)
+   Eliminates all leftover dark-purple boxes & pale-white text from layout.css
+   ========================================================================== */
+
+/* 1. Active Sales Shift Components (Quotes, Quick-Pick, Haggle, Patience, Staff, Rack Dock) */
+#salesPanel .customer-content,
+#salesPanel .customer-content p{
+  color:#3c271c !important;
+}
+#salesPanel .customer-content .quote{
+  background:#fffaf0 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(186,146,92,.45) !important;
+  border-left:4px solid #c45c63 !important;
+  box-shadow:0 2px 6px rgba(72,42,18,.07) !important;
+}
+.patience-bar-head,
+.patience-bar-head b,
+.quick-pick-head,
+.combo-mini-note,
+.staff-wage{
+  color:#3a2419 !important;
+}
+.qp-card{
+  background:#fffaf0 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  box-shadow:0 2px 6px rgba(72,42,18,.08) !important;
+}
+.qp-card:hover{
+  background:#fff4df !important;
+  border-color:#c98a3c !important;
+}
+.qp-card span{
+  color:#6c4e3b !important;
+}
+.qp-tag{
+  background:#f2e2c6 !important;
+  color:#6b3b1c !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+}
+.haggle-card{
+  background:#fff8eb !important;
+  border:1px solid rgba(196,92,99,.45) !important;
+  color:#2f1d15 !important;
+}
+.haggle-head b{color:#8f2e36 !important}
+.haggle-card p,.haggle-odds{color:#5c3f2e !important}
+.cust-tag.regular{
+  background:#f4e6cc !important;
+  color:#6c421e !important;
+  border-color:rgba(176,136,84,.5) !important;
+}
+.cust-tag.fest-req{
+  background:#fae4e4 !important;
+  color:#8f2e36 !important;
+  border-color:rgba(196,92,99,.5) !important;
+}
+.staff-use-btn{
+  background:#f5e4c4 !important;
+  color:#4a2b14 !important;
+  border:1px solid #c99752 !important;
+}
+.staff-use-btn:hover{
+  background:#edd3a4 !important;
+}
+.low-cash-strip{
+  background:#fce8e6 !important;
+  color:#8c2828 !important;
+  border:1px solid rgba(196,76,76,.45) !important;
+}
+.drama-pill.viral{
+  background:#f7e4e6 !important;
+  color:#8f2b36 !important;
+  border:1px solid rgba(196,92,99,.45) !important;
+}
+.drama-pill.streak{
+  background:#f7ecd2 !important;
+  color:#7a4b12 !important;
+  border:1px solid rgba(196,144,64,.45) !important;
+}
+.drama-flash-banner{
+  background:linear-gradient(90deg, #4b2b1e, #351d14) !important;
+  color:#fff6e5 !important;
+  border:1px solid #d9a962 !important;
+}
+.drama-flash-banner b{color:#ffe09e !important}
+.drama-flash-banner.warn{
+  background:linear-gradient(90deg, #6b2626, #451717) !important;
+  border-color:#e28e72 !important;
+}
+
+/* Rack Dock & Category Pills */
+.rack-dock{
+  background:#f7ebd6 !important;
+  border:1px solid rgba(176,136,84,.52) !important;
+  color:#2f1d15 !important;
+}
+.rack-cat-pills button{
+  background:#fffaf0 !important;
+  color:#4c3324 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+}
+.rack-cat-pills button.active{
+  background:#c45c63 !important;
+  color:#fffaf5 !important;
+  border-color:#a24148 !important;
+}
+
+/* 2. Wardrobe & Profile Screen (#wardrobe) */
+#wardrobe .wardrobe-free .fitting,
+.wardrobe-free .fitting{
+  background:linear-gradient(180deg, #f6ead4 0%, #eddec2 100%) !important;
+  border:1px solid rgba(176,136,84,.55) !important;
+  color:#2f1d15 !important;
+}
+#wardrobe .wardrobe-free .fitting-stage,
+.wardrobe-free .fitting-stage{
+  background:transparent !important;
+}
+.profile-card,
+.profile-card.is-clickable{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  color:#2f1d15 !important;
+  box-shadow:0 2px 6px rgba(72,42,18,.06) !important;
+}
+.profile-card.is-clickable:hover{
+  background:#fff2db !important;
+  border-color:#c98a3c !important;
+}
+.profile-card small{color:#785843 !important}
+.profile-card b{color:#2f1d15 !important}
+.wardrobe-subhead h3{color:#2f1d15 !important}
+.wardrobe-hint,.ward-count{color:#6e503d !important}
+.owned-toggle{
+  background:#fffaf0 !important;
+  color:#4c3324 !important;
+  border:1px solid rgba(176,136,84,.5) !important;
+}
+.owned-toggle.active{
+  background:#c45c63 !important;
+  color:#fffaf5 !important;
+  border-color:#a24148 !important;
+}
+.pz-reset{
+  background:#42261b !important;
+  color:#fff3df !important;
+  border:1px solid #d9a962 !important;
+}
+.fav-star{
+  background:rgba(42,24,16,.72) !important;
+  color:#f5d598 !important;
+}
+.fav-star:hover{
+  color:#ffe699 !important;
+}
+
+/* 3. Warehouse (#warehouse) & Atelier Sketchbook */
+.wh-stat{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+  color:#5c3f2e !important;
+}
+.wh-stat b{color:#2f1d15 !important}
+.wh-info b,.wh-price-ctrl b{color:#2f1d15 !important}
+.wh-empty{color:#6e503d !important}
+.wh-badge{
+  background:#f4e6cc !important;
+  color:#6c421e !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+}
+.price-meter.tier-low{background:#e6f4ea !important;color:#1e6b3a !important}
+.price-meter.tier-ok{background:#f5ecd6 !important;color:#7a4b12 !important}
+.price-meter.tier-warn{background:#fcefd6 !important;color:#99540e !important}
+.price-meter.tier-high{background:#fce4e4 !important;color:#962828 !important}
+.sketch-card{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  color:#2f1d15 !important;
+}
+.sketch-art{
+  background:radial-gradient(ellipse at center, #f4e6d0, #e2cca9) !important;
+}
+.sketch-meta b{color:#2f1d15 !important}
+.sketch-desc,.sketch-stats{color:#5e4231 !important}
+
+/* 4. Calendar (#calendar) */
+.cal-up-card{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  color:#3c271c !important;
+}
+.cal-up-card b,.cal-range-nav b,.cal-day-num,.cal-detail-head h3{
+  color:#2f1d15 !important;
+}
+.cal-dot,.cal-detail-status,.cal-ev-card small{
+  color:#684a37 !important;
+}
+.cal-tag.fest{
+  background:#fae4e4 !important;
+  color:#8f2e36 !important;
+}
+
+/* 5. Ledger (#ledger), Insights & Customer Reviews */
+.insight-box{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+  color:#4c3324 !important;
+}
+.insight-box > b{color:#2f1d15 !important}
+.ledger-reviews{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+  color:#2f1d15 !important;
+}
+.rev-head h3,.rev-avg,.rev-card-top b{color:#2f1d15 !important}
+.rev-card p,.rev-role{color:#5e4231 !important}
+.rev-stars{color:#c9821e !important}
+
+/* 6. Modals: Settings, Rename, Skill Tree, Achievements, Customer Book, Story, Battle, Events, Finale */
+.set-label,.name-field-head small,.name-count{
+  color:#4c3324 !important;
+}
+.set-code-row input,
+.name-input,
+.formrow input{
+  background:#fffdf8 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(168,126,74,.65) !important;
+}
+.set-code-row input::placeholder,
+.name-input::placeholder,
+.formrow input::placeholder{
+  color:#9a7b63 !important;
+}
+.set-code-msg.err{color:#a82424 !important}
+.name-presets button{
+  background:#fffaf0 !important;
+  color:#3c271c !important;
+  border:1px solid rgba(176,136,84,.5) !important;
+}
+.name-presets button:hover{
+  background:#f4e3c3 !important;
+}
+.ux-details summary{
+  background:#f5e8d1 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(176,136,84,.45) !important;
+}
+
+/* Skill Tree */
+.skill-card{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  color:#2f1d15 !important;
+}
+.skill-lvl-top b,.skill-card-top b{color:#2f1d15 !important}
+.skill-pts-pill{
+  background:#f5e3be !important;
+  color:#6b3b0e !important;
+  border:1px solid #c99752 !important;
+}
+.skill-card-lv{color:#8f4a21 !important}
+.skill-desc,.skill-effect{color:#5c3f2e !important}
+
+/* Achievements */
+.ach-head-bar b,.ach-top b{color:#2f1d15 !important}
+.ach-desc{color:#5c3f2e !important}
+.ach-rew{color:#8f4a21 !important}
+
+/* Customer Book */
+.cb-stat b,.cb-row b,.cb-lim-card b{color:#2f1d15 !important}
+.cb-tier{color:#8f4a21 !important}
+
+/* Random Events & Story / Visual Novel */
+.rand-ev-desc{color:#3c271c !important}
+.rand-ev-choice,
+.story-choice-btn{
+  background:#fffaf0 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(176,136,84,.55) !important;
+}
+.rand-ev-choice:hover,
+.story-choice-btn:hover{
+  background:#f6e6c8 !important;
+  border-color:#c98a3c !important;
+}
+.story-chapter,.story-speaker,.story-archive-item b{color:#7a3820 !important}
+.story-skip{color:#6e503d !important}
+
+/* Styling Battle */
+.battle-side small,.battle-breakdown{color:#5c3f2e !important}
+.battle-vs-mid{color:#8f2e36 !important}
+.battle-result-pill.win{background:#e4f4e8 !important;color:#1e6b3a !important}
+.battle-result-pill.lose{background:#fce4e4 !important;color:#962828 !important}
+
+/* Tutorial & Grand Finale (keep intentional warm dark mahogany banner with high-contrast cream text) */
+.tut-guide,
+.finale-banner{
+  background:linear-gradient(135deg, #4b2b1e, #2f1a12) !important;
+  border:1px solid #d9a962 !important;
+  color:#fff6e5 !important;
+}
+.tut-badge{
+  background:#d9a962 !important;
+  color:#2f180c !important;
+}
+.tut-text b,.finale-banner h3,.finale-stat b{
+  color:#ffe3a8 !important;
+}
+.tut-skip:hover{color:#ffe3a8 !important}
+
+
+/* ==========================================================================
+   v2.26.1 — BUTTON PROPORTIONS, WAREHOUSE OVERHAUL & REMAINING CONTRAST FIX
+   ========================================================================== */
+
+/* 1. Proportional tactile 3D buttons for standard/compact UI (no stretched 9-slice!) */
+button.primary{
+  border-image:none !important;
+  background:linear-gradient(180deg, #f3d58e 0%, #dda952 55%, #c58833 100%) !important;
+  border:1px solid #9f6a1e !important;
+  border-radius:10px !important;
+  color:#351b0b !important;
+  font-weight:700 !important;
+  text-shadow:0 1px 0 rgba(255,244,214,.65) !important;
+  box-shadow:0 2px 0 #8a5a18, 0 3px 8px rgba(48,26,10,.22), inset 0 1px 0 rgba(255,246,216,.7) !important;
+  padding:7px 14px !important;
+}
+button.primary:hover:not(:disabled){
+  filter:brightness(1.05);
+  transform:translateY(-1px);
+}
+button.primary:active:not(:disabled){
+  transform:translateY(1px);
+  box-shadow:0 1px 0 #8a5a18, 0 1px 3px rgba(48,26,10,.2) !important;
+}
+
+button.secondary,
+.filters button.active,
+.quick-toggles button.active{
+  border-image:none !important;
+  background:linear-gradient(180deg, #cf7076 0%, #b54f56 100%) !important;
+  border:1px solid #8f353c !important;
+  border-radius:99px !important;
+  color:#fff8f2 !important;
+  font-weight:600 !important;
+  text-shadow:0 1px 1px rgba(68,18,22,.5) !important;
+  box-shadow:0 2px 0 #7b2c32, 0 2px 6px rgba(62,18,22,.22), inset 0 1px 0 rgba(255,220,222,.35) !important;
+  padding:6px 14px !important;
+}
+button.secondary{
+  border-radius:10px !important;
+}
+
+/* Keep the ornate 9-slice painted game plates exclusively for Hero CTAs */
+#saleActions .primary,
+#sceneAction{
+  border-image:url('../Assets/ui/btn_gold.webp?v=2.26.1') 24 46 fill / 9px 18px / 0 stretch !important;
+  border-style:solid !important;
+  border-width:9px 18px !important;
+  background:transparent !important;
+  box-shadow:0 4px 10px rgba(32,16,8,.28) !important;
+  color:#381e0e !important;
+}
+#saleActions .secondary{
+  border-image:url('../Assets/ui/btn_rose.webp?v=2.26.1') 24 44 fill / 9px 18px / 0 stretch !important;
+  border-style:solid !important;
+  border-width:9px 18px !important;
+  background:transparent !important;
+  box-shadow:0 3px 8px rgba(42,16,12,.24) !important;
+  color:#fff8f0 !important;
+}
+
+/* Consistent height & padding for normal filter pills and .soft buttons */
+.filters button,
+.quick-toggles button{
+  height:32px !important;
+  padding:0 13px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border-radius:99px !important;
+  font-size:12px !important;
+  line-height:1 !important;
+  background:#fffaf0 !important;
+  color:#4c3324 !important;
+  border:1px solid rgba(176,136,84,.5) !important;
+}
+.filters button.active,
+.quick-toggles button.active{
+  background:linear-gradient(180deg, #cf7076 0%, #b54f56 100%) !important;
+  color:#fff8f2 !important;
+  border-color:#8f353c !important;
+}
+
+.tool-search,
+.tool-select{
+  background:#fffdf8 !important;
+  color:#2f1d15 !important;
+  border:1px solid rgba(176,136,84,.55) !important;
+  border-radius:10px !important;
+}
+.tool-search::placeholder{
+  color:#8f725c !important;
+}
+
+/* 2. Warehouse (#warehouse) Complete Cream-Silk Redesign */
+#warehouse .section-head{
+  padding-top:4px;
+  align-items:center !important;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.wh-head-actions{
+  gap:7px !important;
+}
+.wh-head-actions button{
+  height:36px !important;
+  min-height:36px !important;
+  padding:0 13px !important;
+  font-size:12.5px !important;
+  white-space:nowrap;
+}
+.wh-summary{
+  gap:10px !important;
+  margin-bottom:12px !important;
+}
+.wh-stat{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.52) !important;
+  border-radius:12px !important;
+  padding:10px 13px !important;
+  box-shadow:0 2px 6px rgba(72,42,18,.06) !important;
+}
+.wh-stat small{
+  color:#7a5639 !important;
+  font-weight:700 !important;
+}
+.wh-stat b{
+  color:#2f1d15 !important;
+  font-size:17px !important;
+}
+.wh-stat span{
+  color:#6b4e3c !important;
+  font-weight:500 !important;
+}
+.wh-grid{
+  grid-template-columns:repeat(auto-fill, minmax(238px, 1fr)) !important;
+  gap:11px !important;
+  padding-bottom:20px !important;
+}
+.wh-card{
+  background:#fffcf6 !important;
+  border:1px solid rgba(176,136,84,.48) !important;
+  border-radius:13px !important;
+  padding:11px !important;
+  gap:9px !important;
+  box-shadow:0 2px 8px rgba(68,40,18,.07) !important;
+}
+.wh-card.on-rack{
+  border:1.5px solid #c98a32 !important;
+  background:#fff7e6 !important;
+  box-shadow:0 0 0 1px rgba(201,138,50,.28), 0 4px 12px rgba(96,60,18,.12) !important;
+}
+.wh-card.is-limited{
+  border:1.5px solid #c4872e !important;
+  background:linear-gradient(165deg, #fff9ec 0%, #f8ebd0 100%) !important;
+}
+.wh-thumb{
+  width:62px !important;
+  height:62px !important;
+  background:radial-gradient(ellipse at center, #f6ebda, #ead8bc) !important;
+  border:1px solid rgba(176,136,84,.32) !important;
+  border-radius:10px !important;
+  padding:4px !important;
+}
+.wh-info b{
+  color:#2f1d15 !important;
+  font-size:13.5px !important;
+}
+.wh-info small{
+  color:#6e4f3b !important;
+  font-size:11.5px !important;
+}
+.wh-badge{
+  background:#f0e2c9 !important;
+  color:#5f3c20 !important;
+  border:1px solid rgba(176,136,84,.4) !important;
+  font-size:10px !important;
+  padding:2px 7px !important;
+}
+.wh-badge.rack{background:#f7e2b2 !important;color:#6c3e08 !important;border-color:#d49e46 !important}
+.wh-badge.low{background:#fbe3e3 !important;color:#992828 !important;border-color:#df9292 !important}
+.wh-badge.trend{background:#fae3ec !important;color:#912a4f !important;border-color:#dc96ae !important}
+.wh-badge.off{background:#e6eaf5 !important;color:#394a7a !important;border-color:#aebad9 !important}
+.wh-badge.limited{background:linear-gradient(135deg,#8f5a18,#c88b2e) !important;color:#fff8e6 !important;border-color:#f0c46c !important}
+
+.wh-price-row{
+  background:#f4e9d6 !important;
+  border:1px solid rgba(176,136,84,.38) !important;
+  border-radius:9px !important;
+  padding:5px 8px !important;
+}
+.wh-price-row small{
+  color:#6e4f3b !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+}
+.wh-price-ctrl button{
+  background:#fffdf8 !important;
+  color:#3c2416 !important;
+  border:1px solid rgba(176,136,84,.58) !important;
+  width:24px !important;
+  height:24px !important;
+  border-radius:7px !important;
+  font-weight:700 !important;
+}
+.wh-price-ctrl button:hover{
+  background:#eed9b4 !important;
+}
+.wh-price-ctrl b{
+  color:#3a2010 !important;
+  font-size:12.5px !important;
+  font-variant-numeric:tabular-nums;
+}
+.wh-card-actions{
+  gap:6px !important;
+}
+.wh-card-actions button{
+  height:33px !important;
+  min-height:33px !important;
+  font-size:12px !important;
+  padding:0 10px !important;
+}
+
+/* 3. Fix remaining dark-purple/lilac leftovers on Calendar, Story, Quick-Pick & Badges */
+.cal-up-card small{color:#7a5639 !important}
+.cal-cell{
+  background:#fffcf5 !important;
+  border:1px solid rgba(176,136,84,.42) !important;
+  color:#2f1d15 !important;
+}
+.cal-cell:hover{
+  background:#fff4df !important;
+  border-color:#c98a32 !important;
+}
+.cal-cell.today{
+  background:#fdf0d2 !important;
+  border:1.5px solid #c98a32 !important;
+  box-shadow:0 0 0 2px rgba(201,138,50,.22) !important;
+}
+.cal-detail{
+  background:#fffaf0 !important;
+  border:1px solid rgba(176,136,84,.52) !important;
+  color:#2f1d15 !important;
+}
+.story-choice-btn small,
+.story-archive-item small,
+.quick-pick-head small{
+  color:#6c4e3b !important;
+}
+.stock-pill.empty{
+  background:#efe4d3 !important;
+  border-color:rgba(156,118,74,.45) !important;
+  color:#6e4f3b !important;
+}
+
+/* 4. Ensure clean spacing on secondary screens so headings never clip */
+main > .screen:not(#shop){
+  padding-top:4px !important;
+}
+.screen:not(#shop) .section-head h2{
+  color:#2f1d15 !important;
+}
+.screen:not(#shop) .section-head p:not(.eyebrow){
+  color:#634634 !important;
+}
