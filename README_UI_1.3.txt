@@ -1,0 +1,1 @@
+v1.3.0: UI responsive, popup, phân trang nâng cấp và sổ sách. Giữ nguyên game.js và Assets. Kiểm tra cú pháp JS đạt; chưa kiểm thử trình duyệt do chính sách môi trường. Nên sao lưu tiến trình trước khi đổi thư mục.

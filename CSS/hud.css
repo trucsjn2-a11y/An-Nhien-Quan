@@ -1,0 +1,67 @@
+/* Giao diện HUD chợ đêm (theo ảnh mẫu) */
+:root{--line:#8d705c;--gold:#f6d596;--hud:#362a3eeb}
+body{background:radial-gradient(ellipse at 50% 0,#5b4266,#2a2038 55%,#1b1626)}
+.top,.sales-panel,.display-area,.nav,.hud-card,.product,.upgrade-card{border:1px solid var(--line);box-shadow:inset 0 0 0 3px #2a2031,inset 0 0 0 4px #e8c58a40,0 8px 22px #0006}
+.top,.sales-panel,.display-area,.hud-card{background:var(--hud);border-radius:18px}
+.top{padding:9px 14px}
+.brand-mark{border-radius:50%;width:54px;height:54px;display:grid;place-items:center;border:3px solid #f1d29a;background:linear-gradient(#f3c9cf,#a9769c);color:#35213a;box-shadow:0 0 14px #ffd89a88}
+.metric{background:#1f1928;border:1px solid var(--line);border-radius:99px;padding:5px 16px}
+.metric b{color:#fff6e6}
+.top-actions .round,.side-btn{border:1px solid var(--line);background:var(--hud);color:#ffe9c6;border-radius:14px;cursor:pointer}
+.side-btn{min-width:64px;padding:4px 6px;font:inherit;font-size:11px}
+.side-btn span{display:block;font-size:19px}
+.nav button{border:1px solid #8d705c;border-radius:14px;background:linear-gradient(#4a3b50,#2d2336);color:#fbe9cd;font-weight:700}
+.nav button.active{background:linear-gradient(#6d5050,#3d2b35);border:2px solid #ffd98c;color:#ffe7a8;box-shadow:0 0 16px #ffcb6b99}
+.nav-ico{filter:sepia(.65) saturate(.85) brightness(1.15)}
+.scene{border:2px solid #b8946c;border-radius:18px;box-shadow:0 0 34px #f2a8c838}
+.scene-notice{background:var(--hud);border:1px solid var(--line)}
+.hud-left{display:none}
+@media(min-width:1000px){
+ .app{max-width:none;width:100%;height:100dvh;min-height:620px;display:flex;flex-direction:column;gap:8px;padding:10px 14px;margin:0}
+ .top{flex:none}
+ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+ main>.screen:not([hidden]){flex:1;min-height:0;overflow:auto}
+ .nav{order:2;position:static;display:flex;justify-content:center;gap:10px;margin:0 auto;padding:8px 12px;border-radius:20px;background:#241b2ccc}
+ .nav button{flex-direction:column;width:104px;height:70px;gap:3px;font-size:13px}
+ .nav-ico{font-size:28px}
+ main>#shop:not([hidden]){overflow:hidden}
+ .shop-layout{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr) 290px;grid-template-rows:minmax(0,1fr);gap:10px}
+ .hud-left{display:flex;flex-direction:column;gap:10px;min-height:0}
+ .hud-card{padding:12px 14px}
+ .hud-card b{display:block;color:var(--gold);margin-bottom:4px}
+ .hud-card p{margin:0;line-height:1.45}
+ .scene-wrap{min-width:0;min-height:0;overflow:auto;background:none}
+ .scene{width:min(100%,calc((100dvh - 335px)*1.5));min-width:min(100%,480px);margin-inline:auto}
+ .sales-panel{overflow:auto;min-height:0}
+ footer{display:none}
+}
+
+/* Màn hình ngang: cảnh tiệm phủ toàn màn hình, UI nổi bên trên */
+.hud-rail{display:none}
+@media(min-width:700px) and (orientation:landscape){
+ body:has(#shop:not([hidden])){overflow:hidden}
+ body:has(#shop:not([hidden])) .app{min-height:0;padding:0}
+ body:has(#shop:not([hidden])) .top{position:fixed;z-index:30;top:8px;left:10px;right:10px;margin:0;background:none;border:0;box-shadow:none;padding:0}
+ body:has(#shop:not([hidden])) .nav{position:fixed;z-index:30;left:50%;right:auto;bottom:8px;transform:translateX(-50%);display:flex;width:max-content;max-width:98vw}
+ body:has(#shop:not([hidden])) .top-actions [data-tab]{display:none}
+ #shop .shop-layout{display:block}
+ #shop .scene-wrap{position:fixed;inset:0;overflow:hidden;border-radius:0;background:#1b1626;margin:0}
+ #shop #scene{position:absolute;width:max(100vw,150vh);min-width:0;aspect-ratio:3/2;left:calc((100vw - max(100vw,150vh))/2);top:calc((100vh - max(100vw,150vh)/1.5)*.85);margin:0;border:0;border-radius:0}
+ #shop .hud-left{display:flex;flex-direction:column;position:fixed;z-index:20;left:12px;top:92px;width:210px;gap:8px}
+ #shop .scene-label{display:none}
+ #shop #sceneNotice{position:fixed;left:12px;right:auto;top:auto;bottom:104px;max-width:300px}
+ #shop .scene-footer{position:fixed;left:auto;right:106px;bottom:104px;width:auto;gap:10px}
+ .hud-rail{display:flex;flex-direction:column;gap:8px;position:fixed;z-index:25;right:12px;top:92px}
+ .hud-rail .side-btn{width:80px;height:60px}
+ #shop .sales-panel,#shop .display-area{display:none;position:fixed;z-index:24;right:104px;top:92px;width:300px;max-height:calc(100vh - 250px);overflow:auto;margin:0}
+ #shop.show-sales .sales-panel{display:block}
+ #shop.show-rack .display-area{display:block}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .nav button{width:74px;height:50px;font-size:10px}.nav-ico{font-size:18px}
+ #shop .hud-left{display:none}
+ #shop .sales-panel,#shop .display-area{top:64px;max-height:calc(100vh - 140px)}
+ .hud-rail{top:64px}.hud-rail .side-btn{height:46px}
+ #shop .scene-footer,#shop #sceneNotice{bottom:72px}
+ .brand-mark{width:36px;height:36px}
+}
