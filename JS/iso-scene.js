@@ -1,9 +1,5 @@
 /* ==========================================================================
-<<<<<<< HEAD
-   JS/iso-scene.js — An Nhiên Boutique v4.2.28
-=======
-   JS/iso-scene.js — An Nhiên Boutique v4.2.27
->>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
+   JS/iso-scene.js — An Nhiên Boutique v4.2.33
    2.5D Isometric Enterable City Scenes & Home Decorator Engine
    - All 9 non-boutique City Locations enterable in 2:1 Isometric Canvas 2D
    - Free tap-to-walk BFS pathfinding for Chibi An Nhiên
@@ -14,11 +10,7 @@
 (() => {
   'use strict';
 
-<<<<<<< HEAD
-  const V = '?v=4.2.28';
-=======
-  const V = '?v=4.2.27';
->>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
+  const V = '?v=4.2.33';
   const TILE_W = 86;
   const TILE_H = 43;
 
@@ -99,7 +91,52 @@
     cust7: 'Assets/iso/chibi_cust7.webp',
     cust8: 'Assets/iso/chibi_cust8.webp',
     cust9: 'Assets/iso/chibi_cust9.webp',
-    cust10: 'Assets/iso/chibi_cust10.webp'
+    cust10: 'Assets/iso/chibi_cust10.webp',
+    vendor_lottery: 'Assets/iso/chibi_vendor_lottery.webp',
+    vendor_fortune: 'Assets/iso/chibi_vendor_fortune.webp',
+    vendor_thrift: 'Assets/iso/chibi_vendor_thrift.webp',
+    vendor_blindbox: 'Assets/iso/chibi_vendor_blindbox.webp'
+  };
+
+  // Contextual speech bubble lines for scheduled City NPCs by venue
+  const CITY_NPC_SCENE_LINES = {
+    park: [
+      'Gió công viên mát quá, đi dạo thích thật!',
+      'Nghe nói góc công viên có thầy gieo quẻ chuẩn lắm.',
+      'Chào An Nhiên, hôm nay diện đồ đẹp quá nha!'
+    ],
+    cafe: [
+      'Ly cà phê sáng nay đậm vị ghê!',
+      'Chị chủ An Nhiên thử mua tờ vé số chiều 16h30 xem!',
+      'Bàn bên đang khen mấy mẫu mới nhà bạn đó.'
+    ],
+    salon: [
+      'Làm lại kiểu tóc nhìn tươi hẳn lên liền!',
+      'Màu son tông đào hôm nay đang rất hợp mốt đó.',
+      'Đổi diện mạo chút cho ngày mới thêm rạng rỡ!'
+    ],
+    market: [
+      'Chợ đầu mối sáng nay nhộn nhịp quá trời!',
+      'Sạp hàng Si phía góc kia mới khui kiện mới kìa.',
+      'Chọn sớm được toàn mẫu vải đẹp giá mềm!'
+    ],
+    mall: [
+      'Khu trưng bày mùa này phối màu sang quá!',
+      'Quầy túi mù phụ kiện góc kia đang hot lắm đó.',
+      'Phong cách An Nhiên Boutique không thua hãng lớn đâu!'
+    ],
+    studio: [
+      'Ánh sáng studio hôm nay lên ảnh cực kỳ sắc nét!',
+      'Tạo dáng thêm vài kiểu cho album Lookbook nhé!'
+    ],
+    gala: [
+      'Sân khấu đêm thời trang nhìn choáng ngợp quá!',
+      'Chờ xem màn trình diễn phối đồ của An Nhiên nè!'
+    ],
+    resort: [
+      'Ngồi ngắm sông thế này bao nhiêu mệt mỏi tan biến hết.',
+      'Khu nghỉ dưỡng yên tĩnh, nạp năng lượng quá chuẩn!'
+    ]
   };
 
   const imgCache = {};
@@ -222,6 +259,21 @@
         hotspots: [
           { id: 'park_walk', gx: 4.5, gy: 4.5, label: 'Dạo quanh đài phun nước', act: 'park_walk', color: '#78d99a' }
         ],
+        vendors: [
+          {
+            id: 'vendor_fortune',
+            name: 'Thầy Minh Gieo Quẻ',
+            shortLabel: 'Gieo quẻ màu may mắn',
+            sprite: 'vendor_fortune',
+            act: 'open_daily_fortune',
+            gx: 2, gy: 6, flip: false,
+            lines: [
+              'Gieo quẻ màu may mắn miễn phí đầu ngày!',
+              'Mặc đúng màu hợp quẻ hôm nay là đắt khách lắm!',
+              'Lại đây rút một quẻ lấy lộc buôn bán nào!'
+            ]
+          }
+        ],
         ambientCount: 3,
         ambientLines: [
           'Không khí công viên hôm nay dễ chịu quá!',
@@ -265,6 +317,21 @@
         ],
         hotspots: [
           { id: 'cafe_visit', gx: 1, gy: 1.5, label: 'Gọi cà phê & Hóng xu hướng', act: 'cafe_visit', color: '#e6b267' }
+        ],
+        vendors: [
+          {
+            id: 'vendor_lottery',
+            name: 'Cô Ba Vé Số',
+            shortLabel: 'Mua vé số 16:30',
+            sprite: 'vendor_lottery',
+            act: 'open_daily_lottery',
+            gx: 6, gy: 5, flip: true,
+            lines: [
+              'Vé số kiến thiết 16h30 xổ đây!',
+              '10k một tờ, biết đâu chiều trúng Độc Đắc!',
+              'Mua vài tờ lấy hên đi chị chủ An Nhiên ơi!'
+            ]
+          }
         ],
         ambientCount: 2,
         ambientLines: [
@@ -347,6 +414,21 @@
           { id: 'go_market_import', gx: 2.5, gy: 4.5, label: 'Nhập hàng sỉ ngay', act: 'go_market_import', color: '#f0b65a' },
           { id: 'market_scout', gx: 5, gy: 1.5, label: 'Khảo giá & Mặc cả chủ sạp', act: 'market_scout', color: '#78d99a' }
         ],
+        vendors: [
+          {
+            id: 'vendor_thrift',
+            name: 'Chị Lan Hàng Si',
+            shortLabel: 'Săn hàng Si 50k',
+            sprite: 'vendor_thrift',
+            act: 'open_daily_thrift',
+            gx: 7, gy: 6, flip: true,
+            lines: [
+              'Khui thùng hàng Si xịn chỉ 50k nè!',
+              'Kiện mới về nhiều mẫu Hot Trend lắm luôn!',
+              'Vào chọn 1 trong 3 thùng đồ săn hời nào!'
+            ]
+          }
+        ],
         ambientCount: 3,
         ambientLines: [
           'Hàng sỉ sáng nay về nhiều mẫu vải linen đẹp lắm!',
@@ -389,6 +471,21 @@
         hotspots: [
           { id: 'mall_study', gx: 4.5, gy: 3.5, label: 'Khảo sát thương hiệu lớn', act: 'mall_study', color: '#e8c174' },
           { id: 'go_shop_tab', gx: 7.5, gy: 3.5, label: 'Mua sắm đồ dùng cá nhân', act: 'go_shop_tab', color: '#9ec4f5' }
+        ],
+        vendors: [
+          {
+            id: 'vendor_blindbox',
+            name: 'Bé My Túi Mù',
+            shortLabel: 'Túi mù phụ kiện',
+            sprite: 'vendor_blindbox',
+            act: 'open_daily_blindbox',
+            gx: 2, gy: 6, flip: false,
+            lines: [
+              'Túi mù phụ kiện hot trend 90k đây!',
+              'Có phiếu giảm nhập sỉ -15% hôm nay đó nha!',
+              'Bóc một túi mù thử vận may đi chị ơi!'
+            ]
+          }
         ],
         ambientCount: 3,
         ambientLines: [
@@ -847,11 +944,42 @@
     const pCell = (grid[sp.y] && grid[sp.y][sp.x]) ? sp : pickWalkableTile(grid);
     player = { x: pCell.x + 0.5, y: pCell.y + 0.5, path: [], flip: false, bob: 0, pendingAction: null, targetTile: null, targetTimer: 0 };
 
-    // Populate scheduled City NPCs currently at this location
+    // Populate dedicated Venue Vendors + scheduled City NPCs + Ambient Strollers
     npcs = [];
     const occupied = [{ x: pCell.x, y: pCell.y }];
+    const venueVendors = sceneCfg.vendors || [];
+    for (let vi = 0; vi < venueVendors.length; vi++) {
+      const v = venueVendors[vi];
+      const vx = Math.max(0, Math.min(sceneCfg.cols - 1, Math.floor(v.gx)));
+      const vy = Math.max(0, Math.min(sceneCfg.rows - 1, Math.floor(v.gy)));
+      const vCell = (grid[vy] && grid[vy][vx]) ? { x: vx, y: vy } : pickWalkableTile(grid, occupied);
+      occupied.push(vCell);
+      const vLines = (v.lines && v.lines.length) ? v.lines : ['Chào mừng ghé quầy!'];
+      npcs.push({
+        kind: 'vendor',
+        id: v.id,
+        name: v.name,
+        shortLabel: v.shortLabel || v.name,
+        act: v.act,
+        portrait: CHIBI_SRCS[v.sprite] || CHIBI_SRCS.staff,
+        x: vCell.x + 0.5,
+        y: vCell.y + 0.5,
+        path: [],
+        flip: !!v.flip,
+        bob: vi * 1.1,
+        wait: 999,
+        bubbleLines: vLines,
+        bubbleIdx: 0,
+        bubbleText: vLines[0],
+        bubbleShowing: true,
+        bubbleTimer: 4.6
+      });
+    }
+
+    const cityLines = CITY_NPC_SCENE_LINES[sceneCfg.id] || sceneCfg.ambientLines || ['Chào An Nhiên!'];
     const scheduled = (b && b.getNpcsAtLocation) ? b.getNpcsAtLocation(sceneCfg.id) : [];
-    for (const n of scheduled) {
+    for (let si = 0; si < scheduled.length; si++) {
+      const n = scheduled[si];
       const cell = pickWalkableTile(grid, occupied);
       occupied.push(cell);
       npcs.push({
@@ -866,17 +994,24 @@
         path: [],
         flip: Math.random() < 0.5,
         bob: Math.random() * Math.PI * 2,
-        wait: 1.5 + Math.random() * 2.5
+        wait: 1.5 + Math.random() * 2.5,
+        bubbleLines: cityLines,
+        bubbleIdx: si % cityLines.length,
+        bubbleText: cityLines[si % cityLines.length],
+        bubbleShowing: si === 0,
+        bubbleTimer: si === 0 ? 3.8 : (2.2 + si * 2.6)
       });
     }
 
     // Add ambient strollers for public venues
     const ambientSprites = ['cust7', 'cust8', 'cust9', 'cust10', 'staff'];
+    const ambLines = (sceneCfg.ambientLines && sceneCfg.ambientLines.length) ? sceneCfg.ambientLines : ['Hôm nay trời đẹp quá!'];
     const ambCount = sceneCfg.ambientCount || 0;
     for (let i = 0; i < ambCount; i++) {
       const cell = pickWalkableTile(grid, occupied);
       occupied.push(cell);
       const spKey = ambientSprites[(i + sceneCfg.id.length) % ambientSprites.length];
+      const startShow = (i === 0 && scheduled.length === 0);
       npcs.push({
         kind: 'ambient',
         id: 'amb_' + i,
@@ -887,7 +1022,12 @@
         path: [],
         flip: Math.random() < 0.5,
         bob: Math.random() * Math.PI * 2,
-        wait: 1.0 + Math.random() * 3.0
+        wait: 1.0 + Math.random() * 3.0,
+        bubbleLines: ambLines,
+        bubbleIdx: i % ambLines.length,
+        bubbleText: ambLines[i % ambLines.length],
+        bubbleShowing: startShow,
+        bubbleTimer: startShow ? 3.5 : (1.8 + i * 3.1)
       });
     }
 
@@ -1255,12 +1395,19 @@
     const bounce = Math.abs(Math.sin(actor.bob || 0)) * 4.5 * z;
 
     ctx.save();
-    // Player golden ring
+    // Player golden ring or Vendor amber marker ring
     if (isPlayer) {
       ctx.strokeStyle = 'rgba(246, 208, 122, 0.85)';
       ctx.lineWidth = 2.2 * z;
       ctx.beginPath();
       ctx.ellipse(pos.x, pos.y + 2 * z, 24 * z, 11 * z, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (actor.kind === 'vendor') {
+      const pulse = 0.62 + 0.28 * Math.sin(animTime * 3.2);
+      ctx.strokeStyle = `rgba(248, 198, 92, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 2.0 * z;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y + 2 * z, 23 * z, 10.5 * z, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
     // Shadow
@@ -1274,12 +1421,16 @@
     ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
     ctx.restore();
 
-    // Name pill above City NPCs
+    // Name pill above City NPCs & Vendors
     if (!isPlayer && actor.kind === 'city_npc') {
       const label = actor.name + (actor.talked ? '' : ' •');
       const bx = pos.x;
       const by = pos.y - drawH - 12 * z;
       drawPillTag(bx, by, label, actor.talked ? 'rgba(38,28,44,0.82)' : 'rgba(58,34,46,0.92)', actor.talked ? '#c9b4d4' : '#f7cf7c');
+    } else if (!isPlayer && actor.kind === 'vendor') {
+      const bx = pos.x;
+      const by = pos.y - drawH - 12 * z;
+      drawPillTag(bx, by, actor.name, 'rgba(62,36,16,0.92)', '#f5c45e');
     }
   }
 
@@ -1408,17 +1559,45 @@
       executePendingAction(act);
     }
 
-    // Gentle roaming for NPCs
+    // Gentle roaming + contextual speech bubbles for all NPCs
     const grid = buildWalkGrid();
+    let activeNonVendorBubbles = 0;
     for (const n of npcs) {
-      const nMoving = updateActorWalk(n, dt, 1.35);
-      if (!nMoving) {
-        n.wait -= dt;
-        if (n.wait <= 0) {
-          n.wait = 2.6 + Math.random() * 3.8;
-          const target = pickWalkableTile(grid, [{ x: player.x, y: player.y }]);
-          const p = findPath(grid, { x: Math.floor(n.x), y: Math.floor(n.y) }, target);
-          n.path = p.length > 1 ? p.slice(1) : [];
+      if (n.kind !== 'vendor' && n.bubbleShowing) activeNonVendorBubbles++;
+    }
+    for (const n of npcs) {
+      if (n.kind === 'vendor') {
+        n.bob = (n.bob || 0) + dt * 2.1;
+      } else {
+        const nMoving = updateActorWalk(n, dt, 1.35);
+        if (!nMoving) {
+          n.wait -= dt;
+          if (n.wait <= 0) {
+            n.wait = 2.6 + Math.random() * 3.8;
+            const target = pickWalkableTile(grid, [{ x: player.x, y: player.y }]);
+            const p = findPath(grid, { x: Math.floor(n.x), y: Math.floor(n.y) }, target);
+            n.path = p.length > 1 ? p.slice(1) : [];
+          }
+        }
+      }
+      if (n.bubbleLines && n.bubbleLines.length) {
+        n.bubbleTimer = (n.bubbleTimer || 0) - dt;
+        if (n.bubbleTimer <= 0) {
+          if (n.bubbleShowing) {
+            n.bubbleShowing = false;
+            if (n.kind !== 'vendor') activeNonVendorBubbles = Math.max(0, activeNonVendorBubbles - 1);
+            n.bubbleTimer = n.kind === 'vendor' ? (2.2 + Math.random() * 1.4) : (4.2 + Math.random() * 4.5);
+          } else {
+            if (n.kind === 'vendor' || activeNonVendorBubbles < 2) {
+              n.bubbleIdx = ((n.bubbleIdx || 0) + 1) % n.bubbleLines.length;
+              n.bubbleText = n.bubbleLines[n.bubbleIdx];
+              n.bubbleShowing = true;
+              if (n.kind !== 'vendor') activeNonVendorBubbles++;
+              n.bubbleTimer = n.kind === 'vendor' ? 4.8 : (3.6 + Math.random() * 1.2);
+            } else {
+              n.bubbleTimer = 1.6 + Math.random() * 1.5;
+            }
+          }
         }
       }
     }
@@ -1556,32 +1735,93 @@
       }
     }
 
-    // 4. Floating speech bubble (ambient strollers / petting cat)
-    if (floatingBubble) {
-      const bp = gridToScreen(floatingBubble.x, floatingBubble.y);
+    // Helper: Comic-style speech bubble with pointer tail & viewport clamping
+    const drawSpeechBubble = (rawX, rawY, text, kind) => {
+      if (!text) return;
       const z = cam.zoom;
+      const fs = Math.max(10, Math.round(11 * z));
       ctx.save();
-      ctx.font = `600 ${Math.max(10, Math.round(11 * z))}px "Be Vietnam Pro", sans-serif`;
-      const tw = ctx.measureText(floatingBubble.text).width;
-      const pw = tw + 18 * z, ph = 24 * z;
-      const bx = bp.x, by = bp.y - 126 * z;
-      ctx.fillStyle = 'rgba(255, 250, 240, 0.96)';
-      ctx.strokeStyle = '#c9934c'; ctx.lineWidth = 1.6;
+      ctx.font = `600 ${fs}px "Be Vietnam Pro", sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const padX = Math.max(14, 16 * z);
+      const pw = Math.min(vw - 16, tw + padX);
+      const ph = Math.max(22, 24 * z);
+      const bx = Math.max(pw * 0.5 + 8, Math.min(vw - pw * 0.5 - 8, rawX));
+      const by = Math.max(ph * 0.5 + 8, rawY);
+      const tailX = Math.max(bx - pw * 0.35, Math.min(bx + pw * 0.35, rawX));
+      const fill = kind === 'vendor'
+        ? 'rgba(255, 249, 232, 0.97)'
+        : (kind === 'city_npc' ? 'rgba(255, 245, 250, 0.96)' : 'rgba(255, 251, 245, 0.94)');
+      const stroke = kind === 'vendor'
+        ? '#df9b38'
+        : (kind === 'city_npc' ? '#d47c9b' : '#bda289');
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = kind === 'vendor' ? 1.8 : 1.4;
       ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - pw * 0.5, by - ph * 0.5, pw, ph, 12 * z);
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - pw * 0.5, by - ph * 0.5, pw, ph, ph * 0.45);
       else ctx.rect(bx - pw * 0.5, by - ph * 0.5, pw, ph);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#3d2518';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(floatingBubble.text, bx, by + 0.5);
+      ctx.fill();
+      ctx.stroke();
+      // Pointer tail
+      ctx.beginPath();
+      ctx.moveTo(tailX - 5, by + ph * 0.5 - 1);
+      ctx.lineTo(tailX, by + ph * 0.5 + 6);
+      ctx.lineTo(tailX + 5, by + ph * 0.5 - 1);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tailX - 5, by + ph * 0.5);
+      ctx.lineTo(tailX, by + ph * 0.5 + 6);
+      ctx.lineTo(tailX + 5, by + ph * 0.5);
+      ctx.stroke();
+      // Text
+      ctx.fillStyle = kind === 'vendor' ? '#4a280e' : '#3a241a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx, by + 0.5, pw - 10);
       ctx.restore();
+    };
+
+    // 4. Contextual NPC speech bubbles (vendors, scheduled City NPCs & ambient strollers)
+    if (!decorMode) {
+      const z = cam.zoom;
+      const bubbleBob = Math.sin(animTime * 2.4) * 2 * z;
+      for (const n of npcs) {
+        if (!n.bubbleShowing || !n.bubbleText) continue;
+        const np = gridToScreen(n.x, n.y);
+        const yOff = (n.kind === 'ambient') ? (128 * z) : (152 * z);
+        drawSpeechBubble(np.x, np.y - yOff + bubbleBob, n.bubbleText, n.kind);
+      }
+    }
+
+    // 5. Immediate floating speech bubble (tapping ambient stroller / petting cat)
+    if (floatingBubble) {
+      const fx = floatingBubble.actor ? floatingBubble.actor.x : floatingBubble.x;
+      const fy = floatingBubble.actor ? floatingBubble.actor.y : floatingBubble.y;
+      const bp = gridToScreen(fx, fy);
+      drawSpeechBubble(bp.x, bp.y - 130 * cam.zoom, floatingBubble.text, 'vendor');
     }
 
     drawTimeAmbient(vw, vh);
     ctx.restore();
   }
 
+  let _lastSceneDrawMs = 0;
   function loop(ts) {
+    if (!activeLocId) { rafId = 0; return; }
+    if (document.hidden) {
+      lastTs = 0;
+      setTimeout(() => { if (activeLocId) rafId = requestAnimationFrame(loop); }, 250);
+      return;
+    }
+    const isMob = window.innerWidth <= 768;
+    if (isMob && !isDraggingCam && (ts - _lastSceneDrawMs) < 32) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+    _lastSceneDrawMs = ts;
     try {
       if (!lastTs) lastTs = ts;
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -1599,12 +1839,15 @@
   function executePendingAction(act) {
     const b = getBridge();
     if (!b) return;
-    if (act.type === 'city_npc') {
+    if (act.type === 'vendor') {
+      b.triggerAction(act.actionId);
+    } else if (act.type === 'city_npc') {
       b.openNpcDialogue(act.npcId);
     } else if (act.type === 'ambient') {
       const lines = sceneCfg.ambientLines || ['Chào An Nhiên!'];
       const msg = lines[Math.floor(Math.random() * lines.length)];
-      floatingBubble = { x: act.actor.x, y: act.actor.y, text: msg, timer: 3.6 };
+      if (act.actor) { act.actor.bubbleShowing = false; act.actor.bubbleTimer = 4.6; }
+      floatingBubble = { x: act.actor.x, y: act.actor.y, actor: act.actor, text: msg, timer: 3.6 };
       if (b.sfx) b.sfx('tap');
     } else if (act.type === 'cat') {
       if (b.petCat) {
@@ -1741,14 +1984,17 @@
     }
 
     // Normal exploration mode:
-    // 1. Check City NPCs & Ambient Strollers (finger-friendly min hit box on mobile)
+    // 1. Check Vendors, City NPCs & Ambient Strollers in front-to-back depth order
     const npcHitX = Math.max(26, 34 * cam.zoom);
     const npcHitTop = Math.max(76, 128 * cam.zoom);
-    for (const n of npcs) {
+    const sortedNpcs = npcs.slice().sort((a, b) => (b.x + b.y) - (a.x + a.y));
+    for (const n of sortedNpcs) {
       const p = gridToScreen(n.x, n.y);
       if (Math.abs(sx - p.x) < npcHitX && sy <= p.y + 14 && sy >= p.y - npcHitTop) {
         if (b && b.sfx) b.sfx('tap');
-        if (n.kind === 'city_npc') {
+        if (n.kind === 'vendor') {
+          walkPlayerTo(Math.floor(n.x), Math.floor(n.y), { type: 'vendor', actionId: n.act });
+        } else if (n.kind === 'city_npc') {
           walkPlayerTo(Math.floor(n.x), Math.floor(n.y), { type: 'city_npc', npcId: n.id });
         } else {
           walkPlayerTo(Math.floor(n.x), Math.floor(n.y), { type: 'ambient', actor: n });
@@ -1993,6 +2239,9 @@
     const info = b ? b.getLocationMeta(sceneCfg.id) : { name: sceneCfg.name, districtName: '', clockText: '', periodLabel: '', fitMatched: false };
     const bonus = sceneCfg.id === 'home' ? getHomeDecorBonus() : null;
 
+    const vendorButtons = npcs.filter(n => n.kind === 'vendor').map(n =>
+      '<button type="button" class="ics-chip vendor" data-ics-vendor="' + n.id + '"><img src="' + n.portrait + V + '" alt="' + n.name + '">' + n.name + '</button>'
+    ).join('');
     const npcButtons = npcs.filter(n => n.kind === 'city_npc').map(n =>
       '<button type="button" class="ics-chip npc" data-ics-npc="' + n.id + '"><img src="' + n.portrait + V + '" alt="' + n.name + '">' + n.name + '</button>'
     ).join('');
@@ -2022,7 +2271,7 @@
           '<div class="ics-hint-pill">' + (decorMode ? 'Chạm ô sàn để đặt/dời đồ · Chụm 2 ngón để zoom' : 'Chạm sàn đi dạo · Chạm NPC trò chuyện · Chụm 2 ngón zoom') + '</div>' +
         '</div>' +
         '<div class="ics-quickbar">' +
-          hsButtons + npcButtons +
+          vendorButtons + hsButtons + npcButtons +
           (sceneCfg.id === 'home' && sceneCfg.hasCat ? '<button type="button" class="ics-chip cat" id="icsPetCatBtn">Vuốt ve Mèo Mỡ</button>' : '') +
         '</div>' +
         '<div class="iso-home-decor-tray" id="isoHomeDecorTray" hidden></div>' +
@@ -2060,6 +2309,12 @@
         setTimeout(fitCamera, 40);
       };
     }
+    container.querySelectorAll('[data-ics-vendor]').forEach(btn => btn.onclick = () => {
+      const targetV = npcs.find(n => n.id === btn.dataset.icsVendor);
+      if (!targetV) return;
+      if (b && b.sfx) b.sfx('tap');
+      walkPlayerTo(Math.floor(targetV.x), Math.floor(targetV.y), { type: 'vendor', actionId: targetV.act });
+    });
     container.querySelectorAll('[data-ics-npc]').forEach(btn => btn.onclick = () => {
       const targetNpc = npcs.find(n => n.id === btn.dataset.icsNpc);
       if (!targetNpc) return;
@@ -2090,6 +2345,7 @@
     decorMode = !!(locId === 'home' && opts.decorate);
     placingType = null;
     selectedDecorUid = null;
+    floatingBubble = null;
     cam.userZoom = 1;
     cam.userPanX = 0;
     cam.userPanY = 0;
@@ -2110,6 +2366,9 @@
     decorMode = false;
     placingType = null;
     selectedDecorUid = null;
+    floatingBubble = null;
+    player.pendingAction = null;
+    player.path = [];
     if (!silent) {
       const b = getBridge();
       if (b && b.onSceneClosed) b.onSceneClosed();
@@ -2121,6 +2380,7 @@
     const grid = buildWalkGrid();
     const scheduled = (b && b.getNpcsAtLocation) ? b.getNpcsAtLocation(sceneCfg.id) : [];
     const schedMap = new Map(scheduled.map(n => [n.id, n]));
+    const keptVendors = npcs.filter(n => n.kind === 'vendor');
     const keptAmbient = npcs.filter(n => n.kind === 'ambient');
     const keptCity = [];
     const seenIds = new Set();
@@ -2134,7 +2394,8 @@
         seenIds.add(n.id);
       }
     }
-    const occupied = [{ x: player.x, y: player.y }, ...keptAmbient, ...keptCity];
+    const cityLines = CITY_NPC_SCENE_LINES[sceneCfg.id] || sceneCfg.ambientLines || ['Chào An Nhiên!'];
+    const occupied = [{ x: player.x, y: player.y }, ...keptVendors, ...keptAmbient, ...keptCity];
     for (const n of scheduled) {
       if (seenIds.has(n.id)) continue;
       const cell = pickWalkableTile(grid, occupied);
@@ -2151,10 +2412,15 @@
         path: [],
         flip: Math.random() < 0.5,
         bob: Math.random() * Math.PI * 2,
-        wait: 1.5 + Math.random() * 2.5
+        wait: 1.5 + Math.random() * 2.5,
+        bubbleLines: cityLines,
+        bubbleIdx: keptCity.length % cityLines.length,
+        bubbleText: cityLines[keptCity.length % cityLines.length],
+        bubbleShowing: false,
+        bubbleTimer: 2.5 + Math.random() * 3.0
       });
     }
-    npcs = [...keptCity, ...keptAmbient];
+    npcs = [...keptVendors, ...keptCity, ...keptAmbient];
 
     // Sync Mèo Mỡ in home without teleporting if already present
     if (sceneCfg.id === 'home' && sceneCfg.hasCat && !catActor) {
@@ -2199,13 +2465,22 @@
     }
     const qb = panel.querySelector('.ics-quickbar');
     if (qb) {
+      const vendorButtons = npcs.filter(n => n.kind === 'vendor').map(n =>
+        '<button type="button" class="ics-chip vendor" data-ics-vendor="' + n.id + '"><img src="' + n.portrait + V + '" alt="' + n.name + '">' + n.name + '</button>'
+      ).join('');
       const npcButtons = npcs.filter(n => n.kind === 'city_npc').map(n =>
         '<button type="button" class="ics-chip npc" data-ics-npc="' + n.id + '"><img src="' + n.portrait + V + '" alt="' + n.name + '">' + n.name + '</button>'
       ).join('');
       const hsButtons = (sceneCfg.hotspots || []).map(hs =>
         '<button type="button" class="ics-chip act" data-ics-hs="' + hs.id + '">' + hs.label + '</button>'
       ).join('');
-      qb.innerHTML = hsButtons + npcButtons + (sceneCfg.id === 'home' && sceneCfg.hasCat ? '<button type="button" class="ics-chip cat" id="icsPetCatBtn">Vuốt ve Mèo Mỡ</button>' : '');
+      qb.innerHTML = vendorButtons + hsButtons + npcButtons + (sceneCfg.id === 'home' && sceneCfg.hasCat ? '<button type="button" class="ics-chip cat" id="icsPetCatBtn">Vuốt ve Mèo Mỡ</button>' : '');
+      qb.querySelectorAll('[data-ics-vendor]').forEach(btn => btn.onclick = () => {
+        const targetV = npcs.find(n => n.id === btn.dataset.icsVendor);
+        if (!targetV) return;
+        if (b && b.sfx) b.sfx('tap');
+        walkPlayerTo(Math.floor(targetV.x), Math.floor(targetV.y), { type: 'vendor', actionId: targetV.act });
+      });
       qb.querySelectorAll('[data-ics-npc]').forEach(btn => btn.onclick = () => {
         const targetNpc = npcs.find(n => n.id === btn.dataset.icsNpc);
         if (!targetNpc) return;

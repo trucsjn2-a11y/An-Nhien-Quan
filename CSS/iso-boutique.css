@@ -2404,3 +2404,9 @@ main > .screen:not(#shop):not([hidden]){
     display: none;
   }
 }
+
+/* v4.2.29: Kill all GPU backdrop-filter blur on mobile (last stylesheet loaded) */
+@media (max-width: 768px) {
+  *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  input, select, textarea, #wardrobe #wardSearch { font-size: 16px !important; }
+}
