@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.22';
+  const V = '?v=4.2.27';
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -1550,13 +1550,28 @@
 
   // Main render loop
   let lastT = performance.now();
+  let _lastDrawMs = 0;
   function render(now) {
+    // Pause 2.5D shop loop completely when tab is hidden or user is on another screen (Wardrobe/Warehouse/City)
+    if (document.hidden || !canvas || canvas.offsetParent === null) {
+      lastT = now;
+      setTimeout(() => requestAnimationFrame(render), 250);
+      return;
+    }
+    // Throttle mobile idle loop to ~30fps when not dragging/zooming to cut GPU heat & lag
+    const isMob = window.innerWidth <= 768;
+    const minInterval = (isMob && !isDragging) ? 32 : 0;
+    if (minInterval && (now - _lastDrawMs) < minInterval) {
+      requestAnimationFrame(render);
+      return;
+    }
+    _lastDrawMs = now;
     const dt = Math.max(0, Math.min(0.05, ((now - lastT) / 1000) || 0));
     lastT = now;
     try {
 
     if (canvas && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(window.innerWidth <= 768 ? 1.5 : 2, window.devicePixelRatio || 1);
       const needW = Math.round(canvas.clientWidth * dpr);
       const needH = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== needW || canvas.height !== needH) {

@@ -50,7 +50,7 @@ function enablePanZoom(stage){
  stage.append(hud);
 
  let scale=1,tx=0,ty=0;
- const MIN=1,MAX=2.4;
+ const MIN=1,MAX=2.8;
  const clamp=()=>{
   const r=stage.getBoundingClientRect();
   const maxX=Math.max(0,(r.width*(scale-1))/2);
@@ -139,9 +139,28 @@ function enablePanZoom(stage){
   if(e.touches.length<2)pinchDist=0;
   if(e.touches.length===0)tDown=false;
  });
+ stage._setFaceZoom=on=>{
+  requestAnimationFrame(()=>{
+   const r=stage.getBoundingClientRect();
+   if(on&&!r.height)return;
+   target.style.transition='transform .26s cubic-bezier(.22,1,.36,1)';
+   if(on){
+    scale=2.55;
+    tx=0;
+    ty=Math.max(0,(r.height*(scale-1))/2);
+   }else{
+    scale=1;tx=0;ty=0;
+   }
+   apply();
+   setTimeout(()=>{target.style.transition='';},280);
+  });
+ };
 }
 const mirrorEl=document.querySelector('.fitting-mirror');
 if(mirrorEl)enablePanZoom(mirrorEl);
+window.setMirrorFaceZoom=function(on){
+ if(mirrorEl&&typeof mirrorEl._setFaceZoom==='function')mirrorEl._setFaceZoom(!!on);
+};
 new MutationObserver(()=>{
  const zs=document.querySelector('#modalBody .zoom-stage');
  if(zs)enablePanZoom(zs);

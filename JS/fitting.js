@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.2.22';
+const W=768,H=2048,S=2,VER='4.2.27';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -39,12 +39,56 @@ function load(id){
  if(!all.includes(id))return Promise.reject(new Error('Unknown fitting sprite '+id));
  const fileId=spriteAlias[id]||id;
  if(!assets.has(fileId))assets.set(fileId,new Promise((ok,fail)=>{
-  const i=new Image();
+  const i=new Image();i.decoding='async';
   i.onload=()=>i.naturalWidth===W&&i.naturalHeight===H?ok(i):fail(new Error('Invalid registration: '+fileId));
   i.onerror=()=>fail(new Error('Unable to load fitting sprite '+fileId));
   i.src='Assets/fitting/'+fileId+'.webp?v='+VER;
  }));
  return assets.get(fileId);
+}
+
+const INCOMPAT_LIP_FACES=new Set(['face_laugh','face_pout','face_surprised']);
+const MAKEUP_PALETTES={
+ lip:[
+  {id:'lip_rose_tea',name:'Hồng trà sữa',hex:'#c96a6e',rgb:[201,106,110],a:0.46},
+  {id:'lip_peach',name:'Cam đào tươi',hex:'#e07058',rgb:[224,112,88],a:0.46},
+  {id:'lip_brick',name:'Đỏ đất trendy',hex:'#a83834',rgb:[168,56,52],a:0.54},
+  {id:'lip_velvet_red',name:'Đỏ nhung',hex:'#b51d2e',rgb:[181,29,46],a:0.56},
+  {id:'lip_berry',name:'Hồng mận berry',hex:'#9e2d56',rgb:[158,45,86],a:0.52},
+  {id:'lip_coral',name:'Đỏ san hô',hex:'#d94646',rgb:[217,70,70],a:0.50},
+  {id:'lip_nude',name:'Nude Tây ấm',hex:'#b87c68',rgb:[184,124,104],a:0.44},
+  {id:'lip_wine',name:'Đỏ rượu vang',hex:'#7a182c',rgb:[122,24,44],a:0.58}
+ ],
+ blush:[
+  {id:'blush_peach',name:'Má hồng đào',hex:'#ee8478',rgb:[238,132,120],a:0.30,style:'classic'},
+  {id:'blush_baby',name:'Hồng phấn nhẹ',hex:'#f28ea8',rgb:[242,142,168],a:0.28,style:'classic'},
+  {id:'blush_coral',name:'Cam san hô',hex:'#ef7c5a',rgb:[239,124,90],a:0.29,style:'classic'},
+  {id:'blush_igari',name:'Say rượu ngang mũi',hex:'#e86f7c',rgb:[232,111,124],a:0.30,style:'igari'},
+  {id:'blush_rosewood',name:'Hồng đất tây',hex:'#c96c6b',rgb:[201,108,107],a:0.28,style:'sculpt'},
+  {id:'blush_freckles',name:'Cam + Tàn nhang',hex:'#e88262',rgb:[232,130,98],a:0.26,style:'freckles'}
+ ],
+ eye:[
+  {id:'eye_brown',name:'Nâu tây tự nhiên',hex:'#8f5c43',rgb:[143,92,67],a:0.34,style:'lid'},
+  {id:'eye_pink_shimmer',name:'Hồng nhũ Hàn',hex:'#df8498',rgb:[223,132,152],a:0.32,shimmer:'#fff0f4',style:'shimmer'},
+  {id:'eye_gold_party',name:'Nhũ vàng tiệc',hex:'#c99246',rgb:[201,146,70],a:0.34,shimmer:'#fff4c8',style:'shimmer'},
+  {id:'eye_peach',name:'Cam đào ngọt',hex:'#e68e6c',rgb:[230,142,108],a:0.31,style:'lid'},
+  {id:'eye_smoky',name:'Khói quyến rũ',hex:'#58454f',rgb:[88,69,79],a:0.38,style:'smoky'},
+  {id:'eye_aegyosal',name:'Bọng mắt nhũ',hex:'#f5cfa0',rgb:[245,207,160],a:0.30,shimmer:'#fff6df',style:'aegyosal'}
+ ]
+};
+const makeupById={
+ lip:Object.fromEntries(MAKEUP_PALETTES.lip.map(x=>[x.id,x])),
+ blush:Object.fromEntries(MAKEUP_PALETTES.blush.map(x=>[x.id,x])),
+ eye:Object.fromEntries(MAKEUP_PALETTES.eye.map(x=>[x.id,x]))
+};
+function normalizeMakeup(m){
+ const x=m&&typeof m==='object'?m:{};
+ return {
+  lip:makeupById.lip[x.lip]?x.lip:null,
+  lipGloss:!!x.lipGloss,
+  blush:makeupById.blush[x.blush]?x.blush:null,
+  eye:makeupById.eye[x.eye]?x.eye:null
+ };
 }
 function normalize(o){
  const x=o&&typeof o==='object'?o:{};
@@ -58,7 +102,8 @@ function normalize(o){
   bag:groups.bag.includes(x.bag)?x.bag:null,
   accessory:groups.accessory.includes(x.accessory)?x.accessory:null,
   hair:groups.hair.includes(x.hair)?x.hair:null,
-  face:groups.face.includes(x.face)?x.face:null
+  face:groups.face.includes(x.face)?x.face:null,
+  makeup:normalizeMakeup(x.makeup)
  };
 }
 function wearing(o){
@@ -172,6 +217,114 @@ function fitCheck(item,bodyId){
  return{ok:true,level:'ok',label:'Vừa vặn',note:'Dễ mặc với dáng mảnh mai.'};
 }
 const BODY_SCALE={petite:[0.90,0.90],slim:[0.95,0.97],curvy:[1.09,0.95],tall:[0.97,1.01]};
+
+function drawSoftRadial(c,cx,cy,rx,ry,rot,rgb,a,op){
+ c.save();
+ c.globalCompositeOperation=op||'multiply';
+ c.translate(cx,cy);
+ if(rot)c.rotate(rot);
+ c.scale(rx,ry);
+ const g=c.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`);
+ g.addColorStop(0.55,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(a*0.52).toFixed(3)})`);
+ g.addColorStop(1,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+ c.fillStyle=g;
+ c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();
+ c.restore();
+}
+function drawMakeup(bc,o){
+ const mk=o&&o.makeup?o.makeup:null;
+ if(!mk||(!mk.lip&&!mk.blush&&!mk.eye))return;
+ // 1. Blush (coordinates calibrated to base_body.webp 768x2048)
+ if(mk.blush&&makeupById.blush[mk.blush]){
+  const bl=makeupById.blush[mk.blush];
+  if(bl.style==='igari'){
+   drawSoftRadial(bc,352,226,25,13,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,438,219,25,13,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,395,222,28,9,-0.08,bl.rgb,bl.a*0.72,'multiply');
+  }else if(bl.style==='sculpt'){
+   drawSoftRadial(bc,344,230,27,13,-0.32,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,444,221,27,13,0.22,bl.rgb,bl.a,'multiply');
+  }else{
+   drawSoftRadial(bc,348,232,25,15,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,440,224,25,15,-0.08,bl.rgb,bl.a,'multiply');
+   if(bl.style==='freckles'){
+    bc.save();bc.globalCompositeOperation='multiply';
+    const pts=[[339,228,1.3],[347,232,1.5],[354,226,1.2],[361,231,1.3],[386,225,1.2],[395,223,1.4],[404,224,1.2],[428,224,1.3],[437,221,1.5],[445,225,1.2],[451,219,1.3],[345,237,1.1],[441,229,1.1]];
+    for(const [fx,fy,fr] of pts){
+     bc.fillStyle='rgba(148,88,62,0.34)';
+     bc.beginPath();bc.arc(fx,fy,fr,0,Math.PI*2);bc.fill();
+    }
+    bc.restore();
+   }
+  }
+ }
+ // 2. Eyeshadow & Shimmer
+ if(mk.eye&&makeupById.eye[mk.eye]){
+  const ey=makeupById.eye[mk.eye];
+  if(ey.style==='aegyosal'){
+   drawSoftRadial(bc,360,209,16,3.8,-0.06,ey.rgb,ey.a*1.15,'screen');
+   drawSoftRadial(bc,431,202,16,3.8,-0.06,ey.rgb,ey.a*1.15,'screen');
+   drawSoftRadial(bc,377,204,5,3.5,0,[255,248,232],0.42,'screen');
+   drawSoftRadial(bc,414,197,5,3.5,0,[255,248,232],0.42,'screen');
+  }else{
+   drawSoftRadial(bc,358,194,20,7.5,-0.08,ey.rgb,ey.a,'multiply');
+   drawSoftRadial(bc,433,187,20,7.5,-0.08,ey.rgb,ey.a,'multiply');
+   if(ey.style==='smoky'){
+    drawSoftRadial(bc,343,197,11,6.5,-0.2,ey.rgb,ey.a*0.85,'multiply');
+    drawSoftRadial(bc,448,189,11,6.5,0.14,ey.rgb,ey.a*0.85,'multiply');
+    drawSoftRadial(bc,359,208,15,3.2,-0.06,ey.rgb,ey.a*0.5,'multiply');
+    drawSoftRadial(bc,432,201,15,3.2,-0.06,ey.rgb,ey.a*0.5,'multiply');
+   }else if(ey.style==='shimmer'){
+    drawSoftRadial(bc,360,196,11,4.5,-0.06,[255,244,234],0.42,'screen');
+    drawSoftRadial(bc,432,189,11,4.5,-0.06,[255,244,234],0.42,'screen');
+    drawSoftRadial(bc,360,209,13,3.2,-0.06,[255,242,232],0.34,'screen');
+    drawSoftRadial(bc,432,202,13,3.2,-0.06,[255,242,232],0.34,'screen');
+   }
+  }
+ }
+ // 3. Lipstick (skipped if face is an open-mouth/pout layout)
+ if(mk.lip&&makeupById.lip[mk.lip]&&!INCOMPAT_LIP_FACES.has(o.face)){
+  const lp=makeupById.lip[mk.lip];
+  const traceLips=c=>{
+   c.beginPath();
+   c.moveTo(377,261.5);
+   c.quadraticCurveTo(386,259,394.5,259);
+   c.quadraticCurveTo(398.5,260,402,260.5);
+   c.quadraticCurveTo(406,259.5,410,258);
+   c.quadraticCurveTo(419,257.5,427,256.5);
+   c.quadraticCurveTo(420,271,404,275);
+   c.quadraticCurveTo(388,273.5,377,261.5);
+   c.closePath();
+  };
+  bc.save();
+  traceLips(bc);
+  bc.clip();
+  // Soft inner-to-outer gradient tint (Korean natural gradient lip)
+  bc.globalCompositeOperation='multiply';
+  const g1=bc.createRadialGradient(402,264,2,402,265,29);
+  g1.addColorStop(0,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.85).toFixed(3)})`);
+  g1.addColorStop(0.72,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.62).toFixed(3)})`);
+  g1.addColorStop(1,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.18).toFixed(3)})`);
+  bc.fillStyle=g1;
+  bc.fillRect(370,253,65,26);
+  // Subtle true-hue veil so deeper reds/berries stay vibrant
+  bc.globalCompositeOperation='source-over';
+  const g2=bc.createRadialGradient(402,264,2,402,265,28);
+  g2.addColorStop(0,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.42).toFixed(3)})`);
+  g2.addColorStop(0.75,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.28).toFixed(3)})`);
+  g2.addColorStop(1,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},0)`);
+  bc.fillStyle=g2;
+  bc.fillRect(370,253,65,26);
+  // Optional Glossy Finish
+  if(mk.lipGloss){
+   drawSoftRadial(bc,403,270,13,3.2,-0.08,[255,248,246],0.52,'screen');
+   drawSoftRadial(bc,394,259.5,5.5,1.8,-0.08,[255,248,246],0.34,'screen');
+   drawSoftRadial(bc,410,258.5,5.5,1.8,-0.08,[255,248,246],0.34,'screen');
+  }
+  bc.restore();
+ }
+}
 async function draw(canvas,outfit,opts={}){
  const current=(revisions.get(canvas)||0)+1;revisions.set(canvas,current);
  const o=normalize(outfit),layers=plan(o),imgs=await Promise.all(layers.map(l=>load(l.id)));
@@ -187,6 +340,7 @@ async function draw(canvas,outfit,opts={}){
  // 2. Clean hairless base body + optional custom photorealistic face
  if(byRole.base)byRole.base.forEach(x=>bc.drawImage(x.img,0,0));
  if(byRole.face)byRole.face.forEach(x=>bc.drawImage(x.img,0,0));
+ drawMakeup(bc,o);
  // 3. Headless, hairless clothing layers (bottom -> top/dress -> outer)
  if(byRole.garment)byRole.garment.forEach(({l,img})=>{
   bc.save();
@@ -222,5 +376,5 @@ function preloadIds(ids){
  }
  return Promise.all([...set].map(id=>load(id).catch(()=>null)));
 }
-window.Fitting={W,H,S,groups,all,builtInOuterDresses,normalize,choose,wearing,plan,draw,fitCheck,preloadIds,preload:()=>Promise.all(all.map(load))};
+window.Fitting={W,H,S,groups,all,builtInOuterDresses,MAKEUP_PALETTES,INCOMPAT_LIP_FACES,normalize,choose,wearing,plan,draw,fitCheck,preloadIds,preload:()=>Promise.all(all.map(load))};
 })();

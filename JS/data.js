@@ -304,17 +304,17 @@ npcDialogues:{
  ]
 },
 weeklyTrends:[
- {id:'trend_fem',icon:'🌸',name:'Nữ tính & Dạo phố',styles:['Nữ tính'],layers:['dress','bottom'],bonus:0.20,desc:'Đầm hoa, chân váy & đồ nữ tính đang cực hot (+20% ngân sách).'},
- {id:'trend_street',icon:'⚡',name:'Đường phố năng động',styles:['Đường phố'],layers:['outer','shoes'],bonus:0.22,desc:'Áo khoác, hoodie & giày cá tính được săn đón (+22% ngân sách).'},
- {id:'trend_chic',icon:'✨',name:'Thanh lịch công sở',styles:['Thanh lịch'],layers:['top','outer'],bonus:0.20,desc:'Sơ mi, blazer & phong cách thanh lịch bán rất chạy (+20% ngân sách).'},
- {id:'trend_basic',icon:'☁️',name:'Tối giản hằng ngày',styles:['Cơ bản'],layers:['top','bottom'],bonus:0.18,desc:'Áo thun, quần suông cơ bản dễ phối đang lên ngôi (+18% ngân sách).'},
- {id:'trend_acc',icon:'👜',name:'Điểm nhấn phụ kiện',styles:['Thanh lịch','Nữ tính'],layers:['bag','accessory','shoes'],bonus:0.25,desc:'Túi xách, giày & phụ kiện tạo điểm nhấn (+25% ngân sách).'},
- {id:'trend_layer',icon:'🧥',name:'Phối lớp cá tính',styles:['Đường phố','Thanh lịch'],layers:['outer','dress'],bonus:0.22,desc:'Áo khoác layer & đầm phối ngoài tăng mạnh sức mua (+22% ngân sách).'}
+ {id:'trend_fem',icon:'',name:'Nữ tính & Dạo phố',styles:['Nữ tính'],layers:['dress','bottom'],bonus:0.20,desc:'Đầm hoa, chân váy & đồ nữ tính đang cực hot (+20% ngân sách).'},
+ {id:'trend_street',icon:'',name:'Đường phố năng động',styles:['Đường phố'],layers:['outer','shoes'],bonus:0.22,desc:'Áo khoác, hoodie & giày cá tính được săn đón (+22% ngân sách).'},
+ {id:'trend_chic',icon:'',name:'Thanh lịch công sở',styles:['Thanh lịch'],layers:['top','outer'],bonus:0.20,desc:'Sơ mi, blazer & phong cách thanh lịch bán rất chạy (+20% ngân sách).'},
+ {id:'trend_basic',icon:'',name:'Tối giản hằng ngày',styles:['Cơ bản'],layers:['top','bottom'],bonus:0.18,desc:'Áo thun, quần suông cơ bản dễ phối đang lên ngôi (+18% ngân sách).'},
+ {id:'trend_acc',icon:'',name:'Điểm nhấn phụ kiện',styles:['Thanh lịch','Nữ tính'],layers:['bag','accessory','shoes'],bonus:0.25,desc:'Túi xách, giày & phụ kiện tạo điểm nhấn (+25% ngân sách).'},
+ {id:'trend_layer',icon:'',name:'Phối lớp cá tính',styles:['Đường phố','Thanh lịch'],layers:['outer','dress'],bonus:0.22,desc:'Áo khoác layer & đầm phối ngoài tăng mạnh sức mua (+22% ngân sách).'}
 ],
 seasons:[
- {id:'Xuân',icon:'🌸',name:'Mùa Xuân',desc:'Sắc hoa pastel, lụa mềm và cardigan nhẹ lên ngôi (+10% ngân sách đồ Xuân).'},
- {id:'Hạ',icon:'☀️',name:'Mùa Hạ',desc:'Linen thoáng mát, croptop, đồ bộ đi biển và kính râm cực chạy (+10% ngân sách đồ Hạ).'},
- {id:'Thu',icon:'🍂',name:'Mùa Thu',desc:'Tông nâu đất, caro, blazer và áo khoác măng tô được săn đón (+10% ngân sách đồ Thu).'},
- {id:'Đông',icon:'❄️',name:'Mùa Đông',desc:'Len ấm, nhung lễ hội, áo dạ và boot cổ cao tăng sức mua (+10% ngân sách đồ Đông).'}
+ {id:'Xuân',icon:'',name:'Mùa Xuân',desc:'Sắc hoa pastel, lụa mềm và cardigan nhẹ lên ngôi (+10% ngân sách đồ Xuân).'},
+ {id:'Hạ',icon:'',name:'Mùa Hạ',desc:'Linen thoáng mát, croptop, đồ bộ đi biển và kính râm cực chạy (+10% ngân sách đồ Hạ).'},
+ {id:'Thu',icon:'',name:'Mùa Thu',desc:'Tông nâu đất, caro, blazer và áo khoác măng tô được săn đón (+10% ngân sách đồ Thu).'},
+ {id:'Đông',icon:'',name:'Mùa Đông',desc:'Len ấm, nhung lễ hội, áo dạ và boot cổ cao tăng sức mua (+10% ngân sách đồ Đông).'}
 ]
 };
