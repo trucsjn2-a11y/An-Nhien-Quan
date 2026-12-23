@@ -1,5 +1,9 @@
 (()=>{
+<<<<<<< HEAD
 const V='?v='+(window.APP_VERSION||'4.2.28');
+=======
+const V='?v='+(window.APP_VERSION||'4.2.22');
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
 const map={
  shop:'ico_shop',
  import:'ico_import',

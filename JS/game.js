@@ -1,5 +1,9 @@
 (()=>{'use strict';
+<<<<<<< HEAD
 const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'4.2.28'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
+=======
+const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'4.2.27'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
 const fresh=()=>({day:1,cash:1600,rep:0,level:0,phase:'prep',stock:Object.fromEntries(items.map(p=>[p.id,['pink','linen','hoodie'].includes(p.id)?2:['tee','jeans','trousers','skirt','floral'].includes(p.id)?1:0])),prices:Object.fromEntries(items.map(p=>[p.id,p.price])),display:['tee','pink','linen','hoodie'],visitors:0,revenue:0,sold:0,costSold:0,spent:0,history:[],customer:null,outfit:{top:'tee',bottom:'jeans',outer:null,dress:null},wardrobeSynced:true,weather:0,closed:false});
 function validSave(s){return s&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.level)&&s.level>=0&&s.level<levels.length&&['prep','open','closed'].includes(s.phase)&&items.every(p=>Number.isInteger(s.stock?.[p.id])&&s.stock[p.id]>=0&&Number.isFinite(s.prices?.[p.id])&&(p.layer==='hair'||p.layer==='face'||s.prices[p.id]>0))&&Array.isArray(s.display)&&s.display.every(id=>byId(id))&&s.display.length<=items.length&&Array.isArray(s.history)&&Number.isInteger(s.visitors)&&Number.isFinite(s.rep)&&Number.isFinite(s.revenue)&&Number.isFinite(s.sold)&&Number.isFinite(s.costSold)&&Number.isFinite(s.spent)&&s.outfit&&(!s.customer||names.includes(s.customer.name)&&Number.isFinite(s.customer.budget)&&Array.isArray(s.customer.tried));}
 let state=fresh();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){s.stock=s.stock||{};s.prices=s.prices||{};for(const p of items){if(!Number.isInteger(s.stock[p.id])||s.stock[p.id]<0)s.stock[p.id]=0;if(!Number.isFinite(s.prices[p.id])||(p.layer!=='hair'&&p.layer!=='face'&&s.prices[p.id]<=0))s.prices[p.id]=p.price}if(Array.isArray(s.display))s.display=s.display.filter(id=>byId(id));if(validSave(s))state=s}}catch{}
@@ -1653,7 +1657,11 @@ function flashDramaBanner(title,sub,tone='gold'){
   sceneFxTimer=setTimeout(()=>sc.classList.remove('fx-gold','fx-rush','fx-viral'),1600);
  }
 }
+<<<<<<< HEAD
 function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp?v=4.2.28" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
+=======
+function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp?v=4.2.27" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveText').textContent='Đã lưu trên thiết bị'}catch{$('saveText').textContent='Không lưu được trên thiết bị'}}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
 let lastNonProfileTab='shop',wardOwnedOnly=false,lastAvatarKey='';
@@ -3783,8 +3791,13 @@ function openBeautySalonModal(){
  const hairs=items.filter(x=>x.layer==='hair');
  const faces=items.filter(x=>x.layer==='face');
  const curO=Fitting.normalize(state.outfit);
+<<<<<<< HEAD
  let pickHair=curO.hair||null;
  let pickFace=curO.face||null;
+=======
+ let pickHair=curO.hair||(hairs[0]&&hairs[0].id)||'';
+ let pickFace=curO.face||(faces[0]&&faces[0].id)||'';
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
  let salonTab='hair';
 
  function drawSalon(){
@@ -3795,11 +3808,19 @@ function openBeautySalonModal(){
    '<div class="p4-stage p4-salon-mirror">'+
     '<span class="p4-frame-tag">GƯƠNG TIỆM LÀM ĐẸP</span>'+
     '<canvas id="p4SalonCanvas" width="360" height="520"></canvas>'+
+<<<<<<< HEAD
     '<div class="p4-stage-foot"><b>'+(pickHair?(byId(pickHair)?.name||'Kiểu tóc'):'Tóc bob mặc định')+'</b><span>'+(pickFace?(byId(pickFace)?.name||'Trang điểm'):'Mặt mộc gốc')+'</span></div>'+
    '</div>'+
    '<div class="p4-controls">'+
     '<div class="p4-tabs"><button type="button" class="'+(salonTab==='hair'?'active':'')+'" data-sltab="hair">Kiểu & Màu tóc ('+hairs.length+')</button><button type="button" class="'+(salonTab==='face'?'active':'')+'" data-sltab="face">Trang điểm & Biểu cảm ('+faces.length+')</button></div>'+
     '<div class="p4-salon-list"><button type="button" class="p4-salon-item '+(!activeId?'active':'')+'" data-slpick=""><b>'+(salonTab==='hair'?'Tóc bob mặc định':'Mặt mộc gốc')+'</b><small>Mặc định</small></button>'+list.map(it=>'<button type="button" class="p4-salon-item '+(activeId===it.id?'active':'')+'" data-slpick="'+it.id+'"><b>'+it.name+'</b><small>'+(it.color||it.style||'')+'</small></button>').join('')+'</div>'+
+=======
+    '<div class="p4-stage-foot"><b>'+(byId(pickHair)?.name||'Kiểu tóc')+'</b><span>'+(byId(pickFace)?.name||'Trang điểm')+'</span></div>'+
+   '</div>'+
+   '<div class="p4-controls">'+
+    '<div class="p4-tabs"><button type="button" class="'+(salonTab==='hair'?'active':'')+'" data-sltab="hair">Kiểu & Màu tóc ('+hairs.length+')</button><button type="button" class="'+(salonTab==='face'?'active':'')+'" data-sltab="face">Trang điểm & Biểu cảm ('+faces.length+')</button></div>'+
+    '<div class="p4-salon-list">'+list.map(it=>'<button type="button" class="p4-salon-item '+(activeId===it.id?'active':'')+'" data-slpick="'+it.id+'"><b>'+it.name+'</b><small>'+(it.color||it.style||'')+'</small></button>').join('')+'</div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
     '<div class="world-tip-banner">'+(L.salonGlowToday?'Đang kích hoạt hiệu ứng Diện mạo rạng rỡ (+8% ngân sách khách hôm nay). Bạn vẫn có thể đổi tóc/makeup miễn phí trong hôm nay!':'Chốt diện mạo mới (60.000đ · 30 phút): +15 Tâm trạng, +2 DT & +8% ngân sách khách hôm nay.')+'</div>'+
     '<div class="p4-btns">'+
      '<button type="button" class="primary" id="p4SalonApply" '+(!L.salonGlowToday&&(state.phase==='open'||(state.phase==='closed'&&(state.shopMinutes||0)>=DAY_END_MIN))?'disabled':'')+'>'+(L.salonGlowToday?'Áp dụng diện mạo mới (Miễn phí hôm nay)':state.phase==='open'?'Đóng tiệm trước khi làm đẹp':(state.phase==='closed'&&(state.shopMinutes||0)>=DAY_END_MIN)?'Đã 24:00 · Về nhà nghỉ':'Làm đẹp & Chốt diện mạo (60.000đ · 30 phút)')+'</button>'+
@@ -3811,8 +3832,13 @@ function openBeautySalonModal(){
   if(cv)Fitting.draw(cv,previewO).catch(()=>{});
   document.querySelectorAll('[data-sltab]').forEach(b=>b.onclick=()=>{salonTab=b.dataset.sltab;sfx('tap');drawSalon();});
   document.querySelectorAll('[data-slpick]').forEach(b=>b.onclick=()=>{
+<<<<<<< HEAD
    if(salonTab==='hair')pickHair=b.dataset.slpick||null;
    else pickFace=b.dataset.slpick||null;
+=======
+   if(salonTab==='hair')pickHair=b.dataset.slpick;
+   else pickFace=b.dataset.slpick;
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
    sfx('tap');drawSalon();
   });
   if($('p4SalonApply'))$('p4SalonApply').onclick=()=>{
@@ -3998,7 +4024,11 @@ function openCityNpcDialogue(npcId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
+<<<<<<< HEAD
    '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.28" alt="'+npc.name+'"></div>'+
+=======
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.27" alt="'+npc.name+'"></div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
    '<div class="city-npc-meta">'+
     '<h3>'+npc.name+' <span>'+npc.job+'</span></h3>'+
     '<div class="npc-hearts">'+hStr+' <small>('+pts+'/100 thân thiết)</small></div>'+
@@ -4112,7 +4142,11 @@ function maybeTriggerCityEvent(contextLocId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
+<<<<<<< HEAD
    '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.28" alt="'+npc.name+'"></div>'+
+=======
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.27" alt="'+npc.name+'"></div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
    '<div class="city-npc-meta">'+
     '<small style="color:#f2c99d;letter-spacing:.06em;text-transform:uppercase">Sự kiện thành phố</small>'+
     '<h3>'+ev.title+'</h3>'+
@@ -4262,7 +4296,11 @@ function renderWorldMap(panel){
   const act=loc.id===curLoc.id;
   const done=!!L.cityUsedToday[loc.id];
   const hereNpcs=ok?getNpcsAtLocation(loc.id,m):[];
+<<<<<<< HEAD
   const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.28" alt="'+n.name+'">').join('')+'</span>':'';
+=======
+  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.27" alt="'+n.name+'">').join('')+'</span>':'';
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
   return '<button type="button" class="world-pin '+(act?'active':'')+' '+(ok?'':'locked')+' '+(done?'done':'')+'" data-wloc="'+loc.id+'" style="left:'+loc.x+'%;top:'+loc.y+'%">'+
    '<span class="wp-dot"></span><span class="wp-label">'+loc.short+(ok?'':' (Khóa)')+'</span>'+npcAvatars+
   '</button>';
@@ -4348,6 +4386,7 @@ function renderWorldMap(panel){
  const startPos=lastWorldLocCoords||{x:curLoc.x,y:curLoc.y};
  panel.innerHTML=clockBar+distBar+
   '<div class="world-map-stage tint-'+lp.id+'">'+
+<<<<<<< HEAD
    '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.28" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
    '<div class="world-map-tint"></div>'+
    pinsHtml+
@@ -4356,6 +4395,16 @@ function renderWorldMap(panel){
   quickStrip+
   '<article class="world-loc-card">'+
    '<div class="world-scene-banner tint-'+lp.id+'"><img src="'+sceneSrc+'?v=4.2.28" alt="'+curLoc.name+'" loading="lazy" draggable="false"><div class="wsb-overlay"></div><div class="world-loc-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+curLoc.name+'</h3></div><span class="decor-tag '+(locUnlocked?'on':'')+'">'+(locUnlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div></div>'+
+=======
+   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.27" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
+   '<div class="world-map-tint"></div>'+
+   pinsHtml+
+   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.2.27" alt="An Nhiên" draggable="false"></div>'+
+  '</div>'+
+  quickStrip+
+  '<article class="world-loc-card">'+
+   '<div class="world-scene-banner tint-'+lp.id+'"><img src="'+sceneSrc+'?v=4.2.27" alt="'+curLoc.name+'" loading="lazy" draggable="false"><div class="wsb-overlay"></div><div class="world-loc-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+curLoc.name+'</h3></div><span class="decor-tag '+(locUnlocked?'on':'')+'">'+(locUnlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div></div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
    (locUnlocked&&curLoc.id!=='boutique'?'<div class="world-enter-25d-bar"><button type="button" class="primary world-enter-25d-btn" data-enter-25d="'+curLoc.id+'">Bước vào '+curLoc.name+' (Cảnh 2.5D)</button>'+(curLoc.id==='home'?'<button type="button" class="soft world-enter-25d-btn" data-enter-25d="home" data-enter-decor="1">Vào nhà & Trang trí ngay</button>':'')+'</div>':'')+
    '<p class="world-loc-desc">'+curLoc.desc+'</p>'+
    outfitCard+
@@ -4368,7 +4417,11 @@ function renderWorldMap(panel){
      const mem=state.npcMemory[n.name];
      const talked=L.cityNpcTalked.includes(n.id);
      return '<button type="button" class="wns-card '+(talked?'talked':'')+'" data-cnpc="'+n.id+'">'+
+<<<<<<< HEAD
       '<img src="'+n.portrait+'?v=4.2.28" alt="'+n.name+'">'+
+=======
+      '<img src="'+n.portrait+'?v=4.2.27" alt="'+n.name+'">'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
       '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'/100'+(mem&&mem.lastItemName?' · Nhớ đồ đã mua':'')+'</small></div>'+
       '<span class="wns-cta">'+(talked?'Đã gặp':'Trò chuyện')+'</span>'+
      '</button>';
@@ -4383,7 +4436,11 @@ function renderWorldMap(panel){
     const pts=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<button type="button" class="wsb-item" data-wloc="'+lid+'">'+
+<<<<<<< HEAD
      '<img src="'+n.portrait+'?v=4.2.28" alt="'+n.name+'">'+
+=======
+     '<img src="'+n.portrait+'?v=4.2.27" alt="'+n.name+'">'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
      '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'</small><span class="wsb-loc">Đang ở: '+(lobj?lobj.short:lid)+(mem&&mem.lastItemName?' · Đã mua '+mem.lastItemName:'')+'</span></div>'+
     '</button>';
    }).join('')+
@@ -4623,7 +4680,11 @@ function renderJourneyTab(panel){
     const p=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<div class="jnpc-card '+(p>=40?'active':'')+'">'+
+<<<<<<< HEAD
      '<img src="'+n.portrait+'?v=4.2.28" alt="'+n.name+'">'+
+=======
+     '<img src="'+n.portrait+'?v=4.2.27" alt="'+n.name+'">'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
      '<div class="jnpc-body"><b>'+n.name+' <span>'+n.job+'</span></b><div class="jnpc-bar"><i style="width:'+Math.min(100,p)+'%"></i></div><small>♥ '+p+'/100'+(p>=40?' · Đã mở đặc quyền':'')+(mem&&mem.lastItemName?' · Nhớ: '+mem.lastItemName:'')+'</small></div>'+
     '</div>';
    }).join('')+
@@ -4672,7 +4733,11 @@ function renderLife(){
   const ls=lifestyleScore();
   const ownedAssets=personalItems.filter(it=>it.kind==='own'&&L.ownedItems.includes(it.id));
   const homeHero='<div class="home-showcase-hero">'+
+<<<<<<< HEAD
    '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.28" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
+=======
+   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.27" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
    '<div class="hsh-info">'+
     '<small>KHÔNG GIAN SỐNG HIỆN TẠI · ĐẲNG CẤP: '+ls.rank.toUpperCase()+'</small>'+
     '<h3>'+h.name+'</h3>'+
@@ -4689,7 +4754,11 @@ function renderLife(){
    const cur=L.homeId===hm.id,owned=L.homesOwned.includes(hm.id);
    const perks='<span>Thuê '+fmt(hm.rent)+'/ngày</span><span>Hồi '+hm.energy+' NL</span><span>Hồi '+hm.mood+' TT</span>'+(hm.budget?'<span>+'+Math.round(hm.budget*100)+'% ngân sách</span>':'')+(hm.rep?'<span>+'+hm.rep+' DT</span>':'')+(hm.visitors?'<span>+'+hm.visitors+' khách</span>':'');
    return '<article class="life-card home-tier-card '+(cur?'active':'')+'">'+
+<<<<<<< HEAD
     '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.28" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
+=======
+    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.27" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
     '<div class="life-card-head"><h3>'+hm.name+'</h3><span class="decor-tag '+(cur?'on':'')+'">'+(cur?'Đang ở':owned?'Đã đặt cọc':'Cọc '+fmt(hm.deposit))+'</span></div>'+
     '<p>'+hm.desc+'</p><div class="life-perks">'+perks+'</div>'+
     '<button class="'+(cur?'secondary':owned?'soft':'primary')+'" data-home="'+hm.id+'" '+(cur?'disabled':'')+'>'+(cur?'Đang sinh sống':owned?'Chuyển về đây':'Nâng cấp nhà · Cọc '+fmt(hm.deposit))+'</button>'+
@@ -5242,9 +5311,14 @@ function render(){renderTop();if(tab==='shop')renderShop();else if(tab==='import
 window.anNhien={get state(){return JSON.parse(JSON.stringify(state))},get phase(){return state.phase}};render();ensurePatienceLoop();save();Fitting.preloadIds(['base_body','default_bob',...Fitting.wearing(state.outfit),...state.display]).catch(()=>{});if(!state.nameSet)openNameModal(true);else if(!state.storySeen)openStoryOverlay('intro');else checkDailyStoryTrigger();
 })();
 
+<<<<<<< HEAD
 // === v4.2.28: Full-Body Lightbox Viewer (Mobile & Desktop) ===
 (()=>{
   const $=id=>document.getElementById(id);
+=======
+// === v4.2.25: Full-Body Lightbox Viewer (Mobile & Desktop) ===
+(()=>{
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
   let fbZoom=1,fbX=0,fbY=0,fbDrag=false,fbSX=0,fbSY=0,fbOX=0,fbOY=0,fbLastTap=0;
   function syncFbTransform(){
     const cv=$('fullBodyCanvas'),st=$('fullBodyStage'),zb=$('fullBodyZoomBtn');
@@ -5259,7 +5333,10 @@ window.anNhien={get state(){return JSON.parse(JSON.stringify(state))},get phase(
     const ctx=dst.getContext('2d');
     ctx.clearRect(0,0,dst.width,dst.height);
     ctx.drawImage(src,0,0,dst.width,dst.height);
+<<<<<<< HEAD
     if(window.Fitting&&window.anNhien&&window.anNhien.state)window.Fitting.draw(dst,window.Fitting.normalize(window.anNhien.state.outfit)).catch(()=>{});
+=======
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
     if(pr&&lp)pr.textContent=lp.textContent||'Toàn thân An Nhiên';
     fbZoom=1;fbX=0;fbY=0;syncFbTransform();
     mod.hidden=false;

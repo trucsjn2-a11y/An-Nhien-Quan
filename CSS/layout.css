@@ -1284,7 +1284,10 @@ body:has(#shop:not([hidden])) main>#shop{flex:1 1 0%;min-height:0;height:100%;di
 
 
 /* v4.2.26 Beauty & Makeup Studio */
+<<<<<<< HEAD
 #wardrobe .wardrobe-free #outfitItems.fitting-items[hidden],#wardrobe #beautyMakeupPanel[hidden],#wardrobe #wardrobePager[hidden]{display:none!important}
+=======
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
 .ward-mode-tabs{
  display:grid;
  grid-template-columns:1fr 1fr;

@@ -10,7 +10,11 @@
 (() => {
   'use strict';
 
+<<<<<<< HEAD
   const V = '?v=4.2.28';
+=======
+  const V = '?v=4.2.27';
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -1553,15 +1557,23 @@
   let _lastDrawMs = 0;
   function render(now) {
     // Pause 2.5D shop loop completely when tab is hidden or user is on another screen (Wardrobe/Warehouse/City)
+<<<<<<< HEAD
     const shopEl = document.getElementById('shop');
     if (document.hidden || !canvas || (shopEl && shopEl.hidden) || canvas.clientWidth === 0) {
+=======
+    if (document.hidden || !canvas || canvas.offsetParent === null) {
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
       lastT = now;
       setTimeout(() => requestAnimationFrame(render), 250);
       return;
     }
     // Throttle mobile idle loop to ~30fps when not dragging/zooming to cut GPU heat & lag
     const isMob = window.innerWidth <= 768;
+<<<<<<< HEAD
     const minInterval = (isMob && !(draggingCam || draggingItem)) ? 32 : 0;
+=======
+    const minInterval = (isMob && !isDragging) ? 32 : 0;
+>>>>>>> 6d5077cab9775b90340cb7b571eafea3d71b4860
     if (minInterval && (now - _lastDrawMs) < minInterval) {
       requestAnimationFrame(render);
       return;
