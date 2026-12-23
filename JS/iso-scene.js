@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JS/iso-scene.js — An Nhiên Boutique v4.2.11
+   JS/iso-scene.js — An Nhiên Boutique v4.2.17
    2.5D Isometric Enterable City Scenes & Home Decorator Engine
    - All 9 non-boutique City Locations enterable in 2:1 Isometric Canvas 2D
    - Free tap-to-walk BFS pathfinding for Chibi An Nhiên
@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.11';
+  const V = '?v=4.2.17';
   const TILE_W = 86;
   const TILE_H = 43;
 
@@ -68,7 +68,15 @@
     gown_wardrobe: { img: 'Assets/iso/furn_gown_wardrobe.webp', w: 2, h: 1, scale: 0.80, yOff: 0.04, layer: 'main' },
     gift_table: { img: 'Assets/iso/furn_gift_table.webp', w: 2, h: 1, scale: 0.84, yOff: 0.04, layer: 'main' },
     armchair: { img: 'Assets/iso/furn_armchair.webp', w: 1, h: 1, scale: 1.04, yOff: 0.04, layer: 'main' },
-    orchid_pot: { img: 'Assets/iso/furn_orchid_pot.webp', w: 1, h: 1, scale: 0.80, yOff: 0.04, layer: 'main' }
+    orchid_pot: { img: 'Assets/iso/furn_orchid_pot.webp', w: 1, h: 1, scale: 0.80, yOff: 0.04, layer: 'main' },
+    bed: { img: 'Assets/iso/furn_bed.webp', w: 2, h: 2, scale: 1.00, yOff: 0.04, layer: 'main' },
+    wardrobe_door: { img: 'Assets/iso/furn_wardrobe_door.webp', w: 2, h: 1, scale: 0.90, yOff: 0.04, layer: 'main' },
+    jacuzzi: { img: 'Assets/iso/furn_jacuzzi.webp', w: 2, h: 2, scale: 1.02, yOff: 0.04, layer: 'main' },
+    park_tree: { img: 'Assets/iso/furn_park_tree.webp', w: 1, h: 1, scale: 1.65, yOff: 0.04, layer: 'main' },
+    flowerbed: { img: 'Assets/iso/furn_flowerbed.webp', w: 2, h: 1, scale: 1.00, yOff: 0.02, layer: 'main' },
+    fountain: { img: 'Assets/iso/furn_fountain.webp', w: 2, h: 2, scale: 1.04, yOff: 0.04, layer: 'main' },
+    street_lamp: { img: 'Assets/iso/furn_street_lamp.webp', w: 1, h: 1, scale: 0.56, yOff: 0.02, layer: 'main' },
+    canopy: { img: 'Assets/iso/furn_canopy.webp', w: 3, h: 1, scale: 1.04, yOff: 0.04, layer: 'main' }
   };
 
   const CHIBI_SRCS = {
@@ -1107,138 +1115,39 @@
   // Procedural Isometric Special Landmarks (Fountain, Trees, Bed, Canopies, Softbox, Catwalk, Jacuzzi)
   function drawProceduralProp(p) {
     const z = cam.zoom;
-    if (p.kind === 'bed') {
-      drawIsoBox(p.gx, p.gy, 2, 2, 16, '#f6efe6', '#d8c5b2', '#bfa893', 'rgba(80,50,30,0.25)');
-      // Blanket
-      drawIsoBox(p.gx + 0.12, p.gy + 0.55, 1.76, 1.35, 20, '#d9a4a8', '#c2888e', '#a87077', null);
-      // Pillows
-      drawIsoBox(p.gx + 0.2, p.gy + 0.14, 0.72, 0.42, 23, '#fffaf4', '#ebe0d4', '#dfd2c4', null);
-      drawIsoBox(p.gx + 1.05, p.gy + 0.14, 0.72, 0.42, 23, '#fffaf4', '#ebe0d4', '#dfd2c4', null);
-      // Headboard
-      drawIsoBox(p.gx, p.gy, 2, 0.14, 48, '#7a5442', '#614132', '#4c3226', null);
-      return;
-    }
-    if (p.kind === 'wardrobe_door') {
-      drawIsoBox(p.gx, p.gy, 2, 0.55, 96, '#87604a', '#6d4a37', '#543829', 'rgba(235,198,125,0.45)');
-      // Gold handles
-      const c = gridToScreen(p.gx + 1, p.gy + 0.55);
-      ctx.fillStyle = '#f2c978';
-      ctx.fillRect(c.x - 5 * z, c.y - 46 * z, 2.5 * z, 14 * z);
-      ctx.fillRect(c.x + 2.5 * z, c.y - 46 * z, 2.5 * z, 14 * z);
-      return;
-    }
-    if (p.kind === 'jacuzzi') {
-      drawIsoBox(p.gx, p.gy, 2, 2, 22, '#efe7dd', '#d4c8ba', '#beb0a0', 'rgba(80,60,40,0.2)');
-      drawIsoBox(p.gx + 0.18, p.gy + 0.18, 1.64, 1.64, 23, '#63c6d9', '#49aac0', '#3d95aa', null);
+    if (p.kind === 'bed' || p.kind === 'wardrobe_door' || p.kind === 'jacuzzi' || p.kind === 'park_tree' || p.kind === 'flowerbed' || p.kind === 'canopy') {
+      const sp = PROP_SPECS[p.kind];
+      if (sp) {
+        const w = p.w || sp.w, h = p.h || sp.h;
+        drawSpriteProp(p, { img: sp.img, w, h, scale: sp.scale, yOff: sp.yOff, layer: sp.layer });
+      }
       return;
     }
     if (p.kind === 'fountain') {
+      const sp = PROP_SPECS.fountain;
+      drawSpriteProp(p, sp);
+      // Subtle animated water sparkle overlay on top of the carved stone fountain
       const c = gridToScreen(p.gx + 1, p.gy + 1);
-      // Stone rim
       ctx.save();
-      ctx.fillStyle = '#dcd4c8';
-      ctx.strokeStyle = '#a89f92';
-      ctx.lineWidth = 2 * z;
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y, 44 * z, 22 * z, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // Water basin
-      ctx.fillStyle = '#5ac4db';
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y - 2 * z, 36 * z, 17 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Center pedestal + water arcs
-      ctx.fillStyle = '#e8e0d5';
-      ctx.fillRect(c.x - 6 * z, c.y - 34 * z, 12 * z, 30 * z);
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y - 32 * z, 15 * z, 7 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Animated water droplets
-      const sp = (Math.sin(animTime * 4) * 4) * z;
-      ctx.strokeStyle = 'rgba(230,250,255,0.85)';
-      ctx.lineWidth = 2 * z;
-      ctx.beginPath();
-      ctx.moveTo(c.x, c.y - 38 * z);
-      ctx.quadraticCurveTo(c.x - 16 * z, c.y - 54 * z - sp, c.x - 22 * z, c.y - 6 * z);
-      ctx.moveTo(c.x, c.y - 38 * z);
-      ctx.quadraticCurveTo(c.x + 16 * z, c.y - 54 * z + sp, c.x + 22 * z, c.y - 6 * z);
-      ctx.stroke();
+      const pulse = 0.35 + 0.35 * Math.sin(animTime * 4.5);
+      ctx.fillStyle = `rgba(225,250,255,${pulse})`;
+      ctx.beginPath(); ctx.ellipse(c.x, c.y - 34 * z, 10 * z, 4 * z, 0, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      return;
-    }
-    if (p.kind === 'park_tree') {
-      const c = gridToScreen(p.gx + 0.5, p.gy + 0.5);
-      ctx.save();
-      ctx.fillStyle = 'rgba(20,38,16,0.24)';
-      ctx.beginPath(); ctx.ellipse(c.x, c.y + 2 * z, 28 * z, 13 * z, 0, 0, Math.PI * 2); ctx.fill();
-      // Trunk
-      ctx.fillStyle = '#6f4c35';
-      ctx.fillRect(c.x - 6 * z, c.y - 44 * z, 12 * z, 44 * z);
-      // Foliage puffs
-      const sway = Math.sin(animTime * 1.4 + p.gx) * 1.8 * z;
-      ctx.fillStyle = '#4e8a43';
-      ctx.beginPath(); ctx.arc(c.x - 16 * z + sway, c.y - 52 * z, 22 * z, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#5fa150';
-      ctx.beginPath(); ctx.arc(c.x + 15 * z + sway, c.y - 50 * z, 21 * z, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#73b860';
-      ctx.beginPath(); ctx.arc(c.x + sway, c.y - 68 * z, 26 * z, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      return;
-    }
-    if (p.kind === 'flowerbed') {
-      drawIsoBox(p.gx, p.gy, p.w, p.h, 8, '#5a8f49', '#6e523a', '#57402c', null);
-      const colors = ['#f48ba9', '#ffd76b', '#fff4e6', '#c59bf0'];
-      for (let i = 0; i < 6; i++) {
-        const fp = gridToScreen(p.gx + 0.25 + (i % 3) * 0.65, p.gy + 0.3 + Math.floor(i / 3) * 0.4);
-        ctx.fillStyle = colors[i % colors.length];
-        ctx.beginPath(); ctx.arc(fp.x, fp.y - 10 * z, 3.8 * z, 0, Math.PI * 2); ctx.fill();
-      }
       return;
     }
     if (p.kind === 'street_lamp') {
-      const c = gridToScreen(p.gx + 0.5, p.gy + 0.5);
+      const sp = PROP_SPECS.street_lamp;
+      drawSpriteProp(p, sp);
       const per = getCurrentPeriodId();
-      const lit = per === 'evening' || per === 'night';
-      ctx.save();
-      ctx.fillStyle = '#31363d';
-      ctx.fillRect(c.x - 3 * z, c.y - 68 * z, 6 * z, 68 * z);
-      ctx.fillStyle = lit ? '#ffe699' : '#d8e0e6';
-      ctx.beginPath(); ctx.arc(c.x, c.y - 72 * z, 8 * z, 0, Math.PI * 2); ctx.fill();
-      if (lit) {
-        const g = ctx.createRadialGradient(c.x, c.y - 72 * z, 4 * z, c.x, c.y - 72 * z, 48 * z);
-        g.addColorStop(0, 'rgba(255, 226, 138, 0.55)');
+      if (per === 'evening' || per === 'night') {
+        const c = gridToScreen(p.gx + 0.5, p.gy + 0.5);
+        ctx.save();
+        const g = ctx.createRadialGradient(c.x, c.y - 68 * z, 4 * z, c.x, c.y - 68 * z, 52 * z);
+        g.addColorStop(0, 'rgba(255, 226, 138, 0.52)');
         g.addColorStop(1, 'rgba(255, 226, 138, 0)');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(c.x, c.y - 72 * z, 48 * z, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-      return;
-    }
-    if (p.kind === 'canopy') {
-      // Market stall striped awning
-      const zPole = 64 * z;
-      const p0 = gridToScreen(p.gx, p.gy);
-      const p1 = gridToScreen(p.gx + p.w, p.gy);
-      const p2 = gridToScreen(p.gx + p.w, p.gy + p.h);
-      const p3 = gridToScreen(p.gx, p.gy + p.h);
-      ctx.strokeStyle = '#5a4332'; ctx.lineWidth = 3 * z;
-      [p0, p1, p2, p3].forEach(pt => {
-        ctx.beginPath(); ctx.moveTo(pt.x, pt.y); ctx.lineTo(pt.x, pt.y - zPole); ctx.stroke();
-      });
-      // Striped roof
-      for (let i = 0; i < p.w * 2; i++) {
-        const a0 = gridToScreen(p.gx + i * 0.5, p.gy);
-        const a1 = gridToScreen(p.gx + (i + 1) * 0.5, p.gy);
-        const a2 = gridToScreen(p.gx + (i + 1) * 0.5, p.gy + p.h);
-        const a3 = gridToScreen(p.gx + i * 0.5, p.gy + p.h);
-        ctx.beginPath();
-        ctx.moveTo(a0.x, a0.y - zPole - 10 * z);
-        ctx.lineTo(a1.x, a1.y - zPole - 10 * z);
-        ctx.lineTo(a2.x, a2.y - zPole + 4 * z);
-        ctx.lineTo(a3.x, a3.y - zPole + 4 * z);
-        ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? p.colorA : p.colorB;
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(c.x, c.y - 68 * z, 52 * z, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
       return;
     }

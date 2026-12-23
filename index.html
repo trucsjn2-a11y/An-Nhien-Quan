@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"><link rel="stylesheet" href="CSS/game.css?v=4.2.11"><link rel="stylesheet" href="CSS/hud.css?v=4.2.11"><link rel="stylesheet" href="CSS/art.css?v=4.2.11"><link rel="stylesheet" href="CSS/ux.css?v=4.2.11"><link rel="stylesheet" href="CSS/layout.css?v=4.2.11"><link rel="stylesheet" href="CSS/boutique-theme.css?v=4.2.11"><link rel="stylesheet" href="CSS/iso-boutique.css?v=4.2.11">  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"><link rel="stylesheet" href="CSS/game.css?v=4.2.17"><link rel="stylesheet" href="CSS/hud.css?v=4.2.17"><link rel="stylesheet" href="CSS/art.css?v=4.2.17"><link rel="stylesheet" href="CSS/ux.css?v=4.2.17"><link rel="stylesheet" href="CSS/layout.css?v=4.2.17"><link rel="stylesheet" href="CSS/boutique-theme.css?v=4.2.17"><link rel="stylesheet" href="CSS/iso-boutique.css?v=4.2.17">  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <script>
   (function(){
-    var APP_VER='4.2.11';
+    var APP_VER='4.2.17';
     window.APP_VERSION=APP_VER;
     if(location.protocol!=='http:'&&location.protocol!=='https:')return;
     try{
@@ -75,7 +75,6 @@
     <button class="soft" id="saveLookbook">Lưu Lookbook</button>
     <button class="soft" id="openLookbook">Lookbook (<span id="lookbookCount">0</span>)</button>
     <button class="soft" id="openCollection">Bộ sưu tập (<span id="collectionPct">0%</span>)</button>
-    <button class="soft" id="clearOutfit">Bộ cơ bản</button>
     <button class="soft" id="profileExportSave">Sao lưu</button>
     <button class="soft" id="profileImportSave">Khôi phục</button>
     <button class="secondary" id="profileBackBtn">← Quay lại</button>
@@ -103,7 +102,7 @@
     <div class="collection-tools">
       <div class="wardrobe-subhead">
         <h3>Thay trang phục</h3>
-        <div class="ward-sub-controls"><input type="search" id="wardSearch" class="tool-search ward-search" placeholder="Tìm tên, màu, kiểu..." autocomplete="off"><button type="button" id="toggleOwnedOnly" class="soft owned-toggle">Chỉ trong kho</button><button type="button" id="toggleWardTrend" class="soft owned-toggle">Hot Trend</button><button type="button" id="toggleWardFav" class="soft owned-toggle">Yêu thích</button><span id="wardResultCount" class="ward-count"></span></div>
+        <div class="ward-sub-controls"><input type="search" id="wardSearch" class="tool-search ward-search" placeholder="Tìm tên, màu, kiểu..." autocomplete="off"><button type="button" id="toggleOwnedOnly" class="soft owned-toggle">Chỉ trong kho</button><button type="button" id="toggleWardTrend" class="soft owned-toggle">Hot Trend</button><button type="button" id="toggleWardFav" class="soft owned-toggle">Yêu thích</button><button type="button" id="clearOutfit" class="soft owned-toggle">Bộ cơ bản</button><span id="wardResultCount" class="ward-count"></span></div>
       </div>
       <div id="wardrobeFilters" class="filters"></div>
       <p id="wardrobeHint" class="wardrobe-hint"></p>
@@ -160,4 +159,4 @@
 <footer><span>An Nhiên Boutique · v3.0.0 · Cửa Hàng Isometric Tự Xây & UI Đồng Bộ PC/Mobile</span><span id="saveText">Tự động lưu</span></footer>
 </div>
 <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="round" id="closeModal" aria-label="Đóng">×</button></div><div id="modalBody"></div></div></div><div id="toast" class="toast" hidden aria-live="polite"></div>
-<script src="JS/sound.js?v=4.2.11"></script><script src="JS/data.js?v=4.2.11"></script><script src="JS/fitting.js?v=4.2.11"></script><script src="JS/game.js?v=4.2.11"></script><script src="JS/hud.js?v=4.2.11"></script><script src="JS/art.js?v=4.2.11"></script><script src="JS/ux.js?v=4.2.11"></script><script src="JS/layout.js?v=4.2.11"></script><script src="JS/iso-shop.js?v=4.2.11"></script><script src="JS/iso-scene.js?v=4.2.11"></script></body></html>
+<script src="JS/sound.js?v=4.2.17"></script><script src="JS/data.js?v=4.2.17"></script><script src="JS/fitting.js?v=4.2.17"></script><script src="JS/game.js?v=4.2.17"></script><script src="JS/hud.js?v=4.2.17"></script><script src="JS/art.js?v=4.2.17"></script><script src="JS/ux.js?v=4.2.17"></script><script src="JS/layout.js?v=4.2.17"></script><script src="JS/iso-shop.js?v=4.2.17"></script><script src="JS/iso-scene.js?v=4.2.17"></script></body></html>

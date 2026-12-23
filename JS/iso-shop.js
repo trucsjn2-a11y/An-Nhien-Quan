@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.11';
+  const V = '?v=4.2.17';
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 

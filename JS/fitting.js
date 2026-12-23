@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.2.11';
+const W=768,H=2048,S=2,VER='4.2.17';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -97,11 +97,11 @@ function plan(o){
    layers.push({id:o.dress+'-under',clipMode:isH?'dress_hoodie':'dress_outer',role:'garment'},{id:o.outer,role:'garment'});
   }else layers.push({id:o.dress,role:'garment'});
  }else if(!o.outer){
-  layers.push({id:o.bottom,role:'garment'},{id:o.top,role:'garment'});
+  layers.push({id:o.top,role:'garment'},{id:o.bottom,role:'garment'});
  }else if(baseOf(o.outer)==='hoodie'){
   layers.push({id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }else{
-  layers.push({id:o.bottom,role:'garment'},{id:o.top,clip:[144,165,112,205],role:'garment'},{id:o.outer,role:'garment'});
+  layers.push({id:o.top,clip:[160,165,86,205],role:'garment'},{id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }
  if(o.shoes)layers.push({id:o.shoes,role:'shoes'});
  if(o.bag)layers.push({id:o.bag,role:'bag'});

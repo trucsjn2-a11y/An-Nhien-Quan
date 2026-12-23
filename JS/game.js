@@ -3885,7 +3885,7 @@ function openCityNpcDialogue(npcId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.11" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.17" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
     '<h3>'+npc.name+' <span>'+npc.job+'</span></h3>'+
     '<div class="npc-hearts">'+hStr+' <small>('+pts+'/100 thân thiết)</small></div>'+
@@ -3999,7 +3999,7 @@ function maybeTriggerCityEvent(contextLocId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.11" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.17" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
     '<small style="color:#f2c99d;letter-spacing:.06em;text-transform:uppercase">Sự kiện thành phố</small>'+
     '<h3>'+ev.title+'</h3>'+
@@ -4149,7 +4149,7 @@ function renderWorldMap(panel){
   const act=loc.id===curLoc.id;
   const done=!!L.cityUsedToday[loc.id];
   const hereNpcs=ok?getNpcsAtLocation(loc.id,m):[];
-  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.11" alt="'+n.name+'">').join('')+'</span>':'';
+  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.17" alt="'+n.name+'">').join('')+'</span>':'';
   return '<button type="button" class="world-pin '+(act?'active':'')+' '+(ok?'':'locked')+' '+(done?'done':'')+'" data-wloc="'+loc.id+'" style="left:'+loc.x+'%;top:'+loc.y+'%">'+
    '<span class="wp-dot"></span><span class="wp-label">'+loc.short+(ok?'':' (Khóa)')+'</span>'+npcAvatars+
   '</button>';
@@ -4235,14 +4235,14 @@ function renderWorldMap(panel){
  const startPos=lastWorldLocCoords||{x:curLoc.x,y:curLoc.y};
  panel.innerHTML=clockBar+distBar+
   '<div class="world-map-stage tint-'+lp.id+'">'+
-   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.11" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
+   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.17" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
    '<div class="world-map-tint"></div>'+
    pinsHtml+
-   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.2.11" alt="An Nhiên" draggable="false"></div>'+
+   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.2.17" alt="An Nhiên" draggable="false"></div>'+
   '</div>'+
   quickStrip+
   '<article class="world-loc-card">'+
-   '<div class="world-scene-banner tint-'+lp.id+'"><img src="'+sceneSrc+'?v=4.2.11" alt="'+curLoc.name+'" loading="lazy" draggable="false"><div class="wsb-overlay"></div><div class="world-loc-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+curLoc.name+'</h3></div><span class="decor-tag '+(locUnlocked?'on':'')+'">'+(locUnlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div></div>'+
+   '<div class="world-scene-banner tint-'+lp.id+'"><img src="'+sceneSrc+'?v=4.2.17" alt="'+curLoc.name+'" loading="lazy" draggable="false"><div class="wsb-overlay"></div><div class="world-loc-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+curLoc.name+'</h3></div><span class="decor-tag '+(locUnlocked?'on':'')+'">'+(locUnlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div></div>'+
    (locUnlocked&&curLoc.id!=='boutique'?'<div class="world-enter-25d-bar"><button type="button" class="primary world-enter-25d-btn" data-enter-25d="'+curLoc.id+'">Bước vào '+curLoc.name+' (Cảnh 2.5D)</button>'+(curLoc.id==='home'?'<button type="button" class="soft world-enter-25d-btn" data-enter-25d="home" data-enter-decor="1">Vào nhà & Trang trí ngay</button>':'')+'</div>':'')+
    '<p class="world-loc-desc">'+curLoc.desc+'</p>'+
    outfitCard+
@@ -4255,7 +4255,7 @@ function renderWorldMap(panel){
      const mem=state.npcMemory[n.name];
      const talked=L.cityNpcTalked.includes(n.id);
      return '<button type="button" class="wns-card '+(talked?'talked':'')+'" data-cnpc="'+n.id+'">'+
-      '<img src="'+n.portrait+'?v=4.2.11" alt="'+n.name+'">'+
+      '<img src="'+n.portrait+'?v=4.2.17" alt="'+n.name+'">'+
       '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'/100'+(mem&&mem.lastItemName?' · Nhớ đồ đã mua':'')+'</small></div>'+
       '<span class="wns-cta">'+(talked?'Đã gặp':'Trò chuyện')+'</span>'+
      '</button>';
@@ -4270,7 +4270,7 @@ function renderWorldMap(panel){
     const pts=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<button type="button" class="wsb-item" data-wloc="'+lid+'">'+
-     '<img src="'+n.portrait+'?v=4.2.11" alt="'+n.name+'">'+
+     '<img src="'+n.portrait+'?v=4.2.17" alt="'+n.name+'">'+
      '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'</small><span class="wsb-loc">Đang ở: '+(lobj?lobj.short:lid)+(mem&&mem.lastItemName?' · Đã mua '+mem.lastItemName:'')+'</span></div>'+
     '</button>';
    }).join('')+
@@ -4510,7 +4510,7 @@ function renderJourneyTab(panel){
     const p=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<div class="jnpc-card '+(p>=40?'active':'')+'">'+
-     '<img src="'+n.portrait+'?v=4.2.11" alt="'+n.name+'">'+
+     '<img src="'+n.portrait+'?v=4.2.17" alt="'+n.name+'">'+
      '<div class="jnpc-body"><b>'+n.name+' <span>'+n.job+'</span></b><div class="jnpc-bar"><i style="width:'+Math.min(100,p)+'%"></i></div><small>♥ '+p+'/100'+(p>=40?' · Đã mở đặc quyền':'')+(mem&&mem.lastItemName?' · Nhớ: '+mem.lastItemName:'')+'</small></div>'+
     '</div>';
    }).join('')+
@@ -4559,7 +4559,7 @@ function renderLife(){
   const ls=lifestyleScore();
   const ownedAssets=personalItems.filter(it=>it.kind==='own'&&L.ownedItems.includes(it.id));
   const homeHero='<div class="home-showcase-hero">'+
-   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.11" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
+   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.17" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
    '<div class="hsh-info">'+
     '<small>KHÔNG GIAN SỐNG HIỆN TẠI · ĐẲNG CẤP: '+ls.rank.toUpperCase()+'</small>'+
     '<h3>'+h.name+'</h3>'+
@@ -4576,7 +4576,7 @@ function renderLife(){
    const cur=L.homeId===hm.id,owned=L.homesOwned.includes(hm.id);
    const perks='<span>Thuê '+fmt(hm.rent)+'/ngày</span><span>Hồi '+hm.energy+' NL</span><span>Hồi '+hm.mood+' TT</span>'+(hm.budget?'<span>+'+Math.round(hm.budget*100)+'% ngân sách</span>':'')+(hm.rep?'<span>+'+hm.rep+' DT</span>':'')+(hm.visitors?'<span>+'+hm.visitors+' khách</span>':'');
    return '<article class="life-card home-tier-card '+(cur?'active':'')+'">'+
-    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.11" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
+    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.17" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
     '<div class="life-card-head"><h3>'+hm.name+'</h3><span class="decor-tag '+(cur?'on':'')+'">'+(cur?'Đang ở':owned?'Đã đặt cọc':'Cọc '+fmt(hm.deposit))+'</span></div>'+
     '<p>'+hm.desc+'</p><div class="life-perks">'+perks+'</div>'+
     '<button class="'+(cur?'secondary':owned?'soft':'primary')+'" data-home="'+hm.id+'" '+(cur?'disabled':'')+'>'+(cur?'Đang sinh sống':owned?'Chuyển về đây':'Nâng cấp nhà · Cọc '+fmt(hm.deposit))+'</button>'+
