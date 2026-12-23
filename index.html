@@ -1,14 +1,65 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"><link rel="stylesheet" href="CSS/game.css?v=3.3.5"><link rel="stylesheet" href="CSS/hud.css?v=3.3.5"><link rel="stylesheet" href="CSS/art.css?v=3.3.5"><link rel="stylesheet" href="CSS/ux.css?v=3.3.5"><link rel="stylesheet" href="CSS/layout.css?v=3.3.5"><link rel="stylesheet" href="CSS/boutique-theme.css?v=3.3.5"><link rel="stylesheet" href="CSS/iso-boutique.css?v=3.3.5"></head>
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"><link rel="stylesheet" href="CSS/game.css?v=4.2.11"><link rel="stylesheet" href="CSS/hud.css?v=4.2.11"><link rel="stylesheet" href="CSS/art.css?v=4.2.11"><link rel="stylesheet" href="CSS/ux.css?v=4.2.11"><link rel="stylesheet" href="CSS/layout.css?v=4.2.11"><link rel="stylesheet" href="CSS/boutique-theme.css?v=4.2.11"><link rel="stylesheet" href="CSS/iso-boutique.css?v=4.2.11">  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>
+  (function(){
+    var APP_VER='4.2.11';
+    window.APP_VERSION=APP_VER;
+    if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+    try{
+      if('serviceWorker' in navigator){
+        navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});
+      }
+      var u=new URL(location.href);
+      if(u.searchParams.get('v')===APP_VER&&history.replaceState){
+        u.searchParams.delete('v');
+        history.replaceState(null,'',u.pathname+u.search+u.hash);
+      }
+    }catch(e){}
+    function goFresh(ver){
+      try{sessionStorage.setItem('an_upd_tried',ver);}catch(e){}
+      var u=new URL(location.href);
+      u.searchParams.set('v',ver);
+      location.replace(u.toString());
+    }
+    function showUpdateBar(ver){
+      if(document.getElementById('anUpdateBar'))return;
+      var bar=document.createElement('div');
+      bar.id='anUpdateBar';
+      bar.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:rgba(36,24,18,.96);color:#fff2d6;border:1.5px solid #d4a55c;box-shadow:0 10px 28px rgba(0,0,0,.55);font:600 12.5px/1.3 system-ui,sans-serif;max-width:calc(100vw - 24px)';
+      bar.innerHTML='<span>Đã có bản cập nhật mới (<b>v'+ver+'</b>)</span><button type="button" id="anUpdNowBtn" style="border:0;border-radius:999px;padding:5px 12px;background:linear-gradient(135deg,#e3b76d,#c48e42);color:#23160f;font:700 12px/1 system-ui,sans-serif;cursor:pointer">Cập nhật ngay</button>';
+      (document.body||document.documentElement).appendChild(bar);
+      var btn=document.getElementById('anUpdNowBtn');
+      if(btn)btn.onclick=function(){goFresh(ver);};
+    }
+    function checkVer(autoReload){
+      fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+        if(!d||!d.v||d.v===APP_VER)return;
+        var tried='';
+        try{tried=sessionStorage.getItem('an_upd_tried')||'';}catch(e){}
+        if(autoReload&&tried!==d.v){goFresh(d.v);}
+        else{showUpdateBar(d.v);}
+      }).catch(function(){});
+    }
+    checkVer(true);
+    var lastChk=Date.now();
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible'&&Date.now()-lastChk>60000){lastChk=Date.now();checkVer(false);}
+    });
+    setInterval(function(){lastChk=Date.now();checkVer(false);},300000);
+  })();
+  </script>
+</head>
 <body><div class="app">
-<header class="top"><button type="button" id="openProfile" class="brand is-profile-btn" title="Mở hồ sơ An Nhiên & Thay trang phục" aria-label="Mở hồ sơ An Nhiên và Thay trang phục"><span class="brand-mark"><canvas id="avatarCanvas" width="128" height="128" aria-hidden="true"></canvas></span><div><h1><span id="brandPlayerName">An Nhiên</span> <span class="brand-tag">Hồ sơ</span></h1><p id="shopLevel">Tiệm nhỏ trong hẻm</p></div></button><div class="top-metrics"><div class="metric"><small>Ngày</small><b id="day">01</b></div><div class="metric"><small>Vốn tiền mặt</small><b id="cash">1.600.000đ</b></div><div class="metric"><small>Danh tiếng</small><b id="rep">0</b></div><div class="metric metric-energy" id="energyMetric" title="Năng lượng"><small>Năng lượng</small><b id="topEnergy">85%</b></div></div><div class="top-actions"><button class="side-btn" data-tab="life"><span></span>Nhiệm vụ</button><button class="side-btn" data-tab="ledger"><span></span>Sổ sách</button><button id="soundToggle" class="round" aria-label="Bật/tắt âm thanh" title="Âm thanh"></button><button id="settings" class="round" aria-label="Cài đặt" title="Cài đặt"></button></div></header>
+<header class="top"><button type="button" id="openProfile" class="brand is-profile-btn" title="Mở hồ sơ An Nhiên & Thay trang phục" aria-label="Mở hồ sơ An Nhiên và Thay trang phục"><span class="brand-mark"><canvas id="avatarCanvas" width="128" height="128" aria-hidden="true"></canvas></span><div><h1><span id="brandPlayerName">An Nhiên</span> <span class="brand-tag">Hồ sơ</span></h1><p id="shopLevel">Tiệm nhỏ trong hẻm</p></div></button><div class="top-metrics"><div class="metric"><small>Ngày</small><b id="day">01</b></div><div class="metric"><small>Vốn tiền mặt</small><b id="cash">1.600.000đ</b></div><div class="metric"><small>Danh tiếng</small><b id="rep">0</b></div><div class="metric metric-energy" id="energyMetric" title="Năng lượng"><small>Năng lượng</small><b id="topEnergy">85%</b></div></div><div class="top-actions"><button class="side-btn" data-tab="life"><span></span>Thành phố</button><button class="side-btn" data-tab="ledger"><span></span>Sổ sách</button><button id="soundToggle" class="round" aria-label="Bật/tắt âm thanh" title="Âm thanh"></button><button id="settings" class="round" aria-label="Cài đặt" title="Cài đặt"></button></div></header>
 <main>
-<nav class="nav" aria-label="Menu"><button data-tab="shop" class="active"><span class="nav-ico"></span><span class="nav-full">Bán hàng</span><span class="nav-short">Bán</span></button><button data-tab="import"><span class="nav-ico"></span><span class="nav-full">Nhập hàng</span><span class="nav-short">Nhập</span></button><button data-tab="warehouse"><span class="nav-ico"></span><span class="nav-full">Kho hàng</span><span class="nav-short">Kho</span></button><button data-tab="vip"><span class="nav-ico"></span><span class="nav-full">Đơn VIP</span><span class="nav-short">VIP</span></button><button data-tab="life"><span class="nav-ico"></span><span class="nav-full">Đời sống</span><span class="nav-short">Sống</span></button><button data-tab="calendar"><span class="nav-ico"></span><span class="nav-full">Lịch sự kiện</span><span class="nav-short">Lịch</span></button></nav>
+<nav class="nav" aria-label="Menu"><button data-tab="shop" class="active"><span class="nav-ico"></span><span class="nav-full">Bán hàng</span><span class="nav-short">Bán</span></button><button data-tab="import"><span class="nav-ico"></span><span class="nav-full">Nhập hàng</span><span class="nav-short">Nhập</span></button><button data-tab="warehouse"><span class="nav-ico"></span><span class="nav-full">Kho hàng</span><span class="nav-short">Kho</span></button><button data-tab="vip"><span class="nav-ico"></span><span class="nav-full">Đơn VIP</span><span class="nav-short">VIP</span></button><button data-tab="life"><span class="nav-ico"></span><span class="nav-full">Thành phố</span><span class="nav-short">Phố</span></button><button data-tab="calendar"><span class="nav-ico"></span><span class="nav-full">Lịch sự kiện</span><span class="nav-short">Lịch</span></button></nav>
 <section id="shop" class="screen"><div class="shop-layout">
 <div class="hud-left"><div class="hud-card"><b id="hudDay"></b><p id="hudWeather"></p></div><div class="hud-card"><b>Mục tiêu hiện tại</b><p id="hudGoal"></p></div></div>
 <div class="scene-wrap"><div id="scene" class="scene"><img src="Assets/shop.webp" id="sceneImg" alt="Không gian tiệm thời trang An Nhiên Boutique" draggable="false"><div id="sceneDecor" class="scene-decor"></div><div id="sceneOwner" class="scene-owner"></div><div id="sceneRack" class="scene-rack"></div><div class="scene-vignette"></div><div class="scene-label"><i></i><span id="marketTime">08:30 · Chuẩn bị mở tiệm</span></div><div class="event-pill" id="eventBanner" hidden></div><div class="scene-notice" id="sceneNotice">Chọn mẫu trưng bày rồi mở cửa tiệm.</div><div id="customerFigure" class="customer-figure" hidden><canvas id="customerCanvas" width="768" height="2048" aria-label="Khách hàng đang mặc thử đồ"></canvas><img id="customerImg" src="Assets/models/customer1.webp" alt="" hidden><div class="customer-name" id="figureName"></div></div><div id="cashPop" class="cash-pop" aria-hidden="true"></div><div class="scene-footer"><span id="weather">Trời quang · 28°C</span><button class="glass" id="sceneAction">Mở cửa tiệm</button></div></div>
 <div class="display-area"><div class="display-head"><h2>Giá treo hôm nay</h2><span id="rackCount"></span><div class="display-head-actions"><button id="autoRack" class="textbtn" type="button">Tự xếp</button><button id="restockRack" class="textbtn" type="button">Nhập bù</button><button id="editRack" class="textbtn" type="button">Sắp xếp</button></div></div><div class="rack" id="rack"></div></div></div>
-<aside id="salesPanel" class="sales-panel"><div class="panel-title"><div><small id="phaseLabel">CHUẨN BỊ</small><h2 id="customerHeading">Trước giờ mở tiệm</h2></div><div class="panel-title-right"><button type="button" id="openStaffBtn" class="soft staff-open-btn">Nhân viên (0/3)</button><span id="visitorCount" class="counter">0/6</span></div></div><div id="shopTrendBar" class="trend-pill-bar"></div><div id="customerContent" class="customer-content"></div><div id="saleItems" class="sale-items"></div><div id="saleFeedback" class="sale-feedback" aria-live="polite"></div><div class="sale-actions" id="saleActions"></div><div class="daily"><div><small>Doanh thu hôm nay</small><b id="revenue">0đ</b></div><div><small>Đã bán</small><b id="sold">0 món</b></div></div></aside>
+<aside id="salesPanel" class="sales-panel"><div class="panel-title"><div><small id="phaseLabel">CHUẨN BỊ</small><h2 id="customerHeading">Trước giờ mở tiệm</h2></div><div class="panel-title-right"><button type="button" id="goCityBtn" class="soft city-quick-btn">Ra phố</button><button type="button" id="openStaffBtn" class="soft staff-open-btn">Nhân viên (0/3)</button><span id="visitorCount" class="counter">0/6</span></div></div><div id="shopTrendBar" class="trend-pill-bar"></div><div id="customerContent" class="customer-content"></div><div id="saleItems" class="sale-items"></div><div id="saleFeedback" class="sale-feedback" aria-live="polite"></div><div class="sale-actions" id="saleActions"></div><div class="daily"><div><small>Doanh thu hôm nay</small><b id="revenue">0đ</b></div><div><small>Đã bán</small><b id="sold">0 món</b></div></div></aside>
 </div></section>
 <section id="import" class="screen" hidden><div class="section-head"><div><p class="eyebrow">CHỢ SỈ</p><h2>Chọn hàng cho tối nay</h2><p>Nhập lẻ theo mẫu, đặt giá bán tại kho.</p></div><div class="compact-stat"><small>Tiền mặt</small><b id="importCash"></b></div></div><div id="importTrendBanner" class="trend-banner"></div><div class="catalog-toolbar" id="importToolbar"><input type="search" id="importSearch" class="tool-search" placeholder="Tìm theo tên, màu, phong cách..." autocomplete="off"><div class="quick-toggles" id="importQuick"><button type="button" data-q="trend">Hot Trend</button><button type="button" data-q="instock">Còn hàng</button><button type="button" data-q="low">Sắp hết</button></div><select id="importSort" class="tool-select" aria-label="Sắp xếp"><option value="default">Mặc định</option><option value="profit">Lãi cao nhất</option><option value="cost">Giá nhập thấp</option><option value="stock">Tồn kho nhiều</option></select><button type="button" id="bulkPriceBtn" class="soft tool-btn">Định giá nhanh</button><button type="button" id="offSeasonBtn" class="soft tool-btn">Xả kho trái mùa</button></div><div class="filters season-filters" id="seasonFilters"></div><div class="filters" id="filters"></div><div class="gallery" id="catalog"></div><div class="pager" id="catalogPager"></div></section>
 <section id="wardrobe" class="screen" hidden>
@@ -97,7 +148,7 @@
 </div>
 </section>
 <section id="life" class="screen" hidden>
-<div class="section-head"><div><p class="eyebrow" id="lifeEyebrow">CUỘC SỐNG CỦA AN NHIÊN</p><h2>Đời sống cá nhân</h2><p>Chăm sóc năng lượng, thuê chỗ ở mới, mua sắm cá nhân và xây dựng mối quan hệ.</p></div><div class="compact-stat"><small>Tiền mặt</small><b id="lifeCash"></b></div></div>
+<div class="section-head"><div><p class="eyebrow" id="lifeEyebrow">CUỘC SỐNG CỦA AN NHIÊN</p><h2>Thành phố &amp; Đời sống</h2><p>Khám phá bản đồ 5 khu vực, gặp gỡ 6 NPC theo lịch trình, nâng cấp nhà riêng và theo dõi hành trình sự nghiệp.</p></div><div class="compact-stat"><small>Tiền mặt</small><b id="lifeCash"></b></div></div>
 <div id="lifeOverview" class="life-overview"></div>
 <div id="dailyQuests" class="daily-quests"></div><div id="lifeSubTabs" class="filters"></div>
 <div id="lifePanel" class="life-panel"></div>
@@ -109,4 +160,4 @@
 <footer><span>An Nhiên Boutique · v3.0.0 · Cửa Hàng Isometric Tự Xây & UI Đồng Bộ PC/Mobile</span><span id="saveText">Tự động lưu</span></footer>
 </div>
 <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="round" id="closeModal" aria-label="Đóng">×</button></div><div id="modalBody"></div></div></div><div id="toast" class="toast" hidden aria-live="polite"></div>
-<script src="JS/sound.js?v=3.3.5"></script><script src="JS/data.js?v=3.3.5"></script><script src="JS/fitting.js?v=3.3.5"></script><script src="JS/game.js?v=3.3.5"></script><script src="JS/hud.js?v=3.3.5"></script><script src="JS/art.js?v=3.3.5"></script><script src="JS/ux.js?v=3.3.5"></script><script src="JS/layout.js?v=3.3.5"></script><script src="JS/iso-shop.js?v=3.3.5"></script></body></html>
+<script src="JS/sound.js?v=4.2.11"></script><script src="JS/data.js?v=4.2.11"></script><script src="JS/fitting.js?v=4.2.11"></script><script src="JS/game.js?v=4.2.11"></script><script src="JS/hud.js?v=4.2.11"></script><script src="JS/art.js?v=4.2.11"></script><script src="JS/ux.js?v=4.2.11"></script><script src="JS/layout.js?v=4.2.11"></script><script src="JS/iso-shop.js?v=4.2.11"></script><script src="JS/iso-scene.js?v=4.2.11"></script></body></html>

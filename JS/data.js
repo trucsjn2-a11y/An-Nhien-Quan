@@ -211,20 +211,30 @@ decorCatalog:[
 ]
 ,
 homes:[
-{id:'home_room',name:'Phòng trọ hẻm nhỏ',deposit:0,rent:25,energy:60,mood:50,budget:0,rep:0,visitors:0,desc:'Căn phòng trọ ấm cúng gần tiệm, vừa đủ nghỉ ngơi sau ngày bán hàng.'},
-{id:'home_studio',name:'Căn hộ mini có ban công',deposit:650,rent:55,energy:80,mood:72,budget:0.05,rep:0,visitors:0,desc:'Ban công thoáng mát, hồi nhiều năng lượng & +5% ngân sách khách.'},
-{id:'home_apt',name:'Chung cư view sông',deposit:1900,rent:110,energy:94,mood:88,budget:0.08,rep:1,visitors:0,desc:'Không gian sống hiện đại, +8% ngân sách khách & +1 danh tiếng mỗi ca.'},
-{id:'home_penthouse',name:'Penthouse trung tâm',deposit:4800,rent:210,energy:100,mood:100,budget:0.12,rep:2,visitors:1,desc:'Đỉnh cao tiện nghi, luôn tràn đầy năng lượng, +12% ngân sách, +1 khách & +2 danh tiếng.'}
+{id:'home_room',name:'Phòng trọ ban đầu',tier:'Khởi đầu tiết kiệm',img:'Assets/iso/home_room.webp',deposit:0,rent:25,energy:60,mood:50,budget:0,rep:0,visitors:0,desc:'Căn phòng trọ ấm cúng gần tiệm, vừa đủ nghỉ ngơi trong những ngày đầu lập nghiệp.'},
+{id:'home_studio',name:'Căn hộ mini có ban công',tier:'Cuộc sống ổn định',img:'Assets/iso/home_apt.webp',deposit:650,rent:55,energy:80,mood:72,budget:0.05,rep:0,visitors:0,desc:'Ban công thoáng mát đầy nắng, hồi nhiều năng lượng & +5% ngân sách khách.'},
+{id:'home_apt',name:'Căn hộ riêng view sông',tier:'Tiện nghi hiện đại',img:'Assets/iso/home_apt.webp',deposit:1900,rent:110,energy:94,mood:88,budget:0.08,rep:1,visitors:0,desc:'Không gian sống hiện đại nhìn ra sông, +8% ngân sách khách & +1 danh tiếng mỗi ca.'},
+{id:'home_penthouse',name:'Penthouse trung tâm',tier:'Tủ đồ & nội thất cao cấp',img:'Assets/iso/home_penthouse.webp',deposit:4800,rent:210,energy:100,mood:100,budget:0.12,rep:2,visitors:1,desc:'Phòng thay đồ walk-in dát vàng, luôn tràn đầy năng lượng, +12% ngân sách, +1 khách & +2 danh tiếng.'},
+{id:'home_villa',name:'Biệt thự ven sông',tier:'Thành quả sự nghiệp',img:'Assets/iso/home_villa.webp',deposit:9500,rent:320,energy:100,mood:100,budget:0.16,rep:4,visitors:2,desc:'Biệt thự nghỉ dưỡng có hồ bơi vô cực và sân vườn riêng (+16% ngân sách, +2 khách & +4 danh tiếng).'}
 ],
 personalItems:[
-{id:'coffee',kind:'use',name:'Cà phê sữa đá Sài Gòn',price:25,energy:25,mood:10,desc:'Tỉnh táo ngay lập tức (+25 năng lượng, +10 tâm trạng).'},
-{id:'spa',kind:'use',name:'Gội đầu dưỡng sinh & Spa',price:140,energy:45,mood:35,desc:'Thư giãn toàn thân sau ngày dài (+45 năng lượng, +35 tâm trạng).'},
-{id:'cat',kind:'own',name:'Mèo tam thể "Mỡ"',price:350,energy:0,mood:18,budget:0,rep:0,visitors:0,desc:'Người bạn bốn chân đáng yêu (+18 tâm trạng mỗi sáng).'},
-{id:'mirror_home',kind:'own',name:'Bàn trang điểm đèn LED',price:420,energy:0,mood:14,budget:0.03,rep:0,visitors:0,desc:'Chỉnh chu mỗi sáng (+14 tâm trạng & +3% ngân sách khách).'},
-{id:'espresso',kind:'own',name:'Máy pha cà phê tại nhà',price:620,energy:20,mood:8,budget:0,rep:0,visitors:0,desc:'Khởi đầu ngày mới năng động (+20 năng lượng mỗi sáng).'},
-{id:'camera',kind:'own',name:'Máy ảnh film chụp lookbook',price:880,energy:0,mood:8,budget:0.03,rep:1,visitors:0,desc:'Tự chụp ảnh mẫu đăng mạng (+1 danh tiếng cuối ca & +3% ngân sách).'},
-{id:'scooter',kind:'own',name:'Xe tay ga đi lấy hàng',price:1200,energy:12,mood:6,budget:0,rep:0,visitors:1,desc:'Di chuyển nhanh gọn (+12 năng lượng mỗi sáng & +1 khách mỗi ca).'},
-{id:'handbag_lux',kind:'own',name:'Túi da thiết kế riêng',price:1650,energy:0,mood:15,budget:0.08,rep:1,visitors:0,desc:'Nâng tầm phong thái chủ boutique (+8% ngân sách & +1 danh tiếng).'}
+{id:'coffee',cat:'consume',kind:'use',name:'Cà phê sữa đá Sài Gòn',price:25,energy:25,mood:10,desc:'Tỉnh táo ngay lập tức (+25 năng lượng, +10 tâm trạng).'},
+{id:'spa',cat:'consume',kind:'use',name:'Gội đầu dưỡng sinh & Spa',price:140,energy:45,mood:35,desc:'Thư giãn toàn thân sau ngày dài (+45 năng lượng, +35 tâm trạng).'},
+{id:'trip_dalat',cat:'consume',kind:'use',name:'Vé nghỉ dưỡng Đà Lạt cuối tuần',price:450,energy:80,mood:65,rep:2,desc:'Đổi gió phố núi lấy cảm hứng thiết kế (+80 NL, +65 TT, +2 danh tiếng).'},
+{id:'trip_phuquoc',cat:'consume',kind:'use',name:'Chuyến du lịch biển Phú Quốc 5 sao',price:950,energy:100,mood:100,rep:5,visitors:2,desc:'Kỳ nghỉ sang trọng hồi đầy 100% chỉ số, +5 danh tiếng & +2 khách ngày mai.'},
+{id:'gift_perfume',cat:'gift',kind:'gift',name:'Bộ nước hoa Niche tặng đối tác',price:320,desc:'Chọn tặng trực tiếp cho 1 trong 6 nhân vật thành phố (+18 thân thiết & +2 danh tiếng).'},
+{id:'cat',cat:'interior',kind:'own',name:'Mèo tam thể "Mỡ"',price:350,energy:0,mood:18,budget:0,rep:0,visitors:0,desc:'Người bạn bốn chân đáng yêu (+18 tâm trạng mỗi sáng).'},
+{id:'mirror_home',cat:'interior',kind:'own',name:'Bàn trang điểm đèn LED',price:420,energy:0,mood:14,budget:0.03,rep:0,visitors:0,desc:'Chỉnh chu mỗi sáng (+14 tâm trạng & +3% ngân sách khách).'},
+{id:'espresso',cat:'interior',kind:'own',name:'Máy pha cà phê tại nhà',price:620,energy:20,mood:8,budget:0,rep:0,visitors:0,desc:'Khởi đầu ngày mới năng động (+20 năng lượng mỗi sáng).'},
+{id:'camera',cat:'interior',kind:'own',name:'Máy ảnh film chụp lookbook',price:880,energy:0,mood:8,budget:0.03,rep:1,visitors:0,desc:'Tự chụp ảnh mẫu đăng mạng (+1 danh tiếng cuối ca & +3% ngân sách).'},
+{id:'walkin_closet',cat:'interior',kind:'own',name:'Tủ đồ Walk-in ánh đèn vàng',price:2200,energy:10,mood:18,budget:0.05,rep:1,visitors:0,desc:'Tủ trưng bày bộ sưu tập cá nhân (+10 NL, +18 TT, +5% ngân sách, +1 DT).'},
+{id:'home_jacuzzi',cat:'interior',kind:'own',name:'Bồn tắm thảo mộc view thành phố',price:3400,energy:25,mood:25,budget:0.04,rep:1,visitors:0,desc:'Thư giãn chuẩn spa ngay tại nhà (+25 NL, +25 TT, +4% ngân sách, +1 DT).'},
+{id:'scooter',cat:'vehicle',kind:'own',name:'Xe tay ga đi lấy hàng',price:1200,energy:12,mood:6,budget:0,rep:0,visitors:1,desc:'Di chuyển nhanh gọn (+12 năng lượng mỗi sáng & +1 khách mỗi ca).'},
+{id:'city_car',cat:'vehicle',kind:'own',name:'Ô tô đô thị thanh lịch',price:3800,energy:18,mood:15,budget:0.06,rep:1,visitors:1,desc:'Chủ động gặp đối tác nắng mưa (+18 NL, +15 TT, +6% ngân sách, +1 DT, +1 khách).'},
+{id:'luxury_sedan',cat:'vehicle',kind:'own',name:'Xe sang mui trần',price:8200,energy:20,mood:25,budget:0.10,rep:3,visitors:2,desc:'Biểu tượng thành công của nữ chủ thương hiệu (+10% ngân sách, +3 DT, +2 khách).'},
+{id:'handbag_lux',cat:'luxury',kind:'own',name:'Túi da thiết kế riêng',price:1650,energy:0,mood:15,budget:0.08,rep:1,visitors:0,desc:'Nâng tầm phong thái chủ boutique (+8% ngân sách & +1 danh tiếng).'},
+{id:'pearl_necklace',cat:'luxury',kind:'own',name:'Dây chuyền ngọc trai Phú Quốc',price:2400,energy:0,mood:12,budget:0.06,rep:2,visitors:0,desc:'Trang sức tinh tế tạo thiện cảm giới thượng lưu (+6% ngân sách & +2 danh tiếng).'},
+{id:'diamond_watch',cat:'luxury',kind:'own',name:'Đồng hồ kim cương bản giới hạn',price:5600,energy:0,mood:20,budget:0.10,rep:3,visitors:0,desc:'Đẳng cấp doanh nhân thời trang (+20 TT, +10% ngân sách & +3 danh tiếng).'}
 ],
 relationships:[
 {id:'hanh',name:'Chị Hạnh',role:'Chủ mối hàng chợ sỉ',avatar:'H',color:'#d98c5f',giftName:'Trà hoa cúc biếu chị',giftCost:60,perk1:'Giảm 10% giá nhập hàng sỉ',perk2:'Giảm 18% giá nhập hàng sỉ',bio:'Nhanh nhẹn, giữ nguồn hàng đẹp và hay để phần mẫu hot cho người quen.'},

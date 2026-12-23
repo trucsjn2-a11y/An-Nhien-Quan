@@ -50,7 +50,7 @@ function enablePanZoom(stage){
  stage.append(hud);
 
  let scale=1,tx=0,ty=0;
- const MIN=1,MAX=3.2;
+ const MIN=1,MAX=2.4;
  const clamp=()=>{
   const r=stage.getBoundingClientRect();
   const maxX=Math.max(0,(r.width*(scale-1))/2);
@@ -146,4 +146,20 @@ new MutationObserver(()=>{
  const zs=document.querySelector('#modalBody .zoom-stage');
  if(zs)enablePanZoom(zs);
 }).observe($('modalBody'),{childList:true,subtree:true});
+})();
+
+// v3.7.2: Native-app interaction guard (prevent web copy/drag/contextmenu outside editable inputs)
+(function(){
+ function isEditable(el){
+  return !!(el && el.closest && el.closest('input, textarea, [contenteditable="true"], .allow-select'));
+ }
+ document.addEventListener('contextmenu', function(e){
+  if(!isEditable(e.target)) e.preventDefault();
+ });
+ document.addEventListener('dragstart', function(e){
+  if(!isEditable(e.target)) e.preventDefault();
+ });
+ document.addEventListener('selectstart', function(e){
+  if(!isEditable(e.target)) e.preventDefault();
+ });
 })();

@@ -274,7 +274,7 @@
 .pz-stage{position:relative;overflow:hidden!important;touch-action:none;user-select:none;-webkit-user-select:none}
 .pz-stage.is-zoomed{cursor:grab}
 .pz-stage.is-panning{cursor:grabbing}
-.pz-target{transform-origin:50% 50%;will-change:transform}
+.pz-target{transform-origin:50% 50%;will-change:transform;image-rendering:auto}
 .pz-reset{position:absolute;right:10px;bottom:10px;z-index:5;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:600;color:#ffe9b5;background:rgba(28,20,34,.86);border:1px solid rgba(246,213,150,.55);cursor:pointer;backdrop-filter:blur(4px)}
 .pz-reset[hidden]{display:none!important}
 

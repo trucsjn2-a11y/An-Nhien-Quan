@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='3.3.5';
+const W=768,H=2048,S=2,VER='4.2.11';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -20,7 +20,7 @@ const groups={
  face:['face_sweet','face_chic','face_wink','face_glam','face_cool','face_shy','face_laugh','face_pout','face_surprised','face_sleepy','face_smirk','face_starry','face_gentle','face_kitten','face_vintage']
 };
 const optional=['outer','dress','shoes','bag','accessory','hair','face'];
-const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel']);
+const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel','nat_sari_ruby','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai']);
 const hairWithBack=new Set(['ponytail','ponytail_chestnut','ponytail_jet','longwave','longwave_honey','longwave_burgundy','hair_hime']);
 const all=['base_body','default_bob']
  .concat(Object.values(groups).flat())
@@ -130,11 +130,12 @@ function repairJacket(id,img){
  repaired.set(id,b);return b;
 }
 const hems={jeans:908,widejeans:910,trousers:941,cargopants:909};
-const dressHems={aodai_sen:912,fest_tet:912,jumpsuit_ivory:914,trench_set_camel:914,overalls_denim:912,velvet_gown_emerald:938,set_spring_mint:941,set_autumn_camel:941,set_autumn_olive:909,set_winter_knit:941,nat_nhat_binh:912,nat_kimono_sakura:920,nat_hanbok_peach:900,nat_chut_thai:910,nat_sari_ruby:942,fest_newyear_gala:942};
+const dressHems={aodai_sen:912,fest_tet:912,jumpsuit_ivory:914,trench_set_camel:914,overalls_denim:912,velvet_gown_emerald:938,set_spring_mint:941,set_autumn_camel:941,set_autumn_olive:909,set_winter_knit:941,nat_nhat_binh:912,nat_kimono_sakura:920,nat_hanbok_peach:900,nat_chut_thai:910,nat_sari_ruby:942,fest_newyear_gala:942,set_summer_sky:942,qipao_jade:942,fest_dirndl:942,offshoulder_rose:942,boho_tiered:942,furcoat_winter:942,princess_tulle:942};
 function replaceShoes(c,img,body,o){
  const base=cloneCanvas(body);
- const hem=o.dress?(dressHems[o.dress]||null):hems[baseOf(o.bottom)];
- c.clearRect(0,946*S,W,48*S);c.clearRect(0,930*S,139*S,16*S);c.clearRect(261*S,930*S,W-261*S,16*S);
+ const drKey=o.dress?(spriteAlias[o.dress]||o.dress):null;
+ const hem=drKey?(dressHems[drKey]||null):hems[baseOf(o.bottom)];
+ c.clearRect(0,944*S,W,50*S);c.clearRect(0,926*S,154*S,18*S);c.clearRect(246*S,926*S,W-246*S,18*S);
  c.drawImage(img,0,0);
  if(hem)c.drawImage(base,0,824*S,W,(hem-824)*S,0,824*S,W,(hem-824)*S);
 }

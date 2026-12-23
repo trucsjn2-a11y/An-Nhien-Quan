@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=3.3.5';
+  const V = '?v=4.2.11';
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -26,35 +26,35 @@
   // 30 Cohesive Isometric Boutique Furniture Items
   const FURNITURE = [
     { id: 'counter', name: 'Quầy thu ngân', cat: 'interior', w: 2, h: 3, layer: 'main', cost: 280, img: 'Assets/iso/furn_counter.webp', scale: 0.96, yOff: 0.05, effect: '+12% ngân sách · Điểm thu ngân', bonus: { budget: 0.12 } },
-    { id: 'rack', name: 'Giá treo đồ', cat: 'display', w: 1, h: 2, layer: 'main', cost: 160, img: 'Assets/iso/furn_rack.webp', scale: 0.94, yOff: 0.04, effect: '+2 vị trí trưng bày · Hút khách', bonus: { slots: 2, visitors: 0.5 } },
-    { id: 'shelf', name: 'Kệ túi & giày', cat: 'display', w: 2, h: 2, layer: 'main', cost: 220, img: 'Assets/iso/furn_shelf.webp', scale: 0.92, yOff: 0.05, effect: '+6% ngân sách phụ kiện', bonus: { budget: 0.06 } },
+    { id: 'rack', name: 'Giá treo đồ', cat: 'display', w: 1, h: 2, layer: 'main', cost: 160, img: 'Assets/iso/furn_rack.webp', scale: 0.94, yOff: 0.04, effect: '+2 vị trí trưng bày · Hút khách', rackCap: 4, bonus: { slots: 2, visitors: 0.5 } },
+    { id: 'shelf', name: 'Kệ túi & giày', cat: 'display', w: 2, h: 2, layer: 'main', cost: 220, img: 'Assets/iso/furn_shelf.webp', scale: 0.78, yOff: 0.05, effect: '+6% ngân sách phụ kiện', bonus: { budget: 0.06 } },
     { id: 'mirror', name: 'Gương lớn', cat: 'display', w: 1, h: 1, layer: 'main', cost: 150, img: 'Assets/iso/furn_mirror.webp', scale: 0.95, yOff: 0.03, effect: '+8% tỷ lệ chốt đơn', bonus: { closeRate: 0.08 } },
-    { id: 'sofa', name: 'Sofa đôi', cat: 'interior', w: 3, h: 2, layer: 'main', cost: 260, img: 'Assets/iso/furn_sofa.webp', scale: 0.98, yOff: 0.05, effect: '+15% kiên nhẫn khách chờ', bonus: { patience: 0.15 } },
-    { id: 'table', name: 'Bàn trà', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 140, img: 'Assets/iso/furn_table.webp', scale: 0.88, yOff: 0.04, effect: '+5% điểm gu khách VIP', bonus: { budget: 0.05 } },
+    { id: 'sofa', name: 'Sofa đôi', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 260, img: 'Assets/iso/furn_sofa.webp', scale: 0.96, yOff: 0.05, effect: '+15% kiên nhẫn · +3% phối đồ', bonus: { styleMod: 0.03, patience: 0.15 } },
+    { id: 'table', name: 'Bàn trà', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 140, img: 'Assets/iso/furn_table.webp', scale: 0.74, yOff: 0.04, effect: '+5% điểm gu khách VIP', bonus: { budget: 0.05 } },
     { id: 'rug', name: 'Thảm trải', cat: 'decor', w: 3, h: 2, layer: 'floor', cost: 120, img: 'Assets/iso/furn_rug.webp', scale: 1.02, yOff: 0.01, effect: 'Lớp sàn (đặt đồ lên được) · +4% gu', bonus: { budget: 0.04 } },
     { id: 'plant', name: 'Cây cảnh', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 90, img: 'Assets/iso/furn_plant.webp', scale: 0.95, yOff: 0.04, effect: '+3% hài lòng không gian', bonus: { budget: 0.03 } },
-    { id: 'vitrine', name: 'Tủ kính trang sức', cat: 'display', w: 2, h: 1, layer: 'main', cost: 240, img: 'Assets/iso/furn_vitrine.webp', scale: 0.94, yOff: 0.04, effect: '+8% ngân sách phụ kiện', bonus: { budget: 0.08 } },
-    { id: 'arch_rack', name: 'Giá treo vòm đồng', cat: 'display', w: 1, h: 2, layer: 'main', cost: 210, img: 'Assets/iso/furn_arch_rack.webp', scale: 0.96, yOff: 0.04, effect: '+2 vị trí trưng bày · +4% chốt đơn', bonus: { slots: 2, closeRate: 0.04 } },
-    { id: 'ottoman', name: 'Đôn nhung thử đồ', cat: 'interior', w: 2, h: 2, layer: 'main', cost: 190, img: 'Assets/iso/furn_ottoman.webp', scale: 0.92, yOff: 0.04, effect: '+10% tỷ lệ chốt đơn', bonus: { closeRate: 0.10 } },
-    { id: 'tea_cart', name: 'Quầy trà chào khách', cat: 'interior', w: 1, h: 2, layer: 'main', cost: 230, img: 'Assets/iso/furn_tea_cart.webp', scale: 0.92, yOff: 0.04, effect: '+12% kiên nhẫn · +4% ngân sách', bonus: { patience: 0.12, budget: 0.04 } },
-    { id: 'lamp', name: 'Đèn cây ánh vàng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 130, img: 'Assets/iso/furn_lamp.webp', scale: 0.94, yOff: 0.03, effect: '+5% chốt đơn · +3% ngân sách', bonus: { closeRate: 0.05, budget: 0.03 } },
-    { id: 'vase', name: 'Bình hoa gốm lớn', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 110, img: 'Assets/iso/furn_vase.webp', scale: 0.94, yOff: 0.04, effect: 'Hút thêm khách · +4% ngân sách', bonus: { visitors: 0.4, budget: 0.04 } },
-    { id: 'fold_table', name: 'Kệ gấp áo gỗ sồi', cat: 'display', w: 2, h: 1, layer: 'main', cost: 180, img: 'Assets/iso/furn_fold_table.webp', scale: 0.96, yOff: 0.04, effect: '+1 vị trí trưng bày · +5% ngân sách', bonus: { slots: 1, budget: 0.05 } },
-    { id: 'perfume_shelf', name: 'Kệ nước hoa & nến thơm', cat: 'display', w: 2, h: 1, layer: 'main', cost: 200, img: 'Assets/iso/furn_perfume_shelf.webp', scale: 0.96, yOff: 0.04, effect: '+7% ngân sách · +6% kiên nhẫn', bonus: { budget: 0.07, patience: 0.06 } },
-    { id: 'vanity', name: 'Bàn gương trang điểm', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 250, img: 'Assets/iso/furn_vanity.webp', scale: 0.98, yOff: 0.04, effect: '+12% tỷ lệ chốt đơn', bonus: { closeRate: 0.12 } },
-    { id: 'vinyl', name: 'Máy đĩa than cổ điển', cat: 'interior', w: 1, h: 1, layer: 'main', cost: 170, img: 'Assets/iso/furn_vinyl.webp', scale: 1.04, yOff: 0.04, effect: '+10% kiên nhẫn · +3% ngân sách', bonus: { patience: 0.10, budget: 0.03 } },
+    { id: 'vitrine', name: 'Tủ kính trang sức', cat: 'display', w: 2, h: 1, layer: 'main', cost: 240, img: 'Assets/iso/furn_vitrine.webp', scale: 0.82, yOff: 0.04, effect: '+8% ngân sách phụ kiện · −4% trả giá', bonus: { haggleMod: -0.04, budget: 0.08 } },
+    { id: 'arch_rack', name: 'Giá treo vòm đồng', cat: 'display', w: 1, h: 2, layer: 'main', cost: 210, img: 'Assets/iso/furn_arch_rack.webp', scale: 0.78, yOff: 0.04, effect: '+2 vị trí trưng bày · +4% chốt đơn', rackCap: 8, bonus: { slots: 2, closeRate: 0.04 } },
+    { id: 'ottoman', name: 'Đôn nhung thử đồ', cat: 'interior', w: 1, h: 1, layer: 'main', cost: 190, img: 'Assets/iso/furn_ottoman.webp', scale: 0.94, yOff: 0.04, effect: '+10% tỷ lệ chốt đơn', bonus: { closeRate: 0.10 } },
+    { id: 'tea_cart', name: 'Quầy trà chào khách', cat: 'interior', w: 1, h: 2, layer: 'main', cost: 230, img: 'Assets/iso/furn_tea_cart.webp', scale: 0.76, yOff: 0.04, effect: '+12% kiên nhẫn · +4% ngân sách · +3% phối đồ', bonus: { styleMod: 0.03, patience: 0.12, budget: 0.04 } },
+    { id: 'lamp', name: 'Đèn cây ánh vàng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 130, img: 'Assets/iso/furn_lamp.webp', scale: 0.62, yOff: 0.03, effect: '+5% chốt đơn · +3% ngân sách · −2% trả giá', bonus: { haggleMod: -0.02, closeRate: 0.05, budget: 0.03 } },
+    { id: 'vase', name: 'Bình hoa gốm lớn', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 110, img: 'Assets/iso/furn_vase.webp', scale: 0.72, yOff: 0.04, effect: 'Hút thêm khách · +4% ngân sách', bonus: { visitors: 0.4, budget: 0.04 } },
+    { id: 'fold_table', name: 'Kệ gấp áo gỗ sồi', cat: 'display', w: 2, h: 1, layer: 'main', cost: 180, img: 'Assets/iso/furn_fold_table.webp', scale: 0.96, yOff: 0.04, effect: '+1 vị trí trưng bày · +5% ngân sách', rackCap: 6, bonus: { slots: 1, budget: 0.05 } },
+    { id: 'perfume_shelf', name: 'Kệ nước hoa & nến thơm', cat: 'display', w: 2, h: 1, layer: 'main', cost: 200, img: 'Assets/iso/furn_perfume_shelf.webp', scale: 0.68, yOff: 0.04, effect: '+7% ngân sách · +6% kiên nhẫn · −3% trả giá', bonus: { haggleMod: -0.03, budget: 0.07, patience: 0.06 } },
+    { id: 'vanity', name: 'Bàn gương trang điểm', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 250, img: 'Assets/iso/furn_vanity.webp', scale: 0.80, yOff: 0.04, effect: '+12% chốt đơn · +4% phối đồ', bonus: { styleMod: 0.04, closeRate: 0.12 } },
+    { id: 'vinyl', name: 'Máy đĩa than cổ điển', cat: 'interior', w: 1, h: 1, layer: 'main', cost: 170, img: 'Assets/iso/furn_vinyl.webp', scale: 0.84, yOff: 0.04, effect: '+10% kiên nhẫn · +3% ngân sách', bonus: { patience: 0.10, budget: 0.03 } },
     { id: 'round_rug', name: 'Thảm tròn hoa văn', cat: 'decor', w: 2, h: 2, layer: 'floor', cost: 140, img: 'Assets/iso/furn_round_rug.webp', scale: 1.04, yOff: 0.01, effect: 'Lớp sàn (đặt đồ lên được) · +5% gu', bonus: { budget: 0.05 } },
-    { id: 'screen', name: 'Bình phong mây viền đồng', cat: 'decor', w: 2, h: 1, layer: 'main', cost: 150, img: 'Assets/iso/furn_screen.webp', scale: 0.96, yOff: 0.04, effect: '+6% chốt đơn · +3% ngân sách', bonus: { closeRate: 0.06, budget: 0.03 } },
-    { id: 'welcome_sign', name: 'Biển chào khách gỗ đồng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 130, img: 'Assets/iso/furn_welcome_sign.webp', scale: 0.92, yOff: 0.04, effect: 'Hút mạnh thêm khách · +3% ngân sách', bonus: { visitors: 0.8, budget: 0.03 } },
+    { id: 'screen', name: 'Bình phong mây viền đồng', cat: 'decor', w: 2, h: 1, layer: 'main', cost: 150, img: 'Assets/iso/furn_screen.webp', scale: 0.96, yOff: 0.04, effect: '+6% chốt đơn · +3% ngân sách · +3% phối đồ', bonus: { styleMod: 0.03, closeRate: 0.06, budget: 0.03 } },
+    { id: 'welcome_sign', name: 'Biển chào khách gỗ đồng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 130, img: 'Assets/iso/furn_welcome_sign.webp', scale: 0.78, yOff: 0.04, effect: 'Hút thêm khách · +3% ngân sách · −2% trả giá', bonus: { haggleMod: -0.02, visitors: 0.8, budget: 0.03 } },
     { id: 'runner_rug', name: 'Thảm lối đi hoa văn', cat: 'decor', w: 1, h: 3, layer: 'floor', cost: 135, img: 'Assets/iso/furn_runner_rug.webp', scale: 1.04, yOff: 0.01, effect: 'Lớp sàn (đặt đồ lên được) · Hút khách · +4% gu', bonus: { visitors: 0.4, budget: 0.04 } },
     { id: 'olive_tree', name: 'Cây ô-liu chậu gốm', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 125, img: 'Assets/iso/furn_olive_tree.webp', scale: 0.96, yOff: 0.04, effect: 'Hút thêm khách · +5% kiên nhẫn', bonus: { visitors: 0.5, patience: 0.05 } },
-    { id: 'island_display', name: 'Đảo trưng bày bậc thang', cat: 'display', w: 2, h: 2, layer: 'main', cost: 240, img: 'Assets/iso/furn_island_display.webp', scale: 0.98, yOff: 0.04, effect: '+2 vị trí trưng bày · Hút thêm khách', bonus: { slots: 2, visitors: 0.5 } },
+    { id: 'island_display', name: 'Đảo trưng bày bậc thang', cat: 'display', w: 2, h: 2, layer: 'main', cost: 240, img: 'Assets/iso/furn_island_display.webp', scale: 0.98, yOff: 0.04, effect: '+2 vị trí trưng bày · Hút thêm khách', rackCap: 10, bonus: { slots: 2, visitors: 0.5 } },
     { id: 'bench', name: 'Ghế băng chờ thử đồ', cat: 'interior', w: 1, h: 2, layer: 'main', cost: 210, img: 'Assets/iso/furn_bench.webp', scale: 0.94, yOff: 0.04, effect: '+14% kiên nhẫn · +5% chốt đơn', bonus: { patience: 0.14, closeRate: 0.05 } },
-    { id: 'bag_tree', name: 'Cây treo túi & khăn lụa', cat: 'display', w: 1, h: 1, layer: 'main', cost: 195, img: 'Assets/iso/furn_bag_tree.webp', scale: 0.96, yOff: 0.04, effect: '+1 vị trí trưng bày · +6% ngân sách', bonus: { slots: 1, budget: 0.06 } },
-    { id: 'gown_wardrobe', name: 'Tủ trưng váy dạ hội đèn ấm', cat: 'display', w: 2, h: 1, layer: 'main', cost: 270, img: 'Assets/iso/furn_gown_wardrobe.webp', scale: 0.98, yOff: 0.04, effect: '+2 vị trí trưng bày · +8% chốt đơn', bonus: { slots: 2, closeRate: 0.08 } },
-    { id: 'gift_table', name: 'Bàn gói quà & ruy-băng', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 220, img: 'Assets/iso/furn_gift_table.webp', scale: 0.95, yOff: 0.04, effect: '+9% ngân sách · +8% kiên nhẫn', bonus: { budget: 0.09, patience: 0.08 } },
-    { id: 'armchair', name: 'Ghế bành vải kem', cat: 'interior', w: 2, h: 2, layer: 'main', cost: 200, img: 'Assets/iso/furn_armchair.webp', scale: 0.94, yOff: 0.04, effect: '+12% kiên nhẫn · +5% ngân sách', bonus: { patience: 0.12, budget: 0.05 } },
-    { id: 'orchid_pot', name: 'Chậu lan hồ điệp trắng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 145, img: 'Assets/iso/furn_orchid_pot.webp', scale: 0.94, yOff: 0.04, effect: 'Hút thêm khách · +5% chốt đơn', bonus: { visitors: 0.6, closeRate: 0.05 } }
+    { id: 'bag_tree', name: 'Cây treo túi & khăn lụa', cat: 'display', w: 1, h: 1, layer: 'main', cost: 195, img: 'Assets/iso/furn_bag_tree.webp', scale: 0.74, yOff: 0.04, effect: '+1 vị trí trưng bày · +6% ngân sách', rackCap: 6, bonus: { slots: 1, budget: 0.06 } },
+    { id: 'gown_wardrobe', name: 'Tủ trưng váy dạ hội đèn ấm', cat: 'display', w: 2, h: 1, layer: 'main', cost: 270, img: 'Assets/iso/furn_gown_wardrobe.webp', scale: 0.80, yOff: 0.04, effect: '+2 vị trí trưng bày · +8% chốt đơn · +5% phối đồ', rackCap: 12, bonus: { styleMod: 0.05, slots: 2, closeRate: 0.08 } },
+    { id: 'gift_table', name: 'Bàn gói quà & ruy-băng', cat: 'interior', w: 2, h: 1, layer: 'main', cost: 220, img: 'Assets/iso/furn_gift_table.webp', scale: 0.84, yOff: 0.04, effect: '+9% ngân sách · +8% kiên nhẫn · −3% trả giá', bonus: { haggleMod: -0.03, budget: 0.09, patience: 0.08 } },
+    { id: 'armchair', name: 'Ghế bành vải kem', cat: 'interior', w: 1, h: 1, layer: 'main', cost: 200, img: 'Assets/iso/furn_armchair.webp', scale: 1.04, yOff: 0.04, effect: '+12% kiên nhẫn · +5% ngân sách · +3% phối đồ', bonus: { styleMod: 0.03, patience: 0.12, budget: 0.05 } },
+    { id: 'orchid_pot', name: 'Chậu lan hồ điệp trắng', cat: 'decor', w: 1, h: 1, layer: 'main', cost: 145, img: 'Assets/iso/furn_orchid_pot.webp', scale: 0.80, yOff: 0.04, effect: 'Hút thêm khách · +5% chốt đơn', bonus: { visitors: 0.6, closeRate: 0.05 } }
   ];
 
   const byFurnId = id => FURNITURE.find(f => f.id === id);
@@ -83,13 +83,19 @@
         const clean = raw.items.filter(x => byFurnId(x.type));
         return {
           items: isLegacyDefault(clean) ? defaultLayout() : clean,
-          inventory: raw.inventory && typeof raw.inventory === 'object' ? raw.inventory : { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 }
+          inventory: raw.inventory && typeof raw.inventory === 'object' ? raw.inventory : { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 },
+          racks: raw.racks && typeof raw.racks === 'object' ? raw.racks : {},
+          autoRestock: typeof raw.autoRestock === 'boolean' ? raw.autoRestock : true,
+          seasonPresets: raw.seasonPresets && typeof raw.seasonPresets === 'object' ? raw.seasonPresets : {}
         };
       }
     } catch {}
     return {
       items: defaultLayout(),
-      inventory: { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 }
+      inventory: { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 },
+      racks: {},
+      autoRestock: true,
+      seasonPresets: {}
     };
   }
 
@@ -119,12 +125,70 @@
     return im;
   }
   FURNITURE.forEach(f => loadImg(f.img));
+  const CUSTOMER_SPRITES = [
+    'cust1', 'cust2', 'cust3', 'cust4', 'cust5',
+    'cust6', 'cust7', 'cust8', 'cust9', 'cust10'
+  ];
   const CHIBI_SRCS = {
     owner: 'Assets/iso/chibi_owner.webp',
     staff: 'Assets/iso/chibi_staff.webp',
     cust1: 'Assets/iso/chibi_cust1.webp',
-    cust2: 'Assets/iso/chibi_cust2.webp'
+    cust2: 'Assets/iso/chibi_cust2.webp',
+    cust3: 'Assets/iso/chibi_cust3.webp',
+    cust4: 'Assets/iso/chibi_cust4.webp',
+    cust5: 'Assets/iso/chibi_cust5.webp',
+    cust6: 'Assets/iso/chibi_cust6.webp',
+    cust7: 'Assets/iso/chibi_cust7.webp',
+    cust8: 'Assets/iso/chibi_cust8.webp',
+    cust9: 'Assets/iso/chibi_cust9.webp',
+    cust10: 'Assets/iso/chibi_cust10.webp'
   };
+  let customerSpriteBag = [];
+  let customerUidSeq = 1;
+  function isCustomerActor(a) {
+    return !!(a && (a.role === 'customer' || (a.kind && a.kind.startsWith('cust'))));
+  }
+  function pickNextCustomerSprite() {
+    const activeSprites = new Set(actors.filter(isCustomerActor).map(a => a.sprite || a.kind));
+    if (!customerSpriteBag.length) {
+      customerSpriteBag = [...CUSTOMER_SPRITES];
+      for (let i = customerSpriteBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [customerSpriteBag[i], customerSpriteBag[j]] = [customerSpriteBag[j], customerSpriteBag[i]];
+      }
+    }
+    let idx = customerSpriteBag.findIndex(sp => !activeSprites.has(sp));
+    if (idx === -1) idx = 0;
+    return customerSpriteBag.splice(idx, 1)[0];
+  }
+  function hasCounterCustomer() {
+    return actors.some(a => isCustomerActor(a) && a.waitingAtCounter);
+  }
+  function hasCounterOrHeadingCustomer(exceptActor) {
+    return actors.some(a => isCustomerActor(a) && a !== exceptActor && (a.waitingAtCounter || a.headingToCounter));
+  }
+  function notifyCounterQueue() {
+    if (window.GameEconomy && typeof window.GameEconomy.onCounterQueueChanged === 'function') {
+      window.GameEconomy.onCounterQueueChanged();
+    }
+  }
+  function releaseCounterCustomer() {
+    const waiting = actors.find(a => isCustomerActor(a) && a.waitingAtCounter);
+    if (!waiting) { notifyCounterQueue(); return; }
+    waiting.waitingAtCounter = false;
+    waiting.headingToCounter = false;
+    waiting.stage = 'leaving';
+    waiting.bubble = '';
+    waiting.wait = 0;
+    const tier = getRoomTier();
+    const grid = buildWalkGrid(tier);
+    const doorX = Math.floor(tier.cols / 2), doorY = tier.rows - 1;
+    const start = { x: Math.max(0, Math.min(tier.cols - 1, Math.floor(waiting.x))), y: Math.max(0, Math.min(tier.rows - 1, Math.floor(waiting.y))) };
+    const goal = (grid[doorY] && grid[doorY][doorX]) ? { x: doorX, y: doorY } : pickSmartWalkableCell(grid, waiting);
+    const p = findPath(grid, start, goal);
+    waiting.path = (p && p.length > 1) ? p.slice(1) : [];
+    notifyCounterQueue();
+  }
   Object.values(CHIBI_SRCS).forEach(loadImg);
 
   // Helpers to read current game state safely
@@ -249,6 +313,384 @@
   function isShopOpen() {
     try { return !!(window.GameEconomy && window.GameEconomy.isShopOpen && window.GameEconomy.isShopOpen()); }
     catch { return false; }
+  }
+
+  // ===== v3.4.0 PER-RACK DISPLAY INVENTORY & ZONE ADVANTAGE ENGINE =====
+  function isDisplayFixture(item) {
+    const d = item && byFurnId(item.type);
+    return !!(d && d.rackCap > 0);
+  }
+  function getRackCap(item) {
+    const d = item && byFurnId(item.type);
+    return (d && d.rackCap) ? d.rackCap : 0;
+  }
+  function getRackZone(item, tier = getRoomTier()) {
+    const { w, h } = itemDims(item);
+    const cx = item.gx + w * 0.5;
+    const cy = item.gy + h * 0.5;
+    const doorX = Math.floor(tier.cols / 2) + 0.5;
+    const doorY = tier.rows - 0.5;
+    const midX = tier.cols * 0.5;
+    const midY = tier.rows * 0.5;
+
+    const dDoor = Math.hypot(cx - doorX, cy - doorY);
+    if (dDoor <= 2.35) {
+      return { id: 'door', badge: 'Gần cửa ra vào', effect: 'Nhiều khách nhìn thấy (+4% chốt đơn)', closeRate: 0.04, budget: 0, attract: 2.2, warn: false };
+    }
+    // Check near mirror or dressing screen
+    for (const o of isoData.items) {
+      if (o.uid === item.uid) continue;
+      if (o.type === 'mirror' || o.type === 'screen') {
+        const od = itemDims(o);
+        const d = Math.hypot(cx - (o.gx + od.w * 0.5), cy - (o.gy + od.h * 0.5));
+        if (d <= 2.25) {
+          return { id: 'mirror', badge: 'Gần khu thử đồ', effect: 'Thuận tiện thử trang phục (+5% chốt đơn)', closeRate: 0.05, budget: 0, attract: 1.8, warn: false };
+        }
+      }
+    }
+    // Check near checkout counter
+    for (const o of isoData.items) {
+      if (o.uid === item.uid) continue;
+      if (o.type === 'counter') {
+        const od = itemDims(o);
+        const d = Math.hypot(cx - (o.gx + od.w * 0.5), cy - (o.gy + od.h * 0.5));
+        if (d <= 2.45) {
+          return { id: 'counter', badge: 'Gần thu ngân', effect: 'Hợp món giá mềm & mua thêm (+6% ngân sách)', closeRate: 0, budget: 0.06, attract: 1.4, warn: false };
+        }
+      }
+    }
+    // Center of boutique
+    const dMid = Math.hypot(cx - midX, cy - midY);
+    if (dMid <= Math.max(1.8, Math.min(tier.cols, tier.rows) * 0.3)) {
+      return { id: 'center', badge: 'Giữa cửa hàng', effect: 'Nổi bật mẫu Hot Trend (+5% ngân sách)', closeRate: 0, budget: 0.05, attract: 1.9, warn: false };
+    }
+    // Back corner
+    const inBackCorner = (item.gx <= 0 && item.gy <= 0) || (item.gx + w >= tier.cols && item.gy <= 0);
+    if (inBackCorner) {
+      return { id: 'corner', badge: 'Góc khuất', effect: 'Ít khách chú ý — nên dời ra gần lối đi', closeRate: -0.02, budget: 0, attract: 0.5, warn: true };
+    }
+    return { id: 'aisle', badge: 'Lối đi thoáng', effect: 'Dễ tiếp cận (+2% chốt đơn)', closeRate: 0.02, budget: 0, attract: 1.2, warn: false };
+  }
+
+  function ensureRackStorage(syncToGame = false) {
+    if (!isoData.racks || typeof isoData.racks !== 'object') isoData.racks = {};
+    if (typeof isoData.autoRestock !== 'boolean') isoData.autoRestock = true;
+    if (!isoData.seasonPresets || typeof isoData.seasonPresets !== 'object') isoData.seasonPresets = {};
+
+    const placed = isoData.items.filter(isDisplayFixture);
+    const validUids = new Set(placed.map(x => x.uid));
+    for (const uid of Object.keys(isoData.racks)) {
+      if (!validUids.has(uid)) delete isoData.racks[uid];
+    }
+    for (const r of placed) {
+      if (!isoData.racks[r.uid] || typeof isoData.racks[r.uid] !== 'object') isoData.racks[r.uid] = {};
+    }
+
+    const eco = window.GameEconomy;
+    const stockMap = (eco && eco.getStockMap) ? eco.getStockMap() : null;
+
+    // Auto-seed starter racks if all racks are currently empty and game has display items
+    const totalAssigned = placed.reduce((sum, r) => sum + Object.values(isoData.racks[r.uid]).reduce((a, b) => a + (b || 0), 0), 0);
+    if (totalAssigned === 0 && placed.length > 0 && eco && eco.getDisplayList && stockMap) {
+      const disp = eco.getDisplayList() || [];
+      let rIdx = 0;
+      for (const id of disp) {
+        const st = stockMap[id] || 0;
+        if (st <= 0) continue;
+        // Find next rack with space
+        let placedDone = false;
+        for (let tries = 0; tries < placed.length; tries++) {
+          const r = placed[(rIdx + tries) % placed.length];
+          const cap = getRackCap(r);
+          const curUsed = Object.values(isoData.racks[r.uid]).reduce((a, b) => a + (b || 0), 0);
+          if (curUsed < cap) {
+            const put = Math.min(st, Math.min(2, cap - curUsed));
+            isoData.racks[r.uid][id] = (isoData.racks[r.uid][id] || 0) + put;
+            rIdx = (rIdx + tries + 1) % placed.length;
+            placedDone = true;
+            break;
+          }
+        }
+        if (!placedDone) break;
+      }
+      saveIsoData();
+    }
+
+    // Clamp assigned counts so total assigned of any itemId never exceeds warehouse stockMap[id]
+    if (stockMap) {
+      const usedPerItem = {};
+      let mutated = false;
+      for (const r of placed) {
+        const cap = getRackCap(r);
+        let rTotal = 0;
+        const map = isoData.racks[r.uid];
+        for (const id of Object.keys(map)) {
+          let q = Math.max(0, Math.floor(Number(map[id]) || 0));
+          const maxAvail = Math.max(0, (stockMap[id] || 0) - (usedPerItem[id] || 0));
+          const allowed = Math.min(q, maxAvail, Math.max(0, cap - rTotal));
+          if (allowed !== map[id]) {
+            mutated = true;
+            if (allowed <= 0) delete map[id];
+            else map[id] = allowed;
+          }
+          if (allowed > 0) {
+            usedPerItem[id] = (usedPerItem[id] || 0) + allowed;
+            rTotal += allowed;
+          }
+        }
+      }
+      if (mutated) saveIsoData();
+    }
+    if (syncToGame) syncDisplayFromRacks();
+  }
+
+  function getTotalAssignedForItem(itemId) {
+    let sum = 0;
+    for (const r of isoData.items) {
+      if (!isDisplayFixture(r)) continue;
+      sum += (isoData.racks?.[r.uid]?.[itemId] || 0);
+    }
+    return sum;
+  }
+
+  function getPlacedRacks() {
+    ensureRackStorage(false);
+    const tier = getRoomTier();
+    const typeCounts = {};
+    return isoData.items.filter(isDisplayFixture).map(r => {
+      const def = byFurnId(r.type);
+      typeCounts[r.type] = (typeCounts[r.type] || 0) + 1;
+      const map = isoData.racks[r.uid] || {};
+      const used = Object.values(map).reduce((a, b) => a + (b || 0), 0);
+      const cap = getRackCap(r);
+      const hasTrend = Object.keys(map).some(id => map[id] > 0 && window.GameEconomy && window.GameEconomy.isTrendId && window.GameEconomy.isTrendId(id));
+      return {
+        uid: r.uid,
+        type: r.type,
+        name: def.name,
+        label: def.name + ' #' + typeCounts[r.type],
+        cap,
+        used,
+        items: { ...map },
+        hasTrend,
+        zone: getRackZone(r, tier),
+        gx: r.gx,
+        gy: r.gy
+      };
+    });
+  }
+
+  function getTotalRackCap() {
+    return isoData.items.filter(isDisplayFixture).reduce((s, r) => s + getRackCap(r), 0);
+  }
+
+  function syncDisplayFromRacks(silent = false) {
+    const eco = window.GameEconomy;
+    if (!eco || !eco.setDisplayList) return;
+    const ids = [];
+    const seen = new Set();
+    for (const r of isoData.items) {
+      if (!isDisplayFixture(r)) continue;
+      const map = isoData.racks?.[r.uid] || {};
+      for (const [id, qty] of Object.entries(map)) {
+        if (qty > 0 && !seen.has(id)) {
+          seen.add(id);
+          ids.push(id);
+        }
+      }
+    }
+    eco.setDisplayList(ids, silent);
+  }
+
+  function setRackItemQty(uid, itemId, delta) {
+    ensureRackStorage(false);
+    const r = isoData.items.find(x => x.uid === uid && isDisplayFixture(x));
+    if (!r) return false;
+    const map = isoData.racks[uid] || (isoData.racks[uid] = {});
+    const cur = map[itemId] || 0;
+    const next = cur + delta;
+    if (next < 0) return false;
+    if (delta > 0) {
+      const cap = getRackCap(r);
+      const used = Object.values(map).reduce((a, b) => a + (b || 0), 0);
+      if (used + delta > cap) return false;
+      const stockMap = window.GameEconomy?.getStockMap?.() || {};
+      const freeInWarehouse = (stockMap[itemId] || 0) - getTotalAssignedForItem(itemId);
+      if (freeInWarehouse < delta) return false;
+    }
+    if (next === 0) delete map[itemId];
+    else map[itemId] = next;
+    saveIsoData();
+    syncDisplayFromRacks();
+    return true;
+  }
+
+  function autoFillRack(uid, mode = 'season') {
+    ensureRackStorage(false);
+    const r = isoData.items.find(x => x.uid === uid && isDisplayFixture(x));
+    if (!r) return 0;
+    if (mode === 'clear') {
+      isoData.racks[uid] = {};
+      saveIsoData();
+      syncDisplayFromRacks();
+      return 0;
+    }
+    const cap = getRackCap(r);
+    isoData.racks[uid] = {};
+    const stockMap = window.GameEconomy?.getStockMap?.() || {};
+    const allItems = (window.FASHION && window.FASHION.items) || [];
+    const curSeason = window.GameEconomy?.getSeason?.() || '';
+    const isTrend = id => !!(window.GameEconomy?.isTrendId?.(id));
+
+    const candidates = allItems
+      .filter(p => p.layer !== 'hair' && p.layer !== 'face')
+      .map(p => ({ p, avail: Math.max(0, (stockMap[p.id] || 0) - getTotalAssignedForItem(p.id)) }))
+      .filter(x => x.avail > 0);
+
+    candidates.sort((a, b) => {
+      const score = x => {
+        let s = 0;
+        if (mode === 'trend' && isTrend(x.p.id)) s += 100;
+        if (mode === 'season' && x.p.season === curSeason) s += 100;
+        if (isTrend(x.p.id)) s += 30;
+        if (x.p.season === curSeason) s += 20;
+        if (r.type === 'gown_wardrobe' && (x.p.layer === 'dress' || x.p.festival)) s += 40;
+        if (r.type === 'bag_tree' && (x.p.layer === 'bag' || x.p.layer === 'accessory' || x.p.layer === 'shoes')) s += 40;
+        if (r.type === 'fold_table' && (x.p.layer === 'top' || x.p.layer === 'bottom')) s += 30;
+        return s + (x.p.price || 0) * 0.01;
+      };
+      return score(b) - score(a);
+    });
+
+    let filled = 0;
+    // First pass: 1 of each top candidate for variety
+    for (const c of candidates) {
+      if (filled >= cap) break;
+      isoData.racks[uid][c.p.id] = 1;
+      c.avail -= 1;
+      filled += 1;
+    }
+    // Second pass: add 2nd unit if room left
+    for (const c of candidates) {
+      if (filled >= cap) break;
+      if (c.avail > 0) {
+        isoData.racks[uid][c.p.id] = (isoData.racks[uid][c.p.id] || 0) + 1;
+        c.avail -= 1;
+        filled += 1;
+      }
+    }
+    saveIsoData();
+    syncDisplayFromRacks();
+    return filled;
+  }
+
+  function setAutoRestock(on) {
+    isoData.autoRestock = !!on;
+    saveIsoData();
+  }
+
+  function saveSeasonPreset(seasonName) {
+    ensureRackStorage(false);
+    isoData.seasonPresets[seasonName] = JSON.parse(JSON.stringify(isoData.racks));
+    saveIsoData();
+    return true;
+  }
+
+  function loadSeasonPreset(seasonName) {
+    ensureRackStorage(false);
+    const snap = isoData.seasonPresets && isoData.seasonPresets[seasonName];
+    if (!snap) return false;
+    const placed = isoData.items.filter(isDisplayFixture);
+    for (const r of placed) {
+      isoData.racks[r.uid] = snap[r.uid] ? JSON.parse(JSON.stringify(snap[r.uid])) : {};
+    }
+    ensureRackStorage(true);
+    saveIsoData();
+    return true;
+  }
+
+  function addItemToAnyRack(itemId) {
+    ensureRackStorage(false);
+    const stockMap = window.GameEconomy?.getStockMap?.() || {};
+    if ((stockMap[itemId] || 0) - getTotalAssignedForItem(itemId) <= 0) return false;
+    for (const r of isoData.items) {
+      if (!isDisplayFixture(r)) continue;
+      const cap = getRackCap(r);
+      const map = isoData.racks[r.uid] || (isoData.racks[r.uid] = {});
+      const used = Object.values(map).reduce((a, b) => a + (b || 0), 0);
+      if (used < cap) {
+        map[itemId] = (map[itemId] || 0) + 1;
+        saveIsoData();
+        syncDisplayFromRacks(true);
+        return true;
+      }
+    }
+    return false;
+  }
+  function removeItemFromAllRacks(itemId) {
+    ensureRackStorage(false);
+    let removed = false;
+    for (const r of isoData.items) {
+      if (!isDisplayFixture(r)) continue;
+      const map = isoData.racks[r.uid];
+      if (map && map[itemId]) { delete map[itemId]; removed = true; }
+    }
+    if (removed) { saveIsoData(); syncDisplayFromRacks(true); }
+    return removed;
+  }
+
+  function onItemSold(itemId, qty = 1) {
+    ensureRackStorage(false);
+    const stockMap = window.GameEconomy?.getStockMap?.() || {};
+    const autoOn = isoData.autoRestock || !!(window.GameEconomy?.hasStockStaff?.());
+    let rem = qty;
+    for (const r of isoData.items) {
+      if (!isDisplayFixture(r) || rem <= 0) continue;
+      const map = isoData.racks[r.uid];
+      if (!map || !map[itemId]) continue;
+      const take = Math.min(map[itemId], rem);
+      map[itemId] -= take;
+      rem -= take;
+      if (autoOn) {
+        // Check if warehouse still has spare stock not assigned to racks
+        const spare = Math.max(0, (stockMap[itemId] || 0) - getTotalAssignedForItem(itemId));
+        if (spare > 0) {
+          const add = Math.min(take, spare);
+          map[itemId] += add;
+        }
+      }
+      if (map[itemId] <= 0) delete map[itemId];
+    }
+    ensureRackStorage(false);
+    syncDisplayFromRacks(true);
+    saveIsoData();
+  }
+
+  function onNewDay() {
+    ensureRackStorage(true);
+  }
+
+  // Pick a walkable cell adjacent to a given furniture item (for customer interaction)
+  function adjacentWalkableCell(grid, item, selfActor) {
+    const { w, h } = itemDims(item);
+    const rows = grid.length, cols = grid[0].length;
+    const cands = [];
+    for (let x = item.gx - 1; x <= item.gx + w; x++) {
+      for (let y = item.gy - 1; y <= item.gy + h; y++) {
+        if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+        if (x >= item.gx && x < item.gx + w && y >= item.gy && y < item.gy + h) continue;
+        // Prefer front/side tiles (in front of furniture in isometric view)
+        const isFront = (x >= item.gx + w) || (y >= item.gy + h);
+        if (grid[y][x] && !isCellTakenByOther(x, y, selfActor, 0.9)) {
+          cands.push({ x, y, prio: isFront ? 2 : 1 });
+        }
+      }
+    }
+    if (!cands.length) return null;
+    cands.sort((a, b) => b.prio - a.prio);
+    const topPrio = cands[0].prio;
+    const best = cands.filter(c => c.prio === topPrio);
+    return best[Math.floor(Math.random() * best.length)];
   }
 
   // Check if a walkable cell is occluded from camera view by tall furniture right in front of it
@@ -457,34 +899,50 @@
   function syncCustomerActors(grid, tier) {
     const open = isShopOpen();
     if (!open) {
+      let hadWaiting = false;
       for (let i = actors.length - 1; i >= 0; i--) {
-        if (actors[i].kind === 'cust1' || actors[i].kind === 'cust2') actors.splice(i, 1);
+        if (isCustomerActor(actors[i])) {
+          if (actors[i].waitingAtCounter) hadWaiting = true;
+          actors.splice(i, 1);
+        }
       }
+      if (hadWaiting) notifyCounterQueue();
       return;
     }
-    const wantKinds = ['cust1', 'cust2'];
+    const rem = (window.GameEconomy && typeof window.GameEconomy.getRemainingVisitors === 'function')
+      ? window.GameEconomy.getRemainingVisitors()
+      : 2;
+    const clk = (window.GameEconomy && typeof window.GameEconomy.getShopClock === 'function')
+      ? window.GameEconomy.getShopClock()
+      : { minutes: 540, speed: 1, period: { id: 'morning', peak: false, lastCall: false } };
+    const activeShoppers = actors.filter(a => isCustomerActor(a) && a.stage !== 'leaving');
+    const maxCap = clk.period && clk.period.lastCall ? 0 : (clk.period && clk.period.peak ? 3 : 2);
+    const desired = Math.min(maxCap, Math.max(0, rem));
     const doorX = Math.floor(tier.cols / 2);
     const doorY = tier.rows - 1;
-    wantKinds.forEach((kind, idx) => {
-      if (actors.some(a => a.kind === kind)) return;
-      // Spawn near doorway (offset slightly so cust1 and cust2 never stack)
-      let spawn = (grid[doorY] && grid[doorY][doorX] && !isCellTakenByOther(doorX, doorY, null, 0.9))
+    for (let k = activeShoppers.length; k < desired; k++) {
+      const sprite = pickNextCustomerSprite();
+      const spawn = (grid[doorY] && grid[doorY][doorX] && !isCellTakenByOther(doorX, doorY, null, 0.9))
         ? { x: doorX, y: doorY }
         : pickSmartWalkableCell(grid, null);
-      const a = {
-        id: kind,
-        kind,
+      actors.push({
+        id: 'cust_' + (customerUidSeq++),
+        role: 'customer',
+        kind: sprite,
+        sprite,
         x: spawn.x + 0.5,
         y: spawn.y + 0.5,
         path: [],
-        wait: 0.25 + idx * 0.7,
-        flip: idx % 2 === 1,
+        wait: 0.35 + k * 0.85,
+        flip: k % 2 === 1,
         bob: 0,
-        speed: idx === 0 ? 1.4 : 1.3,
-        bubble: ''
-      };
-      actors.push(a);
-    });
+        speed: 1.32 + Math.random() * 0.16,
+        bubble: '',
+        stage: 'browse_rack',
+        waitingAtCounter: false,
+        headingToCounter: false
+      });
+    }
   }
 
   // Update walking actors
@@ -493,7 +951,16 @@
     const grid = buildWalkGrid(tier);
     syncStaffActors(grid);
     syncCustomerActors(grid, tier);
+    const shopNowOpen = isShopOpen();
     for (const a of actors) {
+      if (a.kind === 'owner') {
+        if (shopNowOpen && !a.wasShopOpen) {
+          a.path = [];
+          a.wait = 0;
+          a.counterTile = null;
+        }
+        a.wasShopOpen = shopNowOpen;
+      }
       // Keep inside room if room changed
       if (a.x >= tier.cols || a.y >= tier.rows || a.x < 0 || a.y < 0) {
         const cell = pickSmartWalkableCell(grid, a);
@@ -504,9 +971,24 @@
         const tx = tgt.x + 0.5, ty = tgt.y + 0.5;
         const dx = tx - a.x, dy = ty - a.y;
         const dist = Math.hypot(dx, dy);
-        const step = a.speed * dt;
+        const clk = (window.GameEconomy && typeof window.GameEconomy.getShopClock === 'function') ? window.GameEconomy.getShopClock() : null;
+        const spdMult = (clk && isShopOpen() ? (clk.speed === 2 ? 1.75 : 1) : 1) * (clk && clk.period && clk.period.peak && isCustomerActor(a) ? 1.15 : 1);
+        const step = a.speed * spdMult * dt;
         if (dist <= step) {
           a.x = tx; a.y = ty; a.path.shift();
+          // Customer finishes walking to counter -> stop & wait for player to click Thanh toán
+          if (a.path.length === 0 && isCustomerActor(a)) {
+            if (a.headingToCounter) {
+              a.headingToCounter = false;
+              a.waitingAtCounter = true;
+              a.stage = 'waiting_counter';
+              a.bubble = '₫';
+              a.wait = 1.5;
+              notifyCounterQueue();
+            } else if (a.stage === 'leaving') {
+              a._despawn = true;
+            }
+          }
         } else {
           a.x += (dx / dist) * step;
           a.y += (dy / dist) * step;
@@ -517,7 +999,8 @@
         a.bob += dt * 11;
       } else {
         a.bob = 0;
-        a.wait -= dt;
+        const _wClk = (window.GameEconomy && typeof window.GameEconomy.getShopClock === 'function') ? window.GameEconomy.getShopClock() : null;
+        a.wait -= dt * (_wClk && isShopOpen() && _wClk.speed === 2 ? 1.75 : 1);
         if (a.wait <= 0) {
           a.wait = 1.8 + Math.random() * 2.6;
           const start = { x: Math.max(0, Math.min(tier.cols - 1, Math.floor(a.x))), y: Math.max(0, Math.min(tier.rows - 1, Math.floor(a.y))) };
@@ -525,18 +1008,117 @@
             const c = pickSmartWalkableCell(grid, a);
             a.x = c.x + 0.5; a.y = c.y + 0.5;
           } else {
-            const goal = pickSmartWalkableCell(grid, a);
+            let goal = null;
+            if (a.kind === 'owner' && isShopOpen()) {
+              // MC walks to and stands behind/at checkout counter during open hours
+              const cnt = isoData.items.find(x => x.type === 'counter');
+              if (cnt) {
+                const curAtCounter = a.counterTile && Math.hypot(a.x - (a.counterTile.x + 0.5), a.y - (a.counterTile.y + 0.5)) < 0.35 && grid[a.counterTile.y]?.[a.counterTile.x];
+                if (curAtCounter) {
+                  a.wait = 2.0;
+                  a.flip = false;
+                  continue;
+                }
+                const spot = adjacentWalkableCell(grid, cnt, a);
+                if (spot) {
+                  a.counterTile = spot;
+                  goal = spot;
+                  a.wait = 1.6;
+                }
+              }
+            } else if (a.kind === 'owner') {
+              a.counterTile = null;
+            }
+            if (isCustomerActor(a)) {
+              const stage = a.stage || 'browse_rack';
+              if (stage === 'waiting_counter') {
+                // Stay at counter waiting for player to click Thanh toán
+                a.wait = 1.2;
+                a.bubble = '₫';
+                continue;
+              }
+              if (stage === 'leaving') {
+                const doorX = Math.floor(tier.cols / 2), doorY = tier.rows - 1;
+                if (Math.hypot(a.x - (doorX + 0.5), a.y - (doorY + 0.5)) < 1.1) {
+                  a._despawn = true;
+                  continue;
+                }
+                if (grid[doorY] && grid[doorY][doorX]) goal = { x: doorX, y: doorY };
+              } else if (stage === 'browse_rack') {
+                const racks = getPlacedRacks();
+                const stocked = racks.filter(r => r.used > 0);
+                const pool = stocked.length ? stocked : racks;
+                if (pool.length) {
+                  const totalW = pool.reduce((s, r) => s + (r.zone.attract || 1), 0);
+                  let roll = Math.random() * totalW, chosen = pool[0];
+                  for (const r of pool) { roll -= (r.zone.attract || 1); if (roll <= 0) { chosen = r; break; } }
+                  const furnItem = isoData.items.find(x => x.uid === chosen.uid);
+                  if (furnItem) goal = adjacentWalkableCell(grid, furnItem, a);
+                  a.bubble = chosen.used > 0 ? (chosen.hasTrend ? '★' : '♡') : '?';
+                  a.stage = 'try_mirror';
+                }
+              } else if (stage === 'try_mirror') {
+                const mir = isoData.items.find(x => x.type === 'mirror' || x.type === 'screen');
+                if (mir) goal = adjacentWalkableCell(grid, mir, a);
+                a.bubble = '◈';
+                a.stage = 'checkout';
+              } else if (stage === 'checkout') {
+                const rem = (window.GameEconomy && typeof window.GameEconomy.getRemainingVisitors === 'function')
+                  ? window.GameEconomy.getRemainingVisitors()
+                  : 1;
+                if (rem <= 0) {
+                  a.stage = 'leaving';
+                  a.bubble = '';
+                  const doorX = Math.floor(tier.cols / 2), doorY = tier.rows - 1;
+                  if (grid[doorY] && grid[doorY][doorX]) goal = { x: doorX, y: doorY };
+                } else if (hasCounterOrHeadingCustomer(a)) {
+                  // Another NPC is already at/heading to checkout -> keep browsing
+                  const racks = getPlacedRacks();
+                  if (racks.length) {
+                    const chosen = racks[Math.floor(Math.random() * racks.length)];
+                    const furnItem = isoData.items.find(x => x.uid === chosen.uid);
+                    if (furnItem) goal = adjacentWalkableCell(grid, furnItem, a);
+                  }
+                  a.bubble = '♡';
+                  a.stage = 'checkout';
+                } else {
+                  const cnt = isoData.items.find(x => x.type === 'counter');
+                  if (cnt) goal = adjacentWalkableCell(grid, cnt, a);
+                  a.bubble = '₫';
+                  a.headingToCounter = true;
+                }
+              }
+            }
+            if (!goal) goal = pickSmartWalkableCell(grid, a);
             const p = findPath(grid, start, goal);
-            if (p && p.length > 1) a.path = p.slice(1);
+            if (p && p.length > 1) {
+              a.path = p.slice(1);
+            } else if (isCustomerActor(a)) {
+              if (a.headingToCounter) {
+                a.headingToCounter = false;
+                a.waitingAtCounter = true;
+                a.stage = 'waiting_counter';
+                a.bubble = '₫';
+                a.wait = 1.5;
+                notifyCounterQueue();
+              } else if (a.stage === 'leaving') {
+                a._despawn = true;
+              }
+            }
           }
         }
       }
+    }
+    // Remove customers who finished walking out the exit door
+    for (let i = actors.length - 1; i >= 0; i--) {
+      if (actors[i]._despawn) actors.splice(i, 1);
     }
     // Gentle anti-overlap nudge if two idle actors end up too close
     for (let i = 0; i < actors.length; i++) {
       for (let j = i + 1; j < actors.length; j++) {
         const a = actors[i], b = actors[j];
         if ((a.path && a.path.length) || (b.path && b.path.length)) continue;
+        if (b.waitingAtCounter || (b.kind === 'owner' && shopNowOpen)) continue;
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (d < 0.85) {
           b.wait = 0;
@@ -854,11 +1436,41 @@
     if (item.flip) ctx.scale(-1, 1);
     ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
     ctx.restore();
+
+    // v3.4.0 Live rack stock indicator pill (non-build mode)
+    if (!buildMode && def.rackCap > 0 && alpha >= 0.99) {
+      const map = (isoData.racks && isoData.racks[item.uid]) || {};
+      const used = Object.values(map).reduce((a, b) => a + (b || 0), 0);
+      const cap = def.rackCap;
+      const hasTrend = Object.keys(map).some(id => map[id] > 0 && window.GameEconomy?.isTrendId?.(id));
+      const bx = cx;
+      const by = baseY - drawH * 0.88;
+      const label = (hasTrend ? '★ ' : '') + used + '/' + cap;
+      ctx.save();
+      ctx.font = `700 ${Math.max(10, Math.round(11 * cam.zoom))}px "Be Vietnam Pro", sans-serif`;
+      const tw = ctx.measureText(label).width;
+      const pw = tw + 14 * cam.zoom;
+      const ph = 20 * cam.zoom;
+      const r = ph * 0.5;
+      ctx.fillStyle = used === 0 ? 'rgba(128, 36, 36, 0.90)' : (hasTrend ? 'rgba(54, 34, 18, 0.92)' : 'rgba(38, 22, 16, 0.86)');
+      ctx.strokeStyle = used === 0 ? '#f08a7e' : (hasTrend ? '#f6d27a' : '#d6aa63');
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - pw * 0.5, by - ph * 0.5, pw, ph, r);
+      else ctx.rect(bx - pw * 0.5, by - ph * 0.5, pw, ph);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = used === 0 ? '#ffd8d2' : (hasTrend ? '#ffe59c' : '#fff4de');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx, by + 0.5);
+      ctx.restore();
+    }
   }
 
   // Draw walking chibi actor
   function drawActor(a) {
-    const im = loadImg(CHIBI_SRCS[a.kind]);
+    const im = loadImg(CHIBI_SRCS[a.sprite || a.kind]);
     if (!im.complete || !im.naturalWidth) return;
     const pos = gridToScreen(a.x, a.y);
     const drawH = 130 * cam.zoom;
@@ -876,6 +1488,27 @@
     if (a.flip) ctx.scale(-1, 1);
     ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
     ctx.restore();
+
+    // Subtle boutique thought bubble when customer pauses at rack/mirror/counter
+    if (isCustomerActor(a) && a.bubble && (!a.path || a.path.length === 0)) {
+      const bx = pos.x;
+      const by = pos.y - drawH - 10 * cam.zoom;
+      const rad = 11 * cam.zoom;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 249, 236, 0.95)';
+      ctx.strokeStyle = '#c9974c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(bx, by, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = a.bubble === '?' ? '#b53a2e' : (a.bubble === '♡' ? '#c84b68' : '#7a4b16');
+      ctx.font = `700 ${Math.round(12 * cam.zoom)}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(a.bubble, bx, by + 0.5);
+      ctx.restore();
+    }
   }
 
   // Position floating Check / Rotate / Delete buttons above selected furniture
@@ -918,8 +1551,9 @@
   // Main render loop
   let lastT = performance.now();
   function render(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000);
+    const dt = Math.max(0, Math.min(0.05, ((now - lastT) / 1000) || 0));
     lastT = now;
+    try {
 
     if (canvas && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -986,10 +1620,45 @@
       for (const d of drawables) d.fn();
       drawFrontRail(tier);
 
+      drawDayNightAmbient(canvas.clientWidth, canvas.clientHeight);
       ctx.restore();
       syncFloatingControls();
     }
-    requestAnimationFrame(render);
+    } catch (err) {
+      console.error('[IsoShop render]', err);
+    } finally {
+      requestAnimationFrame(render);
+    }
+  }
+
+
+  function drawDayNightAmbient(viewW, viewH) {
+    if (!isShopOpen()) return;
+    const clk = (window.GameEconomy && typeof window.GameEconomy.getShopClock === 'function')
+      ? window.GameEconomy.getShopClock()
+      : null;
+    if (!clk || !Number.isFinite(clk.minutes)) return;
+    const m = clk.minutes;
+    const W = viewW || canvas.clientWidth || canvas.width;
+    const H = viewH || canvas.clientHeight || canvas.height;
+    ctx.save();
+    if (m >= 930 && m < 1110) {
+      // 15:30 -> 18:30 warm honey sunset glow
+      const t = Math.sin(((m - 930) / 180) * Math.PI);
+      ctx.fillStyle = `rgba(255, 168, 86, ${(t * 0.11).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+    } else if (m >= 1110) {
+      // 18:30 -> 21:00 cozy boutique evening with warm golden center lamp glow
+      const t = Math.min(1, (m - 1110) / 150);
+      ctx.fillStyle = `rgba(18, 12, 34, ${(0.05 + t * 0.16).toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      const gr = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, Math.max(W, H) * 0.55);
+      gr.addColorStop(0, `rgba(255, 212, 130, ${(0.06 + t * 0.08).toFixed(3)})`);
+      gr.addColorStop(1, 'rgba(255, 212, 130, 0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.restore();
   }
 
   // Hit-test placed furniture at grid cell
@@ -1098,6 +1767,7 @@
     }
     selectedItem = null;
     checkPathHealth();
+    ensureRackStorage(true);
     saveIsoData();
     updateBuildUI();
   }
@@ -1117,6 +1787,7 @@
       // Store back into inventory
       isoData.items = isoData.items.filter(x => x.uid !== selectedItem.uid);
       checkPathHealth();
+      ensureRackStorage(true);
       saveIsoData();
     }
     selectedItem = null;
@@ -1403,8 +2074,8 @@
           const p = getLocalXY(e);
           const { gx, gy } = screenToGrid(p.x, p.y);
           const hit = hitFurniture(gx, gy);
-          if (hit && (byFurnId(hit.type)?.bonus?.slots > 0) && window.GameEconomy && typeof window.GameEconomy.openRack === 'function') {
-            window.GameEconomy.openRack();
+          if (hit && isDisplayFixture(hit) && window.GameEconomy && typeof window.GameEconomy.openRack === 'function') {
+            window.GameEconomy.openRack(hit.uid);
           }
         }
       }
@@ -1453,7 +2124,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.id = 'isoBuildToggleBtn';
-      b.innerHTML = `<span class="nav-ico"><img class="ui-ico ui-ico-nav" src="Assets/iso/furn_sofa.webp?v=3.3.5" alt="" draggable="false"></span><span class="nav-full">Trang trí</span><span class="nav-short">Xây</span>`;
+      b.innerHTML = `<span class="nav-ico"><img class="ui-ico ui-ico-nav" src="Assets/iso/furn_sofa.webp${V}" alt="" draggable="false"></span><span class="nav-full">Trang trí</span><span class="nav-short">Xây</span>`;
       b.onclick = () => {
         const shopBtn = document.querySelector('.nav button[data-tab="shop"]');
         const shopSec = document.getElementById('shop');
@@ -1479,7 +2150,8 @@
   }
 
   function computeIsoBonus() {
-    let budget = 0, patience = 0, closeRate = 0, slots = 0, visitorsRaw = 0;
+    let budget = 0, patience = 0, closeRate = 0, slots = 0, visitorsRaw = 0, haggleMod = 0, styleMod = 0;
+    const tierNow = getRoomTier();
     for (const it of isoData.items) {
       const d = byFurnId(it.type);
       if (!d || !d.bonus) continue;
@@ -1488,6 +2160,17 @@
       closeRate += d.bonus.closeRate || 0;
       slots += d.bonus.slots || 0;
       visitorsRaw += d.bonus.visitors || 0;
+      haggleMod += d.bonus.haggleMod || 0;
+      styleMod += d.bonus.styleMod || 0;
+      if (d.rackCap > 0) {
+        const map = (isoData.racks && isoData.racks[it.uid]) || {};
+        const used = Object.values(map).reduce((a, b) => a + (b || 0), 0);
+        if (used > 0) {
+          const z = getRackZone(it, tierNow);
+          budget += z.budget || 0;
+          closeRate += z.closeRate || 0;
+        }
+      }
     }
     const visitors = Math.max(0, Math.min(4, Math.floor(visitorsRaw) - (pathBlocked ? 1 : 0)));
     return {
@@ -1496,6 +2179,8 @@
       closeRate: Math.min(0.20, Math.round(closeRate * 100) / 100),
       visitors,
       slots,
+      haggleMod: Math.max(-0.16, Math.min(0.10, Math.round(haggleMod * 100) / 100)),
+      styleMod: Math.max(-0.10, Math.min(0.20, Math.round(styleMod * 100) / 100)),
       count: isoData.items.length,
       used: usedTiles(),
       max: getRoomTier().cols * getRoomTier().rows
@@ -1509,11 +2194,15 @@
     } catch {}
     isoData = {
       items: defaultLayout(),
-      inventory: { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 }
+      inventory: { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 },
+      racks: {},
+      autoRestock: true,
+      seasonPresets: {}
     };
     selectedItem = null;
     if (buildMode) setBuildMode(false);
     checkPathHealth();
+    ensureRackStorage(true);
     fitCameraToRoom();
     updateBuildUI();
   }
@@ -1530,7 +2219,10 @@
     if (data.layout && Array.isArray(data.layout.items)) {
       isoData = {
         items: data.layout.items.filter(x => byFurnId(x.type)),
-        inventory: data.layout.inventory && typeof data.layout.inventory === 'object' ? data.layout.inventory : { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 }
+        inventory: data.layout.inventory && typeof data.layout.inventory === 'object' ? data.layout.inventory : { counter: 1, rack: 2, mirror: 1, plant: 1, rug: 1, sofa: 0, table: 0, shelf: 0 },
+        racks: data.layout.racks && typeof data.layout.racks === 'object' ? data.layout.racks : {},
+        autoRestock: typeof data.layout.autoRestock === 'boolean' ? data.layout.autoRestock : true,
+        seasonPresets: data.layout.seasonPresets && typeof data.layout.seasonPresets === 'object' ? data.layout.seasonPresets : {}
       };
       saveIsoData();
     }
@@ -1539,6 +2231,7 @@
     }
     selectedItem = null;
     checkPathHealth();
+    ensureRackStorage(true);
     fitCameraToRoom();
     updateBuildUI();
   }
@@ -1563,11 +2256,29 @@
     getBonus: computeIsoBonus,
     resetAll,
     exportData,
-    importData
+    importData,
+    getPlacedRacks,
+    getTotalRackCap,
+    getTotalAssignedForItem,
+    setRackItemQty,
+    autoFillRack,
+    getAutoRestock: () => !!isoData.autoRestock,
+    setAutoRestock,
+    hasSeasonPreset: s => !!(isoData.seasonPresets && isoData.seasonPresets[s]),
+    saveSeasonPreset,
+    loadSeasonPreset,
+    onItemSold,
+    onNewDay,
+    ensureRackStorage,
+    addItemToAnyRack,
+    removeItemFromAllRacks,
+    hasCounterCustomer,
+    releaseCounterCustomer
   };
 
   function bootIso() {
     mount();
+    ensureRackStorage(true);
     if (window.GameEconomy && typeof window.GameEconomy.refreshShop === 'function') {
       window.GameEconomy.refreshShop();
     }
