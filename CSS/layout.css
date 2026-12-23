@@ -813,7 +813,7 @@ body:has(#shop:not([hidden])) main>#shop{flex:1 1 0%;min-height:0;height:100%;di
  /* ==========================================================
     1-SCREEN SHINING-NIKKI STYLE MOBILE WARDROBE (ZERO PAGE SCROLL)
     ========================================================== */
- #wardrobe{
+ #wardrobe:not([hidden]){
   padding:5px!important;
   overflow:hidden!important;
   display:flex!important;

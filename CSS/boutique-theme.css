@@ -892,21 +892,26 @@ main > .nav button.active .ui-ico-nav{
 }
 
 .modal-head{
-  margin:-6px -6px 12px -6px !important;
-  padding:14px 20px 12px !important;
-  background:url('../Assets/ui/banner_ribbon.webp?v=2.25.0') center / 100% 100% no-repeat !important;
-  border-bottom:none !important;
-  min-height:62px;
+  margin:0 0 12px 0 !important;
+  padding:8px 4px 12px !important;
+  background:#fdf7eb !important;
+  border-bottom:2px solid #d9be98 !important;
+  min-height:0 !important;
 }
 .modal-head h2{
-  color:#fff8ea !important;
-  text-shadow:0 2px 4px rgba(0,0,0,.75);
-  padding-left:18px;
+  color:#3a1d10 !important;
+  text-shadow:none !important;
+  font-size:21px !important;
+  font-weight:800 !important;
+  line-height:1.25 !important;
+  padding-left:11px !important;
+  border-left:4px solid #c99242 !important;
 }
 .modal-head .round{
   background:radial-gradient(circle at 35% 30%, #6a3d2b, #321a11) !important;
-  border:2px solid #e2b66e !important;
+  border:2px solid #d9a95c !important;
   color:#fff6e6 !important;
+  flex-shrink:0;
 }
 
 /* 8. Painted 3D 9-Slice Game Buttons (Gold CTA & Terracotta-Rose Secondary) */
@@ -1059,14 +1064,14 @@ button.secondary:hover,
   border:1px solid rgba(226,182,110,.65) !important;
 }
 
-/* Modal header ribbon generous safe padding */
+/* Modal header clean typography (ribbon removed) */
 .modal-head{
-  padding:16px 44px 14px !important;
-  min-height:66px !important;
+  padding:8px 4px 12px !important;
+  min-height:0 !important;
 }
 .modal-head h2{
-  padding-left:0 !important;
-  font-size:19px !important;
+  padding-left:11px !important;
+  font-size:21px !important;
 }
 
 /* 3. Fix Giá treo floating plaque so icon + text sit cleanly inside the wood frame */
@@ -1735,4 +1740,19 @@ main > .screen:not(#shop){
 }
 .screen:not(#shop) .section-head p:not(.eyebrow){
   color:#634634 !important;
+}
+
+
+/* ==========================================================================
+   v2.27.1 — WORN CHIPS CONTRAST FIX (Wardrobe)
+   ========================================================================== */
+.worn-chip{
+  background:#f3e4c8 !important;
+  color:#382012 !important;
+  border:1px solid rgba(176,136,84,.58) !important;
+  font-weight:600 !important;
+}
+.worn-chip:hover{
+  background:#e9d3ad !important;
+  color:#261409 !important;
 }

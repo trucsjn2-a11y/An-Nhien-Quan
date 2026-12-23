@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp',KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
 const fresh=()=>({day:1,cash:1600,rep:0,level:0,phase:'prep',stock:Object.fromEntries(items.map(p=>[p.id,['pink','linen','hoodie'].includes(p.id)?2:['tee','jeans','trousers','skirt','floral'].includes(p.id)?1:0])),prices:Object.fromEntries(items.map(p=>[p.id,p.price])),display:['tee','pink','linen','hoodie'],visitors:0,revenue:0,sold:0,costSold:0,spent:0,history:[],customer:null,outfit:{top:'tee',bottom:'jeans',outer:null,dress:null},wardrobeSynced:true,weather:0,closed:false});
-function validSave(s){return s&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.level)&&s.level>=0&&s.level<levels.length&&['prep','open','closed'].includes(s.phase)&&items.every(p=>Number.isInteger(s.stock?.[p.id])&&s.stock[p.id]>=0&&Number.isFinite(s.prices?.[p.id])&&(p.layer==='hair'||p.layer==='face'||s.prices[p.id]>0))&&Array.isArray(s.display)&&s.display.every(id=>byId(id))&&s.display.length<=levels[s.level].slots&&Array.isArray(s.history)&&Number.isInteger(s.visitors)&&Number.isFinite(s.rep)&&Number.isFinite(s.revenue)&&Number.isFinite(s.sold)&&Number.isFinite(s.costSold)&&Number.isFinite(s.spent)&&s.outfit&&(!s.customer||names.includes(s.customer.name)&&Number.isFinite(s.customer.budget)&&Array.isArray(s.customer.tried));}
+function validSave(s){return s&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.level)&&s.level>=0&&s.level<levels.length&&['prep','open','closed'].includes(s.phase)&&items.every(p=>Number.isInteger(s.stock?.[p.id])&&s.stock[p.id]>=0&&Number.isFinite(s.prices?.[p.id])&&(p.layer==='hair'||p.layer==='face'||s.prices[p.id]>0))&&Array.isArray(s.display)&&s.display.every(id=>byId(id))&&s.display.length<=levels[s.level].slots+8&&Array.isArray(s.history)&&Number.isInteger(s.visitors)&&Number.isFinite(s.rep)&&Number.isFinite(s.revenue)&&Number.isFinite(s.sold)&&Number.isFinite(s.costSold)&&Number.isFinite(s.spent)&&s.outfit&&(!s.customer||names.includes(s.customer.name)&&Number.isFinite(s.customer.budget)&&Array.isArray(s.customer.tried));}
 let state=fresh();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){s.stock=s.stock||{};s.prices=s.prices||{};for(const p of items){if(!Number.isInteger(s.stock[p.id])||s.stock[p.id]<0)s.stock[p.id]=0;if(!Number.isFinite(s.prices[p.id])||(p.layer!=='hair'&&p.layer!=='face'&&s.prices[p.id]<=0))s.prices[p.id]=p.price}if(Array.isArray(s.display))s.display=s.display.filter(id=>byId(id));if(validSave(s))state=s}}catch{}
 state.outfit=Fitting.normalize(state.outfit);delete state.lookId;
 const DEFAULT_DECOR={sign:'sign_wood',lighting:'light_warm',backdrop:'bg_basic',prop:'prop_none',layout:'lay_classic'};
@@ -33,6 +33,7 @@ function ensureLifeState(s){
 ensureLifeState(state);
 const isPersonal=p=>!!p&&(p.layer==='hair'||p.layer==='face');
 const sellableItems=items.filter(p=>!isPersonal(p));
+if((state.priceScaleVer||0)<2){for(const p of sellableItems)state.prices[p.id]=p.price;state.priceScaleVer=2;}
 const curWeather=()=>weatherList[state.weather%weatherList.length]||weatherList[0];
 const curEvent=()=>dailyEvents.find(e=>e.id===state.eventId)||dailyEvents[0];
 function defaultQuests(){
@@ -61,10 +62,13 @@ function isTrendItem(p,day=state.day){
 const festivalCalendar=[
  {id:'tet',name:'Hội chợ Tết',festival:'Tết',itemId:'fest_tet',budget:0.20,visitors:2,style:'Thanh lịch'},
  {id:'valentine',name:'Đêm Valentine',festival:'Valentine',itemId:'fest_valentine',budget:0.18,visitors:2,style:'Nữ tính'},
- {id:'summerfest',name:'Lễ Hội Biển Hè',festival:'Lễ Hội Hè',itemId:'fest_summerfest',budget:0.18,visitors:2,style:'Năng động'},
+ {id:'spring_garden',name:'Lễ Hội Hoa Xuân',festival:'Lễ hội Hoa',itemId:'fest_spring_garden',budget:0.19,visitors:2,style:'Nữ tính'},
+ {id:'summerfest',name:'Lễ Hội Biển Hè',festival:'Lễ Hội Hè',itemId:'fest_summerfest',budget:0.18,visitors:2,style:'Đường phố'},
  {id:'trungthu',name:'Đêm Trung Thu',festival:'Trung Thu',itemId:'fest_trungthu',budget:0.20,visitors:2,style:'Nữ tính'},
+ {id:'autumn_dirndl',name:'Lễ Hội Mùa Thu',festival:'Lễ hội Thu',itemId:'fest_dirndl',budget:0.19,visitors:2,style:'Nữ tính'},
  {id:'halloween',name:'Đêm Halloween',festival:'Halloween',itemId:'fest_halloween',budget:0.20,visitors:2,style:'Đường phố'},
- {id:'noel',name:'Đêm Giáng Sinh',festival:'Noel',itemId:'fest_noel',budget:0.22,visitors:2,style:'Nữ tính'}
+ {id:'noel',name:'Đêm Giáng Sinh',festival:'Noel',itemId:'fest_noel',budget:0.22,visitors:2,style:'Nữ tính'},
+ {id:'newyear_gala',name:'Đêm Gala Giao Thừa',festival:'Giao Thừa',itemId:'fest_newyear_gala',budget:0.24,visitors:3,style:'Thanh lịch'}
 ];
 function curFestivalDay(day=state.day){
  const d=Math.max(1,Number(day)||1);
@@ -84,7 +88,7 @@ function createVipOrder(day=1,level=0){
  const clientName=names[(day*5+level*3+2)%names.length]||'Chị Minh Anh';
  if(fest){
   const fp=byId(fest.itemId);
-  const budget=Math.round((960+level*280)*mult/10)*10;
+  const budget=Math.round((1250+level*340)*mult/10)*10;
   return {
    id:'vip_fest_'+day+'_'+level,clientName,
    occasionId:'fest_'+fest.id,occasionName:fest.name,
@@ -94,7 +98,7 @@ function createVipOrder(day=1,level=0){
  }
  const occ=occasions[(day*2+level)%occasions.length]||occasions[0];
  const style=occ.styles[0]||'Thanh lịch';
- const budget=Math.round((780+level*260)*mult/10)*10;
+ const budget=Math.round((1050+level*310)*mult/10)*10;
  const bonusCash=160+level*90;
  const bonusRep=4+level;
  return {id:'vip_'+day+'_'+level,clientName,occasionId:occ.id,occasionName:occ.name,style,minItems:3,budget,bonusCash,bonusRep,dueDay:day+2,done:false};
@@ -346,16 +350,16 @@ function renderTutorialGuide(){
  let title='',desc='',actLabel='',actHandler=null;
  if(step===0){
   title='Bước 1/3 · Kiểm tra giá treo & Kho hàng';
-  desc='Sạp đã bày sẵn 4 mẫu đầu tiên. Bạn có thể vào Kho hàng để xem tồn kho, chỉnh giá bán hoặc bấm Mở sạp ngay.';
+  desc='Tiệm đã bày sẵn 4 mẫu đầu tiên trên giá treo. Bạn có thể vào Kho hàng để xem tồn kho, chỉnh giá bán hoặc bấm Mở tiệm ngay.';
   actLabel=tab==='warehouse'?'Tiếp theo':'Mở Kho hàng';
   actHandler=()=>{
    if(tab==='warehouse'){state.tutorialStep=1;save();renderTutorialGuide();}
    else{setTab('warehouse');state.tutorialStep=1;save();renderTutorialGuide();}
   };
  }else if(step===1){
-  title='Bước 2/3 · Mở sạp & chốt đơn đầu tiên';
-  desc='Bấm Mở sạp để đón khách tối nay. Chọn mẫu khớp gu và ngân sách khách để chốt đơn đầu tiên và nhận XP Kỹ năng.';
-  actLabel=tab!=='shop'?'Về quầy bán':(state.phase==='prep'?'Mở sạp ngay':'Đã hiểu');
+  title='Bước 2/3 · Mở cửa tiệm & chốt đơn đầu tiên';
+  desc='Bấm Mở tiệm để đón khách hôm nay. Chọn mẫu khớp gu và ngân sách khách để chốt đơn đầu tiên và nhận XP Kỹ năng.';
+  actLabel=tab!=='shop'?'Về quầy bán':(state.phase==='prep'?'Mở tiệm ngay':'Đã hiểu');
   actHandler=()=>{
    if(tab!=='shop'){setTab('shop');}
    else if(state.phase==='prep'){openShop();}
@@ -402,11 +406,11 @@ function totalSoldAll(){return state.history.reduce((a,x)=>a+(x.sold||0),0)+(sta
 function regularLoyalCount(){return Object.values(state.regulars||{}).filter(r=>(r.visits||0)>=2).length;}
 function unlockedSketchCount(){syncCollectionOwned();return SKETCH_ITEMS.filter(p=>state.unlocked.includes(p.id)||(state.stock[p.id]||0)>0).length;}
 const ACHIEVEMENTS=[
- {id:'first_sale',name:'Đơn hàng mở hàng',desc:'Chốt thành công món hàng đầu tiên tại sạp.',cash:50,xp:10,title:'Tân binh Chợ đêm',check:()=>totalSoldAll()>=1},
- {id:'sold_25',name:'Đắt khách phố đêm',desc:'Đạt tổng cộng 25 món hàng đã bán.',cash:120,xp:15,title:'Tay bán duyên dáng',check:()=>totalSoldAll()>=25},
+ {id:'first_sale',name:'Đơn hàng mở hàng',desc:'Chốt thành công món hàng đầu tiên tại tiệm.',cash:50,xp:10,title:'Chủ tiệm Tập sự',check:()=>totalSoldAll()>=1},
+ {id:'sold_25',name:'Tiệm nhỏ đắt khách',desc:'Đạt tổng cộng 25 món hàng đã bán.',cash:120,xp:15,title:'Tay bán duyên dáng',check:()=>totalSoldAll()>=25},
  {id:'sold_100',name:'Bàn tay chốt đơn',desc:'Đạt tổng cộng 100 món hàng đã bán.',cash:300,xp:25,title:'Bậc thầy Tư vấn',check:()=>totalSoldAll()>=100},
  {id:'streak_3',name:'Nhịp bán mượt mà',desc:'Đạt Chuỗi chốt đơn liên tiếp x3.',cash:100,xp:15,title:'',check:()=>Math.max(state.stats.maxStreakEver||0,state.maxStreakToday||0,state.streak||0)>=3},
- {id:'streak_5',name:'Bão đơn không trượt',desc:'Đạt Chuỗi chốt đơn liên tiếp x5.',cash:220,xp:25,title:'Nữ hoàng Phố đêm',check:()=>Math.max(state.stats.maxStreakEver||0,state.maxStreakToday||0,state.streak||0)>=5},
+ {id:'streak_5',name:'Bão đơn không trượt',desc:'Đạt Chuỗi chốt đơn liên tiếp x5.',cash:220,xp:25,title:'Nữ hoàng Chốt đơn',check:()=>Math.max(state.stats.maxStreakEver||0,state.maxStreakToday||0,state.streak||0)>=5},
  {id:'rev_5m',name:'Cột mốc 5 triệu',desc:'Tích lũy tổng doanh thu đạt 5.000.000đ.',cash:180,xp:20,title:'',check:()=>totalRevenueAll()>=5000},
  {id:'rev_20m',name:'Thương hiệu triệu đô',desc:'Tích lũy tổng doanh thu đạt 20.000.000đ.',cash:500,xp:35,title:'Bà chủ Triệu đô',check:()=>totalRevenueAll()>=20000},
  {id:'rep_25',name:'Tiếng lành đồn xa',desc:'Đạt mốc 25 điểm Danh tiếng.',cash:150,xp:20,title:'',check:()=>(state.rep||0)>=25},
@@ -417,7 +421,7 @@ const ACHIEVEMENTS=[
  {id:'battle_3',name:'Áp đảo sàn diễn',desc:'Thắng 3 kỳ Đấu phối đồ với Vân Hà Fashion.',cash:380,xp:30,title:'Quán quân Phối đồ',check:()=>(state.stats.battleWins||0)>=3},
  {id:'regulars_5',name:'Chủ tiệm được lòng khách',desc:'Có ít nhất 5 khách quen ghé tiệm từ 2 lần trở lên.',cash:180,xp:20,title:'Người giữ chân khách',check:()=>regularLoyalCount()>=5},
  {id:'skill_max',name:'Chuyên gia thực thụ',desc:'Nâng tối đa Lv.5 cho một nhánh Kỹ năng chủ tiệm.',cash:260,xp:25,title:'Chủ tiệm Đa tài',check:()=>{ensureSkillState(state);return Object.values(state.skills).some(v=>v>=5);}},
- {id:'boutique_end',name:'Hồi sinh di sản',desc:'Mở khóa cấp tiệm cuối cùng: Boutique cao cấp.',cash:600,xp:50,title:'Huyền thoại Boutique',check:()=>(state.level||0)>=4}
+ {id:'boutique_end',name:'Hồi sinh di sản',desc:'Mở khóa cấp tiệm cuối cùng: Flagship Boutique.',cash:600,xp:50,title:'Huyền thoại Boutique',check:()=>(state.level||0)>=4}
 ];
 function checkAchievements(silent=false){
  ensureCompleteState(state);
@@ -513,7 +517,7 @@ function openCustomerBookModal(initialTab){
    '<div class="cb-stat"><small>Gu được chuộng nhất</small><b>'+topStyle+'</b></div>'+
   '</div>';
   if(!regs.length){
-   bodyHtml+='<p class="muted" style="text-align:center;padding:18px 8px">Chưa có khách quen nào. Hãy mở sạp và tư vấn hợp gu để giữ chân khách quay lại!</p>';
+   bodyHtml+='<p class="muted" style="text-align:center;padding:18px 8px">Chưa có khách quen nào. Hãy mở cửa tiệm và tư vấn hợp gu để giữ chân khách quay lại!</p>';
   }else{
    bodyHtml+='<div class="cb-list">'+regs.map(r=>{
     const tier=r.visits>=4?'Khách ruột VIP':r.visits>=2?'Khách quen':'Khách mới';
@@ -557,7 +561,7 @@ function openFinaleModal(){
   '<div class="finale-banner">'+
    '<div class="finale-rank">'+rank+'</div>'+
    '<h3>Hồi sinh trọn vẹn di sản Boutique '+pn+'</h3>'+
-   '<p>Từ 1.600.000đ ở sạp chợ đêm cho tới Boutique cao cấp và Đêm Gala thương hiệu, bạn đã viết tiếp giấc mơ thời trang của bà ngoại một cách rực rỡ.</p>'+
+   '<p>Từ 1.600.000đ mở lại căn tiệm nhỏ trong hẻm cho tới Flagship Boutique và Đêm Gala thương hiệu, bạn đã viết tiếp giấc mơ thời trang của bà ngoại một cách rực rỡ.</p>'+
   '</div>'+
   '<div class="finale-grid">'+
    '<div class="finale-stat"><small>Hành trình</small><b>Ngày '+state.day+'</b></div>'+
@@ -730,7 +734,7 @@ function openStylingBattleModal(){
 }
 function logCustomerReview(stars,name,role,text){
  ensureAtelierState(state);
- state.reviewsToday.push({day:state.day,stars,name:name||'Khách ghé sạp',role:role||'Khách lẻ',text});
+ state.reviewsToday.push({day:state.day,stars,name:name||'Khách ghé tiệm',role:role||'Khách lẻ',text});
 }
 function finalizeDayReviews(){
  ensureAtelierState(state);
@@ -747,35 +751,35 @@ function unlockStoryChapter(id){
  if(!state.storyUnlocked.includes(id))state.storyUnlocked.push(id);
 }
 const STORY_CATALOG=[
- {id:'intro',tag:'Chương 1 · Mở đầu',title:'Di sản tiệm may của bà ngoại',hint:'Mở đầu hành trình từ 1.600.000đ ở sạp chợ đêm'},
+ {id:'intro',tag:'Chương 1 · Mở đầu',title:'Di sản tiệm may của bà ngoại',hint:'Mở đầu hành trình mở lại tiệm nhỏ của bà ngoại với 1.600.000đ'},
  {id:'crisis_day4',tag:'Biến cố đầu game · Ngày 4',title:'Hạn chót tiền cọc của ông Trịnh',hint:'Mở khóa ở đầu Ngày 4'},
  {id:'crisis_day8',tag:'Biến cố giữa game · Ngày 8',title:'Chiến dịch phá giá của Vân Hà Fashion',hint:'Mở khóa ở đầu Ngày 8'},
  {id:'crisis_day14',tag:'Biến cố mở rộng · Ngày 14',title:'Gian hàng Pop-up Phố Đi Bộ',hint:'Mở khóa ở đầu Ngày 14'},
  {id:'crisis_day20',tag:'Cao trào thương hiệu · Ngày 20',title:'Đêm Gala Thời Trang Đối Đầu Vân Hà',hint:'Mở khóa ở đầu Ngày 20'},
- {id:'lvl_1',tag:'Cột mốc · Sạp lớn góc phố',title:'Khách cũ của bà ngoại tìm đến',hint:'Mở khóa khi lên Sạp lớn góc phố'},
- {id:'lvl_2',tag:'Cột mốc · Cửa hàng nhỏ',title:'Chiếc kéo may trở lại dưới ánh đèn',hint:'Mở khóa khi lên Cửa hàng nhỏ'},
+ {id:'lvl_1',tag:'Cột mốc · Tiệm góc phố',title:'Khách cũ của bà ngoại tìm đến',hint:'Mở khóa khi lên Tiệm góc phố'},
+ {id:'lvl_2',tag:'Cột mốc · Boutique mặt phố',title:'Chiếc kéo may trở lại dưới ánh đèn',hint:'Mở khóa khi lên Boutique mặt phố'},
  {id:'lvl_3',tag:'Biến cố hậu trung game · Studio',title:'Lời đề nghị mua đứt từ Vân Hà',hint:'Mở khóa khi lên Studio thời trang'},
- {id:'lvl_4',tag:'Chương kết · Boutique cao cấp',title:'Hồi sinh thương hiệu trên mảnh đất cũ',hint:'Mở khóa khi lên Boutique cao cấp'}
+ {id:'lvl_4',tag:'Chương kết · Flagship Boutique',title:'Hồi sinh thương hiệu trên mảnh đất cũ',hint:'Mở khóa khi lên Flagship Boutique'}
 ];
 function getStoryChapter(id,replay=false){
  const pn=playerName();
  if(id==='intro'){
   return {
-   id:'intro',badge:'Chương 1 · Khởi đầu',bg:'Assets/stall.webp',
+   id:'intro',badge:'Chương 1 · Khởi đầu',bg:'Assets/shop.webp',
    scenes:[
     {title:'Tờ giấy đòi mặt bằng',speaker:pn,role:'self',face:'face_sleepy',text:'Tiệm may áo dài và đầm thiết kế của bà ngoại từng là nơi '+pn+' lớn lên giữa những cuộn vải lụa và tiếng máy may đều đặn.\n\nNhưng từ ngày bà yếu đi rồi đóng tiệm, khoản nợ cũ để lại khiến căn nhà phố đứng trước nguy cơ bị thu hồi ngay trong mùa này.'},
     {title:'Tối hậu thư lạnh lùng',speaker:'Ông Trịnh · Chủ nợ mặt bằng',role:'antagonist',face:'face_pout',text:'"Không trả nổi tiền giữ cọc theo từng đợt thì dọn đồ sớm đi. Bên chuỗi Vân Hà Fashion đã ngỏ ý mua lại cả căn mặt tiền này rồi. Thời buổi này ai còn giữ mấy tiệm may cũ kỹ nữa!"'},
-    {title:'Không từ bỏ đam mê thời trang',speaker:pn,role:'self',face:'face_gentle',text:'Thừa hưởng đôi mắt thẩm mỹ và cuốn sổ phác thảo cũ của bà, '+pn+' không đành lòng nhìn tâm huyết cả đời của bà rơi vào tay người khác.\n\nGom trọn 1.600.000đ tiền tiết kiệm cuối cùng, cô dậy từ 4 giờ sáng ra chợ sỉ chọn từng mẫu đẹp nhất, dựng một sạp chợ đêm nhỏ để tự mưu sinh.'},
-    {title:'Đêm đầu tiên mở sạp',speaker:pn,role:'self',face:'face_starry',text:'"Mỗi bộ đồ mình phối vừa vặn cho khách không chỉ để xoay tiền trọ và giữ mặt bằng trước ông Trịnh, mà là từng bước đưa thương hiệu '+pn+' từ sạp chợ đêm trở lại thành một Boutique thực thụ trên mảnh đất của bà."',doneLabel:'Bắt đầu mở sạp'}
+    {title:'Không từ bỏ đam mê thời trang',speaker:pn,role:'self',face:'face_gentle',text:'Thừa hưởng đôi mắt thẩm mỹ và cuốn sổ phác thảo cũ của bà, '+pn+' không đành lòng nhìn tâm huyết cả đời của bà rơi vào tay người khác.\n\nGom trọn 1.600.000đ tiền tiết kiệm cuối cùng, cô tự tay lau dọn lại căn tiệm nhỏ của bà, tận dụng chiếc quầy gỗ cũ, hai giá treo và tấm gương viền vàng để nhập lô hàng đầu tiên.'},
+    {title:'Ngày đầu tiên mở cửa lại tiệm',speaker:pn,role:'self',face:'face_starry',text:'"Mỗi bộ đồ mình phối vừa vặn cho khách không chỉ để xoay tiền trọ và giữ mặt bằng trước ông Trịnh, mà là từng bước đưa thương hiệu '+pn+' từ căn tiệm nhỏ trong hẻm vươn lên thành một Flagship Boutique thực thụ trên mảnh đất của bà."',doneLabel:'Bắt đầu mở tiệm'}
    ]
   };
  }
  if(id==='crisis_day4'){
   const canPay=state.cash>=450;
   return {
-   id:'crisis_day4',badge:'Biến cố đầu game · Ngày 4',bg:lvl().bg||'Assets/stall.webp',
+   id:'crisis_day4',badge:'Biến cố đầu game · Ngày 4',bg:lvl().bg||'Assets/shop.webp',
    scenes:[
-    {title:'Vị khách không mời giữa khu chợ',speaker:'Ông Trịnh · Chủ nợ mặt bằng',role:'antagonist',face:'face_surprised',text:'Vừa dọn giá treo cho Ngày 4, ông Trịnh đã đứng khoanh tay ngay trước sạp của '+pn+'.\n\n"Tưởng cháu xoay xở được thế nào, hóa ra vẫn loay hoay ngoài sạp nhỏ. Đến hạn giữ cọc đợt 1 rồi: đóng ngay 450.000đ, không thì tuần này tôi chốt sang tay mặt bằng cho bên Vân Hà!"'},
+    {title:'Vị khách không mời ngay trước cửa tiệm',speaker:'Ông Trịnh · Chủ nợ mặt bằng',role:'antagonist',face:'face_surprised',text:'Vừa mở đèn dọn giá treo cho Ngày 4, ông Trịnh đã đứng khoanh tay ngay trước cửa tiệm của '+pn+'.\n\n"Tưởng cháu xoay xở được thế nào, hóa ra vẫn loay hoay trong căn tiệm nhỏ này. Đến hạn giữ cọc đợt 1 rồi: đóng ngay 450.000đ, không thì tuần này tôi chốt sang tay mặt bằng cho bên Vân Hà!"'},
     {title:'Áp lực vốn xoay vòng',speaker:pn,role:'self',face:'face_pout',text:'450.000đ lúc này gần bằng cả một đợt nhập hàng mới. Trả ngay sẽ cạn vốn, nhưng nhượng bộ là mất luôn tiệm cũ của bà ngoại.'},
     {title:'Quyết định trước hạn chót',speaker:pn,role:'self',face:'face_gentle',text:replay?'Bạn đã đi qua bước ngoặt đầu tiên trước áp lực giữ cọc của ông Trịnh để bảo vệ tiệm cũ của bà ngoại.':'Ông Trịnh đang chờ câu trả lời ngay lúc này. '+pn+' sẽ xử lý ra sao?',
      choices:replay?null:[
@@ -793,7 +797,7 @@ function getStoryChapter(id,replay=false){
  if(id==='crisis_day8'){
   const canShowcase=state.cash>=300;
   return {
-   id:'crisis_day8',badge:'Biến cố giữa game · Ngày 8',bg:lvl().bg||'Assets/stall.webp',
+   id:'crisis_day8',badge:'Biến cố giữa game · Ngày 8',bg:lvl().bg||'Assets/shop.webp',
    scenes:[
     {title:'Tin đồn phá giá từ đối thủ',speaker:'Bảo Trân · Bạn thân',role:'ally',face:'face_surprised',text:'Bảo Trân chạy vội tới báo tin: "'+pn+' ơi, bên Vân Hà Fashion vừa tung bài dìm hàng quanh khu này! Họ bảo tiệm cậu chỉ lấy đồ chợ gắn mác phối gu, còn chạy khuyến mãi phá giá để kéo khách đi!"'},
     {title:'Cuốn sổ phác thảo của bà ngoại',speaker:pn,role:'self',face:'face_pout',text:'Vân Hà không chỉ muốn mua mặt bằng cũ của bà ngoại, họ còn muốn bóp nghẹt thương hiệu '+pn+' ngay khi vừa có lượng khách quen đầu tiên.\n\n'+pn+' mở cuốn sổ phác thảo cũ của bà, hít một hơi thật sâu: đã tới lúc phản công bằng chính cái gu thời trang của mình.'},
@@ -852,19 +856,19 @@ function getStoryChapter(id,replay=false){
  }
  if(id==='lvl_1'){
   return {
-   id:'lvl_1',badge:'Cột mốc · Sạp lớn góc phố',bg:'Assets/stall.webp',
+   id:'lvl_1',badge:'Cột mốc · Tiệm góc phố',bg:'Assets/shop.webp',
    scenes:[
     {title:'Khách cũ của bà ngoại tìm đến',speaker:'Khách quen lớn tuổi',role:'ally',face:'face_laugh',text:'"Nhìn cách cháu phối màu áo với dáng váy ở góc phố này, cô nhận ra ngay nét tinh tế giống hệt tiệm may của bà ngoại cháu ngày xưa! Để cô giới thiệu thêm bạn bè ghé ủng hộ."'},
-    {title:'Bước đệm đầu tiên',speaker:pn,role:'self',face:'face_starry',text:'Từ một sạp nhỏ giữa chợ đêm, góc phố đông khách hơn hẳn. '+pn+' biết mình đang đi đúng hướng để sớm bước vào mặt bằng trong nhà.',doneLabel:'Tiếp tục kinh doanh'}
+    {title:'Bước đệm đầu tiên',speaker:pn,role:'self',face:'face_starry',text:'Từ căn tiệm nhỏ khuất trong hẻm, không gian tiệm góc phố rộng rãi đón khách đông hơn hẳn. '+pn+' biết mình đang đi đúng hướng để sớm mở rộng ra mặt phố lớn.',doneLabel:'Tiếp tục kinh doanh'}
    ]
   };
  }
  if(id==='lvl_2'){
   return {
-   id:'lvl_2',badge:'Cột mốc · Cửa hàng nhỏ',bg:'Assets/shop.webp',
+   id:'lvl_2',badge:'Cột mốc · Boutique mặt phố',bg:'Assets/shop.webp',
    scenes:[
-    {title:'Ánh đèn cửa kính đầu tiên',speaker:pn,role:'self',face:'face_gentle',text:'Không còn cảnh chạy mưa che bạt ngoài chợ đêm nữa. '+pn+' đặt chiếc kéo may cũ và cuốn sổ phác thảo của bà ngoại lên kệ kính ngay sau quầy thu ngân.'},
-    {title:'Lời nhắn từ đối thủ',speaker:'Vân Hà · Giám đốc Vân Hà Fashion',role:'antagonist',face:'face_pout',text:'Một tấm thiệp chúc mừng lạnh lùng được gửi tới: "Mở được cửa hàng nhỏ cũng khá đấy. Nhưng để giữ nổi mặt bằng cũ của bà ngoại cô thì còn xa lắm."',doneLabel:'Vào cửa hàng ngay'}
+    {title:'Ánh đèn cửa kính đầu tiên',speaker:pn,role:'self',face:'face_gentle',text:'Ánh đèn vàng hắt qua cửa kính mặt tiền sáng bừng cả góc phố. '+pn+' trang trọng đặt chiếc kéo may cũ và cuốn sổ phác thảo của bà ngoại lên kệ ngay sau quầy thu ngân.'},
+    {title:'Lời nhắn từ đối thủ',speaker:'Vân Hà · Giám đốc Vân Hà Fashion',role:'antagonist',face:'face_pout',text:'Một tấm thiệp chúc mừng lạnh lùng được gửi tới: "Mở rộng được ra mặt phố cũng khá đấy. Nhưng để giữ nổi mặt bằng cũ của bà ngoại cô thì còn xa lắm."',doneLabel:'Vào Boutique ngay'}
    ]
   };
  }
@@ -885,10 +889,10 @@ function getStoryChapter(id,replay=false){
   };
  }
  return {
-  id:'lvl_4',badge:'Chương kết · Boutique cao cấp',bg:'Assets/boutique.webp',
+  id:'lvl_4',badge:'Chương kết · Flagship Boutique',bg:'Assets/boutique.webp',
   scenes:[
    {title:'Hồi sinh trọn vẹn trên mảnh đất cũ',speaker:pn,role:'self',face:'face_laugh',text:'Đèn chùm pha lê bật sáng, tấm biển hiệu '+pn+' lấp lánh ngay trên mảnh đất từng là tiệm may nhỏ của bà ngoại. Ông Trịnh đã thanh lý xong toàn bộ giấy nợ, còn cuốn sổ phác thảo năm nào nay nằm trang trọng ở vị trí trung tâm.'},
-   {title:'Giấc mơ thành hiện thực',speaker:pn,role:'self',face:'face_starry',text:'Từ 1.600.000đ ngoài sạp chợ đêm qua bao đêm lo vốn và cạnh tranh, đam mê thời trang đã đưa '+pn+' chạm tới đỉnh cao Boutique. Hành trình sáng tạo vẫn còn tiếp tục!',doneLabel:'Khai trương Boutique'}
+   {title:'Giấc mơ thành hiện thực',speaker:pn,role:'self',face:'face_starry',text:'Từ 1.600.000đ mở lại căn tiệm nhỏ của bà ngoại qua bao ngày lo vốn và cạnh tranh, đam mê thời trang đã đưa '+pn+' chạm tới đỉnh cao Flagship Boutique. Hành trình sáng tạo vẫn còn tiếp tục!',doneLabel:'Khai trương Boutique'}
   ]
  };
 }
@@ -922,7 +926,7 @@ function renderStoryScene(){
  const ov=ensureStoryDom();
  ov.hidden=false;
  const bgEl=document.getElementById('storyBg');
- if(bgEl)bgEl.style.backgroundImage='url("'+(sc.bg||chapter.bg||'Assets/stall.webp')+'")';
+ if(bgEl)bgEl.style.backgroundImage='url("'+(sc.bg||chapter.bg||'Assets/shop.webp')+'")';
  document.getElementById('storyChapter').textContent=chapter.badge;
  document.getElementById('storyTitle').textContent=sc.title;
  const sp=document.getElementById('storySpeaker');
@@ -1007,10 +1011,10 @@ function totalStockCount(){return sellableItems.reduce((a,p)=>a+(state.stock[p.i
 function getRandomEventsPool(){
  const L=ensureLifeState(state),pn=playerName(),topIt=topStockItem(),totStk=totalStockCount();
  return [
-  {id:'blackout',tag:'Sự kiện bất ngờ · Chợ đêm',title:'Cúp điện cục bộ dãy sạp đầu phố',desc:'Trạm biến áp cuối phố gặp sự cố ngay trước giờ mở ca. Nhiều sạp xung quanh đã tối om, nhưng lượng khách dạo phố vẫn khá đông.',choices:[
-   {label:'Thuê máy phát điện mini (-120.000đ)',sub:'Sạp sáng rực hút khách các gian bên cạnh (+2 khách hôm nay, +2 Danh tiếng)',disabled:state.cash<120,apply:()=>{state.cash-=120;state.spent=(state.spent||0)+120;state.rep+=2;state.dayMod={visitors:2,budget:0.05,label:'Máy phát sáng rực (+2 khách)'};sfx('coin');toast('Thuê máy phát thành công! Sạp nổi bật nhất dãy phố (+2 khách, +2 DT).');}},
+  {id:'blackout',tag:'Sự kiện bất ngờ · Khu phố',title:'Cúp điện cục bộ dãy tiệm đầu phố',desc:'Trạm biến áp cuối phố gặp sự cố ngay trước giờ mở cửa. Nhiều cửa tiệm xung quanh đã tối om, nhưng lượng khách dạo phố vẫn khá đông.',choices:[
+   {label:'Thuê máy phát điện mini (-120.000đ)',sub:'Tiệm sáng rực hút khách các cửa hàng xung quanh (+2 khách hôm nay, +2 Danh tiếng)',disabled:state.cash<120,apply:()=>{state.cash-=120;state.spent=(state.spent||0)+120;state.rep+=2;state.dayMod={visitors:2,budget:0.05,label:'Máy phát sáng rực (+2 khách)'};sfx('coin');toast('Thuê máy phát thành công! Tiệm sáng nổi bật nhất dãy phố (+2 khách, +2 DT).');}},
    {label:'Thắp đèn pin dự phòng bán ấm cúng (-10 Năng lượng)',sub:'Không tốn tiền mặt, khách thích không gian nhẹ nhàng (+8% ngân sách hôm nay)',disabled:L.energy<10,apply:()=>{L.energy=Math.max(0,L.energy-10);state.dayMod={visitors:0,budget:0.08,label:'Đèn ấm cúng (+8% ngân sách)'};sfx('tap');toast('Bật đèn dự phòng gọn gàng (+8% ngân sách hôm nay).');}},
-   {label:'Dành thời gian nghỉ ngơi chỉnh trang sạp',sub:'Hồi +25% Năng lượng & +15% Tinh thần (không mất tiền)',apply:()=>{L.energy=Math.min(100,L.energy+25);L.mood=Math.min(100,L.mood+15);sfx('tap');toast('Nghỉ ngơi lấy sức trước giờ bán (+25% Năng lượng, +15% Tinh thần).');}}
+   {label:'Dành thời gian nghỉ ngơi chỉnh trang lại tiệm',sub:'Hồi +25% Năng lượng & +15% Tinh thần (không mất tiền)',apply:()=>{L.energy=Math.min(100,L.energy+25);L.mood=Math.min(100,L.mood+15);sfx('tap');toast('Nghỉ ngơi lấy sức trước giờ bán (+25% Năng lượng, +15% Tinh thần).');}}
   ]},
   {id:'film_stylist',tag:'Cơ hội hợp tác · Đoàn phim',title:'Stylist đoàn phim ghé mượn đồ gấp',desc:'Một stylist trẻ đang quay MV gần khu phố cần gấp 1 mẫu đồ đẹp cho diễn viên phụ trong tối nay và sẵn sàng trả phí thuê ngay.',choices:[
    {label:'Giao ngay 1 mẫu từ kho ('+(topIt?topIt.name:'Cần có hàng')+')',sub:'Nhận ngay +220.000đ, +3 Danh tiếng & +15 XP Kỹ năng (trừ 1 cái trong kho)',disabled:!topIt,apply:()=>{state.stock[topIt.id]--;state.cash+=220;state.revenue+=220;state.rep+=3;addSkillXp(15);sfx('coin');toast('Stylist cực kỳ hài lòng! Thu +220.000đ & +3 Danh tiếng.');}},
@@ -1020,17 +1024,17 @@ function getRandomEventsPool(){
    {label:'Ôm trọn lô 3 mẫu xuất dư (-260.000đ)',sub:'Cộng thẳng +3 món ngẫu nhiên vào Kho hàng với giá siêu hời',disabled:state.cash<260,apply:()=>{state.cash-=260;state.spent=(state.spent||0)+260;const pool=sellableItems.filter(p=>!p.sketchbook&&!p.festival);const pickedNames=[];for(let i=0;i<3;i++){const it=pool[Math.floor(Math.random()*pool.length)];if(it){state.stock[it.id]=(state.stock[it.id]||0)+1;pickedNames.push(it.name);}}sfx('coin');toast('Đã nhập lô hời (+3 món): '+pickedNames.join(', '));}},
    {label:'Bỏ qua để giữ dòng tiền mặt',sub:'An toàn vốn, +10% Tinh thần',apply:()=>{L.mood=Math.min(100,L.mood+10);sfx('tap');toast('Giữ vững dòng tiền mặt cho kế hoạch nâng cấp.');}}
   ]},
-  {id:'stitch_issue',tag:'Chăm sóc khách hàng',title:'Khách quay lại báo đường chỉ bị tuột',desc:'Một vị khách mua đồ hôm trước ghé lại sạp phàn nàn đường may viền áo bị lỏng chỉ nhẹ. Xung quanh đang có vài khách mới đứng xem.',choices:[
-   {label:'Đổi mẫu mới & gửi quà xin lỗi (-140.000đ)',sub:'+4 Danh tiếng & tự động lên đánh giá 5 sao trên Bản tin khách hàng',disabled:state.cash<140,apply:()=>{state.cash-=140;state.spent=(state.spent||0)+140;state.rep+=4;logCustomerReview(5,'Ngọc Diệp','Khách quen','Sạp '+pn+' xử lý bảo hành cực kỳ có tâm, đổi mới ngay không chần chừ!');sfx('levelUp');toast('Khách tấm tắc khen cách phục vụ (+4 Danh tiếng, đánh giá 5 sao)!');}},
+  {id:'stitch_issue',tag:'Chăm sóc khách hàng',title:'Khách quay lại báo đường chỉ bị tuột',desc:'Một vị khách mua đồ hôm trước ghé lại tiệm phàn nàn đường may viền áo bị lỏng chỉ nhẹ. Xung quanh đang có vài khách mới đứng xem.',choices:[
+   {label:'Đổi mẫu mới & gửi quà xin lỗi (-140.000đ)',sub:'+4 Danh tiếng & tự động lên đánh giá 5 sao trên Bản tin khách hàng',disabled:state.cash<140,apply:()=>{state.cash-=140;state.spent=(state.spent||0)+140;state.rep+=4;logCustomerReview(5,'Ngọc Diệp','Khách quen','Tiệm '+pn+' xử lý bảo hành cực kỳ có tâm, đổi mới ngay không chần chừ!');sfx('levelUp');toast('Khách tấm tắc khen cách phục vụ (+4 Danh tiếng, đánh giá 5 sao)!');}},
    {label:'Tự tay khâu chỉnh tỉ mỉ tại chỗ (-15 Năng lượng)',sub:'Không tốn tiền, giữ trọn uy tín (+2 Danh tiếng, +12 XP Kỹ năng)',disabled:L.energy<15,apply:()=>{L.energy=Math.max(0,L.energy-15);state.rep+=2;addSkillXp(12);sfx('tap');toast('Đường may gọn đẹp như mới (+2 Danh tiếng, +12 XP Kỹ năng).');}},
    {label:'Từ chối đổi trả vì hàng đã qua sử dụng',sub:'Giữ tiền mặt nhưng mất -2 Danh tiếng',apply:()=>{state.rep=Math.max(0,state.rep-2);sfx('error');toast('Khách rời đi không vui (-2 Danh tiếng).');}}
   ]},
-  {id:'night_vlog',tag:'Truyền thông phố đêm',title:'YouTuber quay Vlog ẩm thực & thời trang ghé sạp',desc:'Một kênh YouTube 200k lượt theo dõi đang quay vlog dạo chợ đêm và muốn ghé quay cận cảnh góc trưng bày của '+pn+'.',choices:[
-   {label:'Tài trợ 1 mẫu trong kho để lên sóng ('+(topIt?topIt.name:'Cần có hàng')+')',sub:'Trừ 1 món trong kho · Kích hoạt Viral ngày mai (+3 Danh tiếng)',disabled:!topIt,apply:()=>{state.stock[topIt.id]--;state.rep+=3;state.kocPending=Math.max(state.kocPending||0,1);sfx('levelUp');flashDramaBanner('Lên Sóng Vlog Phố Đêm','+3 Danh tiếng · Viral ngày mai','viral');toast('Clip lên xu hướng! Ngày mai khách sẽ đổ về đông hơn.');}},
+  {id:'night_vlog',tag:'Truyền thông thời trang',title:'YouTuber quay Vlog khám phá boutique ghé tiệm',desc:'Một kênh YouTube 200k lượt theo dõi đang quay vlog các tiệm thời trang địa phương và muốn ghé quay cận cảnh góc trưng bày của '+pn+'.',choices:[
+   {label:'Tài trợ 1 mẫu trong kho để lên sóng ('+(topIt?topIt.name:'Cần có hàng')+')',sub:'Trừ 1 món trong kho · Kích hoạt Viral ngày mai (+3 Danh tiếng)',disabled:!topIt,apply:()=>{state.stock[topIt.id]--;state.rep+=3;state.kocPending=Math.max(state.kocPending||0,1);sfx('levelUp');flashDramaBanner('Lên Sóng Vlog Thời Trang','+3 Danh tiếng · Viral ngày mai','viral');toast('Clip lên xu hướng! Ngày mai khách sẽ đổ về đông hơn.');}},
    {label:'Mời quay tự nhiên không tài trợ',sub:'Giữ nguyên kho hàng, nhận +1 lượt khách hôm nay & +1 Danh tiếng',apply:()=>{state.rep+=1;state.dayMod={visitors:1,budget:0,label:'Khách tò mò từ Vlog (+1 khách)'};sfx('tap');toast('Nhóm quay vlog gửi lời cảm ơn (+1 khách hôm nay, +1 Danh tiếng).');}}
   ]},
-  {id:'sudden_rain',tag:'Thời tiết bất ngờ',title:'Cơn mưa rào thoáng qua trước giờ mở sạp',desc:'Mưa rào đổ xuống bất chợt làm phố đêm vắng đi một nhịp, nhưng nhiều người đang tìm chỗ trú mưa dọc hai bên mái hiên.',choices:[
-   {label:'Chăng bạt rộng & mời trà gừng ấm (-90.000đ)',sub:'Khách trú mưa nán lại xem đồ đông bất ngờ (+2 khách, +12% ngân sách)',disabled:state.cash<90,apply:()=>{state.cash-=90;state.spent=(state.spent||0)+90;state.dayMod={visitors:2,budget:0.12,label:'Trú mưa ấm cúng (+2 khách, +12% ngân sách)'};sfx('coin');toast('Khách trú mưa rất thích không khí sạp (+2 khách, +12% ngân sách)!');}},
+  {id:'sudden_rain',tag:'Thời tiết bất ngờ',title:'Cơn mưa rào thoáng qua trước giờ mở cửa',desc:'Mưa rào đổ xuống bất chợt làm con phố vắng đi một nhịp, nhưng nhiều người đang tìm chỗ trú mưa dọc hai bên mái hiên.',choices:[
+   {label:'Mở cửa đón khách trú mưa & mời trà ấm (-90.000đ)',sub:'Khách trú mưa nán lại xem đồ đông bất ngờ (+2 khách, +12% ngân sách)',disabled:state.cash<90,apply:()=>{state.cash-=90;state.spent=(state.spent||0)+90;state.dayMod={visitors:2,budget:0.12,label:'Trú mưa ấm cúng (+2 khách, +12% ngân sách)'};sfx('coin');toast('Khách trú mưa rất thích không khí ấm cúng của tiệm (+2 khách, +12% ngân sách)!');}},
    {label:'Tự tay thu gọn giá treo vào sâu (-12 Năng lượng)',sub:'Bảo vệ hàng khô ráo, không tốn chi phí',disabled:L.energy<12,apply:()=>{L.energy=Math.max(0,L.energy-12);sfx('tap');toast('Đã che chắn toàn bộ hàng hóa an toàn.');}}
   ]},
   {id:'student_club',tag:'Đơn hàng nhóm',title:'Câu lạc bộ sinh viên hỏi mua nhanh 2 món',desc:'Hai bạn đại diện câu lạc bộ nghệ thuật đang cần gấp 2 món đồ bất kỳ để chụp ảnh sự kiện tối nay với mức giá trọn gói 320.000đ.',choices:[
@@ -1047,9 +1051,9 @@ function getRandomEventsPool(){
   ]},
   {id:'street_press',tag:'Báo chí địa phương',title:'Phóng viên mục Thời trang phố xin phỏng vấn nhanh',desc:'Một phóng viên báo địa phương ấn tượng với biển hiệu '+pn+' và muốn viết một bài ngắn về câu chuyện khởi nghiệp của bạn.',choices:[
    {label:'Chia sẻ câu chuyện tiệm may của bà ngoại (-8 Năng lượng)',sub:'Bài viết lan tỏa tốt (+4 Danh tiếng & +1 lượt khách hôm nay)',disabled:L.energy<8,apply:()=>{L.energy=Math.max(0,L.energy-8);state.rep+=4;state.dayMod={visitors:1,budget:0.05,label:'Bài báo địa phương (+1 khách)'};sfx('levelUp');toast('Bài báo nhận nhiều phản hồi tích cực (+4 Danh tiếng, +1 khách).');}},
-   {label:'Tặng kèm ưu đãi nhỏ cho độc giả ghé tiệm (-100.000đ)',sub:'Kéo lượng khách đông vượt trội (+3 lượt khách hôm nay & +2 Danh tiếng)',disabled:state.cash<100,apply:()=>{state.cash-=100;state.spent=(state.spent||0)+100;state.rep+=2;state.dayMod={visitors:3,budget:0,label:'Ưu đãi độc giả (+3 khách)'};sfx('coin');toast('Độc giả cầm bài báo ghé sạp rất đông (+3 khách, +2 Danh tiếng)!');}}
+   {label:'Tặng kèm ưu đãi nhỏ cho độc giả ghé tiệm (-100.000đ)',sub:'Kéo lượng khách đông vượt trội (+3 lượt khách hôm nay & +2 Danh tiếng)',disabled:state.cash<100,apply:()=>{state.cash-=100;state.spent=(state.spent||0)+100;state.rep+=2;state.dayMod={visitors:3,budget:0,label:'Ưu đãi độc giả (+3 khách)'};sfx('coin');toast('Độc giả cầm bài báo ghé tiệm rất đông (+3 khách, +2 Danh tiếng)!');}}
   ]},
-  {id:'market_inspect',tag:'Quản lý khu phố',title:'Đội quản lý chợ kiểm tra an toàn điện & trưng bày',desc:'Ban quản lý chợ đêm đi rà soát hệ thống dây điện chiếu sáng và lối đi trước giờ mở cửa.',choices:[
+  {id:'market_inspect',tag:'Quản lý khu phố',title:'Đội quản lý phố kiểm tra an toàn điện & trưng bày',desc:'Ban quản lý khu phố đi rà soát hệ thống điện chiếu sáng và lối đi mặt tiền trước giờ mở cửa.',choices:[
    {label:'Nâng cấp ổ cắm & đèn đạt chuẩn (-110.000đ)',sub:'Đạt danh hiệu gian hàng kiểu mẫu (+3 Danh tiếng, +10% ngân sách)',disabled:state.cash<110,apply:()=>{state.cash-=110;state.spent=(state.spent||0)+110;state.rep+=3;state.dayMod={visitors:0,budget:0.10,label:'Gian hàng kiểu mẫu (+10% ngân sách)'};sfx('coin');toast('Gian hàng đạt chuẩn kiểu mẫu (+3 Danh tiếng, +10% ngân sách).');}},
    {label:'Tự sắp xếp lại dây điện gọn gàng (-14 Năng lượng)',sub:'Qua vòng kiểm tra an toàn không tốn tiền (+1 Danh tiếng)',disabled:L.energy<14,apply:()=>{L.energy=Math.max(0,L.energy-14);state.rep+=1;sfx('tap');toast('Đạt yêu cầu kiểm tra an toàn (+1 Danh tiếng).');}}
   ]},
@@ -1176,7 +1180,7 @@ function openNameModal(isInitial=false){
   sfx('coin');
   closeModal();
   if(isInitial&&!state.storySeen){openStoryOverlay('intro');}
-  else toast(isInitial?('Chào mừng '+playerName()+' khai trương sạp đầu tiên!'):('Đã đổi tên thành '+playerName()+' và cập nhật bảng hiệu!'));
+  else toast(isInitial?('Chào mừng '+playerName()+' khai trương tiệm thời trang!'):('Đã đổi tên thành '+playerName()+' và cập nhật bảng hiệu!'));
  };
 }
 function streakBonusRate(st){const base=st>=5?0.30:st>=3?0.18:st>=2?0.10:0;return st>=2?base+skillBonus().streakExtra:0}
@@ -1184,7 +1188,8 @@ function streakExtraRep(st){return st>=5?2:st>=3?1:0}
 function customerMaxPatience(isCombo,tierId,isRush){
  let base=isCombo?65:(tierId==='vip'?55:48);
  if(isRush)base=Math.max(24,base-16);
- return base+(hasStaff('advisor')?18:0)+(hasStaff('stock')?10:0);
+ const pMult=1+Math.min(0.45,(decorBonus().patience||0));
+ return Math.round((base+(hasStaff('advisor')?18:0)+(hasStaff('stock')?10:0))*pMult);
 }
 function findBestRackMatch(c){
  if(!c)return null;
@@ -1209,7 +1214,7 @@ function openStaffModal(){
  ensureStaffState(state);
  const totalWage=staffWageTotal();
  modal('Nhân viên phụ tiệm',
-  '<p>Thuê nhân viên để hỗ trợ giữ chân khách trong thời gian lựa phối đồ. Lương nhân viên trừ cùng phí mặt bằng khi đóng sạp.</p>'+
+  '<p>Thuê nhân viên để hỗ trợ giữ chân khách trong thời gian lựa phối đồ. Lương nhân viên trừ cùng phí mặt bằng khi đóng cửa tiệm.</p>'+
   '<div class="staff-list">'+STAFF_ROLES.map(r=>{
    const hired=state.staff.includes(r.id);
    return '<div class="staff-card '+(hired?'hired':'')+'"><div class="staff-info"><b>'+r.name+'</b><span class="staff-wage">'+fmt(r.wage)+'/ngày</span><p>'+r.desc+'</p></div><button type="button" class="'+(hired?'secondary':'primary')+'" data-staff-toggle="'+r.id+'">'+(hired?'Cho nghỉ':'Thuê ngay')+'</button></div>';
@@ -1251,7 +1256,7 @@ function ensurePatienceLoop(){
  if(patienceTimer)return;
  patienceTimer=setInterval(()=>{
   const modalEl=$('modal');
-  if(tab!=='shop'||state.phase!=='open'||!state.customer||state.customer.upsell||!modalEl?.hidden)return;
+  if(tab!=='shop'||state.phase!=='open'||!state.customer||state.customer.upsell||!modalEl?.hidden||(window.IsoShop&&window.IsoShop.isBuildMode&&window.IsoShop.isBuildMode()))return;
   const c=state.customer;
   if(!Number.isFinite(c.maxPatience)){c.maxPatience=customerMaxPatience(c.mode==='combo',c.tier);c.patience=c.maxPatience;}
   if(c.patience>0){
@@ -1298,13 +1303,47 @@ function normText(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u03
 const decorById=id=>decorCatalog.find(d=>d.id===id);
 function decorBonus(){
  ensureDecorState(state);
- let budget=0,visitors=0,rep=0;
+ let budget=0,visitors=0,rep=0,patience=0,closeRate=0;
  for(const slot of ['sign','lighting','backdrop','prop','layout']){
   const d=decorById(state.decor[slot]);
   if(d){budget+=d.budget||0;visitors+=d.visitors||0;rep+=d.rep||0}
  }
- return {budget,visitors,rep};
+ if(window.IsoShop&&typeof window.IsoShop.getBonus==='function'){
+  const iso=window.IsoShop.getBonus();
+  budget+=iso.budget||0;
+  visitors+=iso.visitors||0;
+  patience+=iso.patience||0;
+  closeRate+=iso.closeRate||0;
+ }
+ return {budget,visitors,rep,patience,closeRate};
 }
+const maxDisplaySlots=()=>{
+ const isoSlots=(window.IsoShop&&typeof window.IsoShop.getBonus==='function')?(window.IsoShop.getBonus().slots||0):0;
+ return lvl().slots+Math.max(0,Math.min(8,isoSlots-4));
+};
+window.GameEconomy={
+ getCash:()=>state.cash,
+ getSpendableCash:()=>Math.max(0,state.cash-(state.phase==='prep'?shopRent():0)),
+ spendCash:(amount,label)=>{
+  const cost=Math.max(0,Math.round(Number(amount)||0));
+  if(cost<=0)return true;
+  const reserve=state.phase==='prep'?shopRent():0;
+  if(cost>state.cash-reserve){
+   toast(reserve>0?('Không đủ vốn (cần giữ '+fmt(reserve)+' phí mặt bằng) để mua '+(label||'nội thất')+'.'):('Không đủ vốn ('+fmt(cost)+') để mua '+(label||'nội thất')+'.'));
+   return false;
+  }
+  state.cash-=cost;state.spent+=cost;save();renderTop();return true;
+ },
+ refreshShop:()=>{const cap=maxDisplaySlots();if(!state.customer&&Array.isArray(state.display)&&state.display.length>cap){state.display=state.display.slice(0,cap);save();}if(typeof render==='function')render();},
+ openRack:()=>{if(typeof editRack==='function')editRack();},
+ getStaffCount:()=>{ensureStaffState(state);return state.staff.length;},
+ isShopOpen:()=>state.phase==='open',
+ getPhase:()=>state.phase,
+ openUpgradeModal:()=>{
+  modal('Mở rộng mặt bằng','<div id="isoUpgradeModalWrap" class="upgrades"></div>');
+  renderUpgrade($('isoUpgradeModalWrap'));
+ }
+};
 function outfitStyle(o){
  const ids=Fitting.wearing(Fitting.normalize(o)).filter(id=>!isPersonal(byId(id)));
  const counts={};
@@ -1354,7 +1393,7 @@ function customerEval(c,p,price){
  const colorOk=!!(c.favColor&&p.color&&p.color.toLowerCase().includes(c.favColor.toLowerCase()));
  const priceLevel=price<=c.budget*0.88?'ok':price<=c.budget?'ok':price<=c.budget*1.12?'warn':'bad';
  const priceLabel=price<=c.budget*0.88?'Rất hợp lý':price<=c.budget?'Hợp túi tiền':price<=c.budget*1.12?'Hơi cao':'Quá ngân sách';
- let score=(typeOk?30:0)+(styleOk?28:0)+(fit.ok?24:fit.level==='warn'?10:-10)+(colorOk?12:0)+(price<=c.budget?18:price<=c.budget*1.12?-5:-25)+ownerStyleBonus().score;
+ let score=(typeOk?30:0)+(styleOk?28:0)+(fit.ok?24:fit.level==='warn'?10:-10)+(colorOk?12:0)+(price<=c.budget?18:price<=c.budget*1.12?-5:-25)+ownerStyleBonus().score+Math.round((decorBonus().closeRate||0)*60);
  return {typeOk,styleOk,fit,colorOk,priceLevel,priceLabel,score};
 }
 function liveCustomerQuote(c,p){
@@ -1428,7 +1467,7 @@ function renderAvatar(force=false){
   drawAvatarTo($('profileAvatarCanvas'));
  }).catch(()=>{});
 }
-function setTab(t){if(t==='upgrade'){decorTab='upgrade';t='decor';}if(t!=='wardrobe')lastNonProfileTab=t;tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='wardrobe');render()}
+function setTab(t){if(t==='upgrade'||t==='decor'){if(window.GameEconomy&&window.GameEconomy.openUpgradeModal)window.GameEconomy.openUpgradeModal();return;}if(window.IsoShop&&typeof window.IsoShop.isBuildMode==='function'&&window.IsoShop.isBuildMode())window.IsoShop.toggleBuildMode(false);if(t!=='wardrobe')lastNonProfileTab=t;tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='wardrobe');render()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('tap');setTab(b.dataset.tab)});
 if($('openProfile'))$('openProfile').onclick=()=>{sfx('tap');setTab(tab==='wardrobe'?(lastNonProfileTab||'shop'):'wardrobe')};
 if($('profileBackBtn'))$('profileBackBtn').onclick=()=>{sfx('tap');setTab(lastNonProfileTab||'shop')};
@@ -1447,6 +1486,7 @@ $('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.
  if(e.key!=='Escape')return;
  const m=$('modal');
  if(m&&!m.hidden){closeModal();return;}
+ if(window.IsoShop&&typeof window.IsoShop.handleEscape==='function'&&window.IsoShop.handleEscape())return;
  if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
  if(tab==='wardrobe'){sfx('tap');setTab(lastNonProfileTab||'shop');return;}
  if(tab!=='shop'){sfx('tap');setTab('shop');return;}
@@ -1511,11 +1551,11 @@ function renderOwnerInScene(el,interactive=true){
  }
 }
 function renderScene(){
- const bg=lvl().bg||'Assets/stall.webp',vn=lvl().venue||'sạp',oh=lvl().openHour||18;if(!$('sceneImg').getAttribute('src').endsWith(bg))$('sceneImg').src=bg;
- $('marketTime').textContent=state.phase==='prep'?(String(oh-1).padStart(2,'0')+':30 · Chuẩn bị mở '+vn):state.phase==='closed'?((oh+4)+':30 · Đã đóng '+vn):(oh+Math.floor(state.visitors/3))+':'+String((state.visitors%3)*20).padStart(2,'0')+' · Đang bán hàng';
+ const bg=lvl().bg||'Assets/shop.webp',vn=lvl().venue||'tiệm',oh=lvl().openHour||9;if(!$('sceneImg').getAttribute('src').endsWith(bg))$('sceneImg').src=bg;
+ const mv=Math.max(1,maxVisitors()),mins=Math.round((Math.min(state.visitors,mv)/mv)*700),curH=oh+Math.floor(mins/60),curM=Math.floor((mins%60)/10)*10;$('marketTime').textContent=state.phase==='prep'?(String(oh-1).padStart(2,'0')+':30 · Chuẩn bị mở '+vn):state.phase==='closed'?(String(oh+12).padStart(2,'0')+':00 · Đã đóng '+vn):(String(curH).padStart(2,'0')+':'+String(curM).padStart(2,'0')+' · Đang mở cửa');
  $('weather').textContent=curWeather().label;const eb=$('eventBanner'),evDay=curEvent();if(eb){eb.hidden=evDay.id==='normal';eb.textContent='✦ '+evDay.name}
- $('sceneNotice').textContent=state.phase==='prep'?'Chọn các mẫu trưng bày rồi mở sạp.':state.phase==='closed'?'Đã kết thúc ca bán.':state.customer?state.customer.name+' đang xem đồ.':'Đang chờ khách mới.';
- $('sceneAction').textContent=state.phase==='prep'?'Mở '+(lvl().venue||'sạp'):state.phase==='closed'?'Ngày tiếp theo':state.customer?'Chọn mẫu':state.visitors>=maxVisitors()?'Đóng '+(lvl().venue||'sạp'):'Đón khách';
+ $('sceneNotice').textContent=state.phase==='prep'?'Chọn các mẫu trưng bày rồi mở cửa tiệm.':state.phase==='closed'?'Đã kết thúc ca bán.':state.customer?state.customer.name+' đang xem đồ.':'Đang chờ khách mới.';
+ $('sceneAction').textContent=state.phase==='prep'?'Mở '+(lvl().venue||'tiệm'):state.phase==='closed'?'Ngày tiếp theo':state.customer?'Chọn mẫu':state.visitors>=maxVisitors()?'Đóng '+(lvl().venue||'tiệm'):'Đón khách';
  $('sceneAction').onclick=()=>state.phase==='prep'?openShop():state.phase==='closed'?nextDay():state.customer?$('salesPanel')?.scrollIntoView({behavior:'smooth'}):state.visitors>=maxVisitors()?closeShop():newCustomer();
  let c=state.customer;$('customerFigure').hidden=!(state.phase==='open'&&c);if(c){ensureCustomer(c);$('figureName').textContent=c.name+' · '+getBody(c.body).name;renderCustomerCanvas(c)}
  const coords=getRackPos(state.display.length);$('scene').classList.toggle('upgraded',state.level>0);
@@ -1526,7 +1566,7 @@ function renderScene(){
  renderDecorLayer($('sceneDecor'));
  renderOwnerInScene($('sceneOwner'),true);
 }
-function renderRack(){staffSuggestId=(state.phase==='open'&&state.customer&&!state.customer.upsell&&hasStaff('stylist'))?findBestRackMatch(state.customer):null;$('rackCount').textContent=state.display.length+'/'+lvl().slots+' mẫu';$('rack').style.gridTemplateColumns='repeat('+Math.min(lvl().slots,4)+',minmax(0,1fr))';$('rack').innerHTML=Array.from({length:lvl().slots},(_,i)=>rackCard(state.display[i],{select:picked===state.display[i],extra:state.display[i]&&state.display[i]===staffSuggestId?'<span class="staff-pick-tag">Gợi ý</span>':''})).join('');$('rack').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>choose(b.dataset.item));$('rack').querySelectorAll('[data-empty]').forEach(b=>b.onclick=editRack)}
+function renderRack(){staffSuggestId=(state.phase==='open'&&state.customer&&!state.customer.upsell&&hasStaff('stylist'))?findBestRackMatch(state.customer):null;$('rackCount').textContent=state.display.length+'/'+maxDisplaySlots()+' mẫu';$('rack').style.gridTemplateColumns='repeat('+Math.min(maxDisplaySlots(),4)+',minmax(0,1fr))';$('rack').innerHTML=Array.from({length:maxDisplaySlots()},(_,i)=>rackCard(state.display[i],{select:picked===state.display[i],extra:state.display[i]&&state.display[i]===staffSuggestId?'<span class="staff-pick-tag">Gợi ý</span>':''})).join('');$('rack').querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>choose(b.dataset.item));$('rack').querySelectorAll('[data-empty]').forEach(b=>b.onclick=editRack)}
 function canFormCombo(ids){
  const list=(ids||[]).map(byId).filter(x=>x&&!isPersonal(x));
  for(let i=0;i<list.length;i++){
@@ -1612,9 +1652,9 @@ function skipUpsell(){
 }
 function renderShop(){if($('shop'))$('shop').dataset.phase=state.phase;ensureStaffState(state);if($('openStaffBtn'))$('openStaffBtn').textContent='Nhân viên ('+state.staff.length+'/'+STAFF_ROLES.length+')';renderScene();renderRack();renderShopTrendAndVip();$('visitorCount').textContent=state.visitors+'/'+maxVisitors();$('revenue').textContent=fmt(state.revenue);$('sold').textContent=state.sold+' món';$('saleFeedback').textContent=feedback;
 let title=$('customerHeading'),phase=$('phaseLabel'),body=$('customerContent'),act=$('saleActions'),sale=$('saleItems');sale.innerHTML='';act.innerHTML='';
-if(state.phase==='prep'){phase.textContent='CHUẨN BỊ';title.textContent='Trước giờ mở '+lvl().venue;const hasOffSeason=sellableItems.some(p=>(state.stock[p.id]||0)>0&&p.season&&p.season!==curSeason().id);const lowCashHtml=(state.cash<Math.max(250,shopRent()*2)&&hasOffSeason)?'<div class="low-cash-strip"><span>Vốn đang thấp · Có hàng trái mùa trong kho</span><button type="button" class="soft" id="quickClearanceBtn">Xả kho</button></div>':'';body.innerHTML=lowCashHtml+'<p>Trưng bày mẫu còn hàng, chọn giá phù hợp rồi bắt đầu ca bán.</p><div class="detail-list"><div><small>Chi phí mặt bằng</small><b>'+fmt(shopRent())+'</b></div><div><small>Số lượt khách</small><b>'+maxVisitors()+' khách</b></div></div>';if($('quickClearanceBtn'))$('quickClearanceBtn').onclick=offSeasonClearanceModal;act.innerHTML='<button class="primary" id="openBtn">Mở sạp</button><button class="secondary" id="goImport">Đi nhập hàng</button>';$('openBtn').onclick=openShop;$('goImport').onclick=()=>setTab('import');return}
+if(state.phase==='prep'){phase.textContent='CHUẨN BỊ';title.textContent='Trước giờ mở '+lvl().venue;const hasOffSeason=sellableItems.some(p=>(state.stock[p.id]||0)>0&&p.season&&p.season!==curSeason().id);const lowCashHtml=(state.cash<Math.max(250,shopRent()*2)&&hasOffSeason)?'<div class="low-cash-strip"><span>Vốn đang thấp · Có hàng trái mùa trong kho</span><button type="button" class="soft" id="quickClearanceBtn">Xả kho</button></div>':'';body.innerHTML=lowCashHtml+'<p>Trưng bày mẫu còn hàng, chọn giá phù hợp rồi bắt đầu ca bán.</p><div class="detail-list"><div><small>Chi phí mặt bằng</small><b>'+fmt(shopRent())+'</b></div><div><small>Số lượt khách</small><b>'+maxVisitors()+' khách</b></div></div>';if($('quickClearanceBtn'))$('quickClearanceBtn').onclick=offSeasonClearanceModal;act.innerHTML='<button class="primary" id="openBtn">Mở cửa tiệm</button><div class="sale-sub-acts"><button class="secondary" id="goRack">Giá treo</button><button class="secondary" id="goImport">Đi nhập hàng</button></div>';$('openBtn').onclick=openShop;$('goRack').onclick=()=>editRack();$('goImport').onclick=()=>setTab('import');return}
 if(state.phase==='closed'){phase.textContent='KẾT CA';title.textContent='Tối nay đã kết thúc';let last=state.history[0];body.innerHTML='<div class="detail-list"><div><small>Doanh thu</small><b>'+fmt(state.revenue)+'</b></div><div><small>Lãi gộp sau phí</small><b>'+fmt(state.revenue-state.costSold-(last?.rent||0))+'</b></div></div><p>'+state.sold+' sản phẩm đã được bán.</p>';act.innerHTML='<button class="primary" id="nextBtn">Ngày tiếp theo</button><button class="secondary" id="showLedger">Xem sổ sách</button>';$('nextBtn').onclick=nextDay;$('showLedger').onclick=()=>setTab('ledger');return}
-phase.textContent='ĐANG BÁN';if(!state.customer){title.textContent=state.visitors>=maxVisitors()?'Hết lượt khách':'Chờ khách ghé sạp';body.innerHTML='<p>'+ (state.visitors>=maxVisitors()?'Đã phục vụ hết lượt khách tối nay. Đóng sạp để tính chi phí.':'Đón khách để xem nhu cầu và chọn mẫu đang treo.')+'</p>';act.innerHTML=state.visitors<maxVisitors()?'<button class="primary" id="greet">Đón khách</button><button class="secondary" id="closeEarly">Đóng sạp sớm</button>':'<button class="primary" id="closeEarly">Đóng sạp</button>';if($('greet'))$('greet').onclick=newCustomer;$('closeEarly').onclick=confirmClose;return}
+phase.textContent='ĐANG BÁN';if(!state.customer){title.textContent=state.visitors>=maxVisitors()?'Hết lượt khách':'Chờ khách ghé tiệm';body.innerHTML='<p>'+ (state.visitors>=maxVisitors()?'Đã phục vụ hết lượt khách hôm nay. Đóng cửa tiệm để tổng kết chi phí.':'Đón khách để xem nhu cầu và chọn mẫu đang treo.')+'</p>';act.innerHTML=state.visitors<maxVisitors()?'<button class="primary" id="greet">Đón khách</button><button class="secondary" id="closeEarly">Đóng cửa sớm</button>':'<button class="primary" id="closeEarly">Đóng cửa tiệm</button>';if($('greet'))$('greet').onclick=newCustomer;$('closeEarly').onclick=confirmClose;return}
 const c=ensureCustomer(state.customer),b=getBody(c.body),t=getTier(c.tier);
 if(c.upsell){
  const acc=byId(c.upsell.itemId);
@@ -1702,7 +1742,7 @@ if(isCombo){
 }
 sale.querySelectorAll('[data-qp]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.qp));
 $('offer').onclick=()=>offer(0);$('negotiate').onclick=()=>offer(0.12);$('pass').onclick=()=>finishCustomer('Khách đi xem chỗ khác.',false)}
-function openShop(){if(state.phase!=='prep')return;if(!state.display.some(hasStock)){toast('Cần ít nhất một mẫu còn hàng trên giá.');return}if(state.cash<shopRent()){toast('Giữ đủ '+fmt(shopRent())+' để trả phí mặt bằng.');return}state.phase='open';feedback='Đã mở '+(lvl().venue||'sạp')+'!';sfx('open');save();render()}
+function openShop(){if(state.phase!=='prep')return;if(!state.display.some(hasStock)){toast('Cần ít nhất một mẫu còn hàng trên giá.');return}if(state.cash<shopRent()){toast('Giữ đủ '+fmt(shopRent())+' để trả phí mặt bằng.');return}state.phase='open';feedback='Đã mở '+(lvl().venue||'tiệm')+'!';sfx('open');save();render()}
 function newCustomer(){
  if(state.phase!=='open'||state.customer||state.visitors>=maxVisitors())return;
  const available=state.display.filter(id=>hasStock(id)&&!isPersonal(byId(id)));
@@ -1947,7 +1987,7 @@ function offer(discount,skipHaggle){
  }
  finishCustomer(msg,true);
 }
-function confirmClose(){if(state.visitors<maxVisitors()){modal('Đóng sạp sớm?', '<p>Vẫn còn '+(maxVisitors()-state.visitors)+' lượt khách. Phí sạp vẫn phải trả.</p><div class="form-buttons"><button class="secondary" id="keepOpen">Bán tiếp</button><button class="primary" id="confirmClose">Đóng sạp</button></div>');$('keepOpen').onclick=closeModal;$('confirmClose').onclick=()=>{closeModal();closeShop()}}else closeShop()}
+function confirmClose(){if(state.visitors<maxVisitors()){modal('Đóng cửa sớm?', '<p>Vẫn còn '+(maxVisitors()-state.visitors)+' lượt khách. Phí mặt bằng hôm nay vẫn phải trả.</p><div class="form-buttons"><button class="secondary" id="keepOpen">Bán tiếp</button><button class="primary" id="confirmClose">Đóng cửa tiệm</button></div>');$('keepOpen').onclick=closeModal;$('confirmClose').onclick=()=>{closeModal();closeShop()}}else closeShop()}
 function closeShop(){
  if(state.phase!=='open'||state.customer)return;
  const sRent=shopRent(),hRent=curHome().rent;
@@ -2031,7 +2071,7 @@ function nextDay(){
 }
 function autoFillRack(){
  if(state.customer){toast('Phục vụ khách hiện tại trước khi thay giá treo.');return}
- const slots=lvl().slots;
+ const slots=maxDisplaySlots();
  const pool=sellableItems.filter(p=>hasStock(p.id)).map(p=>{
   const profit=Math.max(0,state.prices[p.id]-itemCost(p));
   const sc=(isTrendItem(p)?45:0)+(isSeasonItem(p)?28:0)+(p.festival?22:0)+Math.min(30,profit/6)+(state.stock[p.id]>=2?5:0);
@@ -2060,13 +2100,13 @@ function restockRackModal(){
  const total=low.reduce((a,x)=>a+x.cost,0);
  const avail=Math.max(0,state.cash-shopRent());
  modal('Nhập bù cho giá treo',
-  '<p>Các mẫu đang treo sắp hết hoặc đã về 0. Dự phòng phí sạp: '+fmt(shopRent())+'.</p>'+
+  '<p>Các mẫu đang treo sắp hết hoặc đã về 0. Dự phòng phí mặt bằng: '+fmt(shopRent())+'.</p>'+
   '<div class="restock-list">'+low.map(x=>'<div class="restock-row"><img loading="lazy" decoding="async" src="'+asset(x.p.id)+'" alt=""><div><b>'+x.p.name+'</b><small>Kho '+x.cur+' · Nhập thêm '+x.need+' ('+fmt(x.cost)+')</small></div></div>').join('')+'</div>'+
   '<p class="restock-total">Tổng chi: <b>'+fmt(total)+'</b> · Vốn khả dụng: <b>'+fmt(avail)+'</b></p>'+
   '<div class="form-buttons"><button class="primary" id="confirmRestock">Nhập bù tất cả</button></div>'
  );
  $('confirmRestock').onclick=()=>{
-  if(total>avail){toast('Không đủ vốn (cần giữ tiền phí sạp).');return}
+  if(total>avail){toast('Không đủ vốn (cần giữ tiền phí mặt bằng).');return}
   low.forEach(x=>{state.stock[x.p.id]=(state.stock[x.p.id]||0)+x.need;markUnlocked(x.p.id)});
   state.cash-=total;state.spent+=total;
   save();closeModal();render();sfx('buy');
@@ -2079,7 +2119,7 @@ function editRack(rackQ=''){
  modal('Sắp xếp giá treo',
   '<div class="rack-modal-bar"><input type="search" id="rackSearch" class="tool-search" placeholder="Tìm tên, màu, kiểu..." value="'+rackQ.replace(/"/g,'&quot;')+'" autocomplete="off"><button type="button" class="soft" id="rackAutoBtn">Tự xếp theo Trend</button></div>'+
   '<div class="rack-cat-pills" id="rackCatPills">'+cats.map(c=>'<button type="button" class="'+(rackCat===c[0]?'active':'')+'" data-rcat="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
-  '<p id="rackSlotNote">Chọn tối đa '+lvl().slots+' mẫu ('+state.display.length+'/'+lvl().slots+'). Chỉ mẫu còn hàng mới treo được.</p>'+
+  '<p id="rackSlotNote">Chọn tối đa '+maxDisplaySlots()+' mẫu ('+state.display.length+'/'+maxDisplaySlots()+'). Chỉ mẫu còn hàng mới treo được.</p>'+
   '<div class="modal-rack" id="rackChoices"></div>'
  );
  $('rackAutoBtn').onclick=()=>{closeModal();autoFillRack()};
@@ -2097,14 +2137,14 @@ function editRack(rackQ=''){
    return (isTrendItem(b)?1:0)-(isTrendItem(a)?1:0);
   });
   const note=$('rackSlotNote');
-  if(note)note.textContent='Chọn tối đa '+lvl().slots+' mẫu ('+state.display.length+'/'+lvl().slots+') · Tìm thấy '+list.length+' mẫu.';
+  if(note)note.textContent='Chọn tối đa '+maxDisplaySlots()+' mẫu ('+state.display.length+'/'+maxDisplaySlots()+') · Tìm thấy '+list.length+' mẫu.';
   const box=$('rackChoices');if(!box)return;
   box.innerHTML=list.length?list.map(p=>rackCard(p.id,{select:state.display.includes(p.id)})).join(''):'<p class="muted">Không tìm thấy mẫu phù hợp.</p>';
   box.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{
    let id=b.dataset.item;
    if(state.display.includes(id))state.display=state.display.filter(x=>x!==id);
    else{
-    if(state.display.length>=lvl().slots){toast('Giá đã đầy, bỏ một mẫu trước.');return}
+    if(state.display.length>=maxDisplaySlots()){toast('Giá đã đầy, bỏ một mẫu trước.');return}
     if(!hasStock(id)){toast('Mẫu chưa có trong kho.');return}
     state.display.push(id);
    }
@@ -2277,7 +2317,7 @@ function buyModal(id){
   const q=Number(qEl.value);
   if(!Number.isInteger(q)||q<1||q>20){toast('Số lượng phải từ 1 đến 20.');return}
   const reserve=shopRent();
-  if(q*unit>state.cash-reserve){toast('Không đủ vốn (cần giữ tiền phí sạp).');return}
+  if(q*unit>state.cash-reserve){toast('Không đủ vốn (cần giữ tiền phí mặt bằng).');return}
   const tc=q*unit;state.cash-=tc;state.spent+=tc;state.stock[id]+=q;markUnlocked(id);
   save();closeModal();render();sfx('buy');toast('Đã nhập '+q+' '+p.name);
  };
@@ -2486,10 +2526,10 @@ function renderWardrobe(){
  $('lookPieces').innerHTML=ids.map(id=>{const isHair=isPersonal(byId(id));return '<div class="look-piece '+(isHair||hasStock(id)?'':'out')+'"><img src="'+asset(id)+'" alt=""><div><b>'+byId(id).name+'</b><small>'+(isHair?(byId(id).layer==='face'?'Gương mặt · Miễn phí':'Kiểu tóc · Miễn phí'):'Đang mặc · Kho '+state.stock[id])+'</small></div></div>'}).join('');
  $('removeOuter').hidden=!o.outer;$('removeDress').hidden=!o.dress;$('removeShoes').hidden=!o.shoes;$('removeBag').hidden=!o.bag;$('removeAccessory').hidden=!o.accessory;$('removeHair').hidden=!o.hair;
  $('model').setAttribute('aria-label',playerName()+' đang mặc '+ids.map(id=>byId(id).name).join(', '));
- const missing=sellIds.filter(id=>!hasStock(id)),already=sellIds.length>0&&sellIds.every(id=>state.display.includes(id)),over=sellIds.length>lvl().slots;
+ const missing=sellIds.filter(id=>!hasStock(id)),already=sellIds.length>0&&sellIds.every(id=>state.display.includes(id)),over=sellIds.length>maxDisplaySlots();
  $('rackLook').disabled=over||!!missing.length||!!state.customer||state.phase==='closed'||already;
  $('rackLook').textContent=already?'Đang có trên giá':'Trưng bày bộ này';
- $('rackHint').textContent=over?'Bộ có '+ids.length+' món nhưng giá chỉ có '+lvl().slots+' chỗ. Bớt món hoặc nâng cấp.':missing.length?'Cần còn hàng trong kho: '+missing.map(id=>byId(id).name).join(', '):state.customer?'Phục vụ khách trước khi đổi giá treo.':state.phase==='closed'?'Mở ngày mới để sắp xếp giá.':already?'Các món đang có trên giá.':'Đưa các món của bộ này lên giá bán.';
+ $('rackHint').textContent=over?'Bộ có '+ids.length+' món nhưng giá chỉ có '+maxDisplaySlots()+' chỗ. Bớt món hoặc nâng cấp.':missing.length?'Cần còn hàng trong kho: '+missing.map(id=>byId(id).name).join(', '):state.customer?'Phục vụ khách trước khi đổi giá treo.':state.phase==='closed'?'Mở ngày mới để sắp xếp giá.':already?'Các món đang có trên giá.':'Đưa các món của bộ này lên giá bán.';
  $('fittingError').hidden=true;Fitting.draw($('model'),o).catch(()=>{$('fittingError').hidden=false});
  renderAvatar();
 }
@@ -2609,8 +2649,8 @@ function openLookbookModal(){
   if(state.customer){toast('Phục vụ khách hiện tại trước khi đổi giá treo.');return}
   if(state.phase==='closed'){toast('Mở ngày mới để sắp xếp giá treo.');return}
   if(!ids.length||ids.some(id=>!hasStock(id))){toast('Kho chưa đủ các món trong bộ này.');return}
-  if(ids.length>lvl().slots){toast('Giá treo chỉ có '+lvl().slots+' chỗ, hãy nâng cấp thêm.');return}
-  state.display=[...ids,...state.display.filter(id=>!ids.includes(id))].slice(0,lvl().slots);
+  if(ids.length>maxDisplaySlots()){toast('Giá treo chỉ có '+maxDisplaySlots()+' chỗ, hãy nâng cấp thêm.');return}
+  state.display=[...ids,...state.display.filter(id=>!ids.includes(id))].slice(0,maxDisplaySlots());
   picked=null;save();closeModal();setTab('shop');toast('Đã trưng bày "'+lb.name+'" lên giá!');
  });
  document.querySelectorAll('[data-lb-png]').forEach(b=>b.onclick=()=>{const lb=state.lookbook[Number(b.dataset.lbPng)];if(lb)downloadOutfitPng(lb.outfit,lb.name);});
@@ -2714,17 +2754,17 @@ if($('downloadOutfitBtn'))$('downloadOutfitBtn').onclick=()=>downloadOutfitPng(s
 
 $('zoomLook').onclick=()=>{modal('Xem trang phục','<div class="zoom-stage"><canvas id="zoomCanvas" width="768" height="2048" aria-label="Trang phục đang mặc"></canvas></div><div class="form-buttons" style="margin-top:10px"><button class="primary" id="zoomDownloadPng">Tải ảnh PNG</button></div>');Fitting.draw($('zoomCanvas'),state.outfit).catch(()=>toast('Không tải được ảnh thử đồ'));if($('zoomDownloadPng'))$('zoomDownloadPng').onclick=()=>downloadOutfitPng(state.outfit,'ngay-'+state.day)};
 $('rackLook').onclick=()=>{
- const ids=outfitIds().filter(id=>!isPersonal(byId(id)));if(!ids.length||ids.length>lvl().slots||state.phase==='closed'||state.customer||ids.some(id=>!hasStock(id)))return;
- const next=[...ids,...state.display.filter(id=>!ids.includes(id))].slice(0,lvl().slots);
+ const ids=outfitIds().filter(id=>!isPersonal(byId(id)));if(!ids.length||ids.length>maxDisplaySlots()||state.phase==='closed'||state.customer||ids.some(id=>!hasStock(id)))return;
+ const next=[...ids,...state.display.filter(id=>!ids.includes(id))].slice(0,maxDisplaySlots());
  const removed=state.display.filter(id=>!next.includes(id));
  modal('Trưng bày bộ đang mặc?', '<p>Đưa '+ids.map(id=>byId(id).name).join(', ')+' lên giá bán.</p>'+(removed.length?'<p>Chuyển khỏi giá: '+removed.map(id=>byId(id).name).join(', ')+'. Hàng vẫn nằm trong kho.</p>':'')+'<div class="form-buttons"><button id="cancelLook" class="secondary">Hủy</button><button id="confirmLook" class="primary">Trưng bày</button></div>');
- $('cancelLook').onclick=closeModal;$('confirmLook').onclick=()=>{if(ids.length>lvl().slots||state.customer||state.phase==='closed'||ids.some(id=>!hasStock(id))){closeModal();return}state.display=next;picked=null;save();closeModal();setTab('shop');toast('Đã đưa bộ đồ lên giá')};
+ $('cancelLook').onclick=closeModal;$('confirmLook').onclick=()=>{if(ids.length>maxDisplaySlots()||state.customer||state.phase==='closed'||ids.some(id=>!hasStock(id))){closeModal();return}state.display=next;picked=null;save();closeModal();setTab('shop');toast('Đã đưa bộ đồ lên giá')};
 };
 function renderDecor(){
  ensureDecorState(state);
  const db=decorBonus();
  $('decorCash').textContent=fmt(state.cash);
- const bg=lvl().bg||'Assets/stall.webp';
+ const bg=lvl().bg||'Assets/shop.webp';
  if(!$('decorSceneImg').getAttribute('src').endsWith(bg))$('decorSceneImg').src=bg;
  $('decorLayoutLabel').textContent=decorById(state.decor.layout)?.name||'Khu trưng bày';
  renderDecorLayer($('decorSceneLayer'));
@@ -2774,7 +2814,7 @@ function renderDecor(){
  panel.innerHTML='<div class="decor-grid">'+layouts.map(d=>{
   const owned=state.decorOwned.includes(d.id),active=state.decor.layout===d.id;
   return '<article class="decor-card '+(active?'active':'')+'"><div class="decor-card-head"><small>Bố cục trưng bày</small><span class="decor-tag '+(active?'on':'')+'">'+(active?'Đang dùng':owned?'Đã sở hữu':fmt(d.price))+'</span></div><h3>'+d.name+'</h3><p>'+d.desc+'</p><button class="'+(active?'secondary':owned?'soft':'primary')+'" data-dec="'+d.id+'" '+(active?'disabled':'')+'>'+(active?'Đang áp dụng':owned?'Chọn bố cục':'Mua · '+fmt(d.price))+'</button></article>';
- }).join('')+'</div><div class="display-designer-list"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Thứ tự vị trí trên giá ('+state.display.length+'/'+lvl().slots+')</b><button class="textbtn" id="openRackFromDecor">Đổi mẫu treo</button></div>'+state.display.map((id,i)=>{
+ }).join('')+'</div><div class="display-designer-list"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Thứ tự vị trí trên giá ('+state.display.length+'/'+maxDisplaySlots()+')</b><button class="textbtn" id="openRackFromDecor">Đổi mẫu treo</button></div>'+state.display.map((id,i)=>{
   const p=byId(id);
   return '<div class="slot-row"><span class="slot-idx">'+(i+1)+'</span><img class="slot-thumb" src="'+asset(id)+'" alt=""><div class="slot-info"><b>'+p.name+'</b><small>'+p.style+' · '+fmt(state.prices[id])+' · Kho '+state.stock[id]+'</small></div><div class="slot-btns"><button class="soft" data-mv-l="'+i+'" '+(i===0?'disabled':'')+'>←</button><button class="soft" data-mv-r="'+i+'" '+(i===state.display.length-1?'disabled':'')+'>→</button></div></div>';
  }).join('')+'</div>';
@@ -2788,7 +2828,7 @@ function buyOrApplyDecor(id){
  ensureDecorState(state);
  if(!state.decorOwned.includes(id)){
   const reserve=shopRent();
-  if(d.price>state.cash-reserve){toast('Không đủ vốn (cần giữ '+fmt(reserve)+' tiền phí sạp).');return}
+  if(d.price>state.cash-reserve){toast('Không đủ vốn (cần giữ '+fmt(reserve)+' tiền phí mặt bằng).');return}
   state.cash-=d.price;state.spent+=d.price;state.decorOwned.push(id);
   sfx('buy');toast('Đã mua và áp dụng '+d.name+'!');
  }else{
@@ -2953,7 +2993,8 @@ function renderUpgrade(targetEl){
  const roadmap='<div class="upgrade-roadmap">'+levels.map((l,i)=>'<div class="road-step '+(i<state.level?'done':i===state.level?'current':'')+'"><small>Cấp '+(i+1)+'</small><b>'+l.short+'</b></div>').join('')+'</div>';
  const cards=levels.map((l,i)=>{
   const locked=i!==state.level+1||state.phase!=='prep'||state.rep<l.rep||state.cash<l.price+l.rent;
-  const perks='<span>'+l.slots+' giá treo</span><span>'+l.customers+' khách/ca</span><span>Ngân sách ×'+l.budgetMult.toFixed(2)+'</span><span>VIP '+Math.round(l.vipRate*100)+'%</span>';
+  const roomSizes=['6×6 (36 ô)','8×8 (64 ô)','10×8 (80 ô)','12×10 (120 ô)','14×12 (168 ô)'];
+  const perks='<span>Phòng '+(roomSizes[i]||'6×6')+'</span><span>'+l.slots+' giá treo</span><span>'+l.customers+' khách/ca</span><span>Ngân sách ×'+l.budgetMult.toFixed(2)+'</span><span>VIP '+Math.round(l.vipRate*100)+'%</span>';
   const reqHint=state.phase!=='prep'&&i===state.level+1?'<p class="muted">Chỉ nâng cấp khi đang ở bước Chuẩn bị (trước giờ mở cửa).</p>':'<p>Cần <b>'+l.rep+' danh tiếng</b> và <b>'+fmt(l.price)+'</b> · Phí ca '+fmt(l.rent)+'</p>';
   return '<article class="upgrade-card '+(i===state.level?'current':'')+'"><img class="upgrade-thumb" src="'+l.bg+'" alt="'+l.name+'"><small>'+(i===state.level?'ĐANG SỞ HỮU · CẤP '+(i+1):i<state.level?'ĐÃ VƯỢT QUA · CẤP '+(i+1):'CẤP '+(i+1))+'</small><h3>'+l.name+'</h3><p>'+l.desc+'</p><div class="upgrade-perks">'+perks+'</div>'+(i===state.level?'<button disabled class="secondary">Đang hoạt động</button>':i<state.level?'<button disabled class="secondary">Đã mở khóa</button>':reqHint+'<button class="primary" data-up="'+i+'" '+(locked?'disabled':'')+'>Nâng cấp · '+fmt(l.price)+'</button>')+'</article>';
  }).join('');
@@ -2975,7 +3016,8 @@ function exportSaveFile(){
   const now=new Date(),stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
   state.lastBackupAt=now.toISOString();
   save();
-  const payload=JSON.stringify(state,null,2);
+  const expObj={...state};if(window.IsoShop&&typeof window.IsoShop.exportData==='function')expObj.isoBackup=window.IsoShop.exportData();
+  const payload=JSON.stringify(expObj,null,2);
   const blob=new Blob([payload],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -3017,7 +3059,9 @@ function triggerImportSave(){
     );
     $('cancelRestore').onclick=closeModal;
     $('confirmRestore').onclick=()=>{
+     const isoBak=parsed.isoBackup;delete parsed.isoBackup;
      state=parsed;
+     if(isoBak&&window.IsoShop&&typeof window.IsoShop.importData==='function')window.IsoShop.importData(isoBak);
      state.outfit=Fitting.normalize(state.outfit);
      ensureDecorState(state);ensureLifeState(state);ensureExtraState(state);ensureStaffState(state);ensureDramaState(state);ensureIdentityState(state);ensureStoryState(state);ensureAtelierState(state);ensureSkillState(state);ensureTutorialState(state);ensureEventDeckState(state);ensureCompleteState(state);
      if(state.customer)ensureCustomer(state.customer);
@@ -3086,7 +3130,7 @@ $('settings').onclick=()=>{
  };
  if($('giftCodeBtn'))$('giftCodeBtn').onclick=applyCode;
  if($('giftCodeInput'))$('giftCodeInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyCode();}};
- $('restart').onclick=()=>{modal('Xóa tiến trình?', '<p>Toàn bộ hàng, vốn và tiến độ sẽ trở về ban đầu.</p><div class="form-buttons"><button class="secondary" id="cancelRestart">Hủy</button><button class="primary" id="confirmRestart">Chơi mới</button></div>');$('cancelRestart').onclick=closeModal;$('confirmRestart').onclick=()=>{state=fresh();ensureDecorState(state);ensureLifeState(state);ensureExtraState(state);ensureStaffState(state);ensureDramaState(state);ensureIdentityState(state);ensureStoryState(state);ensureAtelierState(state);ensureSkillState(state);ensureTutorialState(state);ensureEventDeckState(state);ensureCompleteState(state);picked=null;feedback='';save();closeModal();renderAvatar(true);setTab('shop');openNameModal(true)}}};
+ $('restart').onclick=()=>{modal('Xóa tiến trình?', '<p>Toàn bộ hàng, vốn và tiến độ sẽ trở về ban đầu.</p><div class="form-buttons"><button class="secondary" id="cancelRestart">Hủy</button><button class="primary" id="confirmRestart">Chơi mới</button></div>');$('cancelRestart').onclick=closeModal;$('confirmRestart').onclick=()=>{state=fresh();ensureDecorState(state);ensureLifeState(state);ensureExtraState(state);ensureStaffState(state);ensureDramaState(state);ensureIdentityState(state);ensureStoryState(state);ensureAtelierState(state);ensureSkillState(state);ensureTutorialState(state);ensureEventDeckState(state);ensureCompleteState(state);if(window.IsoShop&&typeof window.IsoShop.resetAll==='function')window.IsoShop.resetAll();picked=null;feedback='';save();closeModal();renderAvatar(true);setTab('shop');openNameModal(true)}}};
 let calSelectedDay=null,calPage=null;
 function getCalendarDayEvents(d){
  const list=[];
@@ -3117,7 +3161,7 @@ function getCalendarDayEvents(d){
  if(d===4){
   list.push({
    kind:'story',short:'Hạn cọc ông Trịnh',tag:'Biến cố đầu game',title:'Hạn chót tiền cọc đợt 1',
-   desc:'Ông Trịnh tới sạp đòi 450.000đ tiền giữ cọc mặt bằng tiệm cũ của bà ngoại — có thể trả ngay hoặc nhận kèo bán tối thiểu 3 món.'
+   desc:'Ông Trịnh tới tiệm đòi 450.000đ tiền giữ cọc mặt bằng tiệm cũ của bà ngoại — có thể trả ngay hoặc nhận kèo bán tối thiểu 3 món.'
   });
  }
  const bt=getBattleDayInfo(d);
@@ -3234,7 +3278,7 @@ function renderWarehouse(){
  const lowCnt=inStock.filter(p=>(state.stock[p.id]||0)<=1).length;
  if($('whSummary')){
   $('whSummary').innerHTML=
-   '<div class="wh-stat"><small>Số mẫu tồn kho</small><b>'+inStock.length+' mẫu</b><span>'+state.display.length+'/'+lvl().slots+' đang trưng bày</span></div>'+
+   '<div class="wh-stat"><small>Số mẫu tồn kho</small><b>'+inStock.length+' mẫu</b><span>'+state.display.length+'/'+maxDisplaySlots()+' đang trưng bày</span></div>'+
    '<div class="wh-stat"><small>Tổng số lượng</small><b>'+totalQty+' món</b><span>'+(lowCnt?lowCnt+' mẫu sắp hết':'Kho ổn định')+'</span></div>'+
    '<div class="wh-stat"><small>Giá trị vốn</small><b>'+fmt(totalCostVal)+'</b><span>Tiền hàng đang nằm kho</span></div>'+
    '<div class="wh-stat"><small>Doanh thu dự kiến</small><b>'+fmt(totalSaleVal)+'</b><span>Lãi ước tính '+fmt(Math.max(0,totalSaleVal-totalCostVal))+'</span></div>';
@@ -3322,7 +3366,7 @@ function renderWarehouseGrid(){
    state.display=state.display.filter(x=>x!==id);
    toast('Đã gỡ mẫu khỏi giá treo.');
   }else{
-   if(state.display.length>=lvl().slots){toast('Giá treo đã đầy ('+lvl().slots+'/'+lvl().slots+'). Hãy gỡ bớt 1 mẫu hoặc nâng cấp tiệm.');return;}
+   if(state.display.length>=maxDisplaySlots()){toast('Giá treo đã đầy ('+maxDisplaySlots()+'/'+maxDisplaySlots()+'). Hãy gỡ bớt 1 mẫu hoặc nâng cấp tiệm.');return;}
    state.display.push(id);
    toast('Đã đưa mẫu lên giá treo hôm nay.');
   }
