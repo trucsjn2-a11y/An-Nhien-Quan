@@ -2,20 +2,20 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.2.17';
+const W=768,H=2048,S=2,VER='4.2.22';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
  return k==='crop'?'croptop':k;
 }
 const groups={
- top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu'],
- bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown'],
+ top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu','offshoulder_cream','offshoulder_berry'],
+ bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown','satinskirt_champagne','satinskirt_sage'],
  outer:['hoodie','denim','cardigan','blazer','bomber','tweed','trench','hoodie_cream','denim_black','cardigan_pink','blazer_navy','bomber_black','tweed_pink','trench_camel','sk_blazer_kem','sk_aokhoac_gam'],
  dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden'],
- shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black'],
+ shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black','maryjane_ivory','maryjane_mocha'],
  bag:['tote','crossbody','strawbag','minibag','tote_black','crossbody_cream','strawbag_cream','minibag_black'],
- accessory:['pearl','pearl_gold'],
+ accessory:['pearl','pearl_gold','choker_velvet','choker_ruby','pendant_moon','pendant_star','scarf_silk','scarf_rose'],
  hair:['longwave','ponytail','twintails','ashbob','longwave_honey','ponytail_chestnut','ashbob_platinum','twintails_peach','longwave_burgundy','ashbob_milktea','ponytail_jet','twintails_mist','hair_hime','hair_wolf','hair_bun_high','hair_twinbuns','hair_halfup','hair_pixie','hair_sidebraid','hair_curls_short','hair_lowbun','hair_straight_long'],
  face:['face_sweet','face_chic','face_wink','face_glam','face_cool','face_shy','face_laugh','face_pout','face_surprised','face_sleepy','face_smirk','face_starry','face_gentle','face_kitten','face_vintage']
 };
@@ -200,11 +200,11 @@ async function draw(canvas,outfit,opts={}){
  if(o.shoes)replaceShoes(bc,byId.get(o.shoes),body,o);
  if(o.bag)drawBag(bc,byId.get(o.bag),body,o.bag);
  // 5. Pearl necklace (sits naturally on base_body's bare neck, behind hair_front)
- const pearlImg=baseOf(o.accessory)==='pearl'?byId.get(o.accessory):null;
- if(pearlImg)bc.drawImage(pearlImg,0,0);
+ const neckAcc=o.accessory&&['pearl','choker','pendant','scarf'].includes(baseOf(o.accessory));
+ if(neckAcc)bc.drawImage(byId.get(o.accessory),0,0);
  // 6. Hair front layer & head/face accessories
  if(byRole.hair_front)byRole.hair_front.forEach(x=>bc.drawImage(x.img,0,0));
- if(o.accessory&&baseOf(o.accessory)!=='pearl')bc.drawImage(byId.get(o.accessory),0,0);
+ if(o.accessory&&!neckAcc)bc.drawImage(byId.get(o.accessory),0,0);
  const sc=opts&&opts.bodyShape&&BODY_SCALE[opts.bodyShape]?BODY_SCALE[opts.bodyShape]:[1,1];
  const sh=c.createRadialGradient(200*S,978*S,4*S,200*S,978*S,87*S*sc[0]);sh.addColorStop(0,'rgba(47,28,35,.22)');sh.addColorStop(1,'rgba(47,28,35,0)');
  c.save();c.translate(0,978*S);c.scale(1,.16);c.translate(0,-978*S);c.fillStyle=sh;c.fillRect(106*S,885*S,188*S,186*S);c.restore();

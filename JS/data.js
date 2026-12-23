@@ -83,7 +83,13 @@ items:[
 {id:'crossbody_cream',name:'Túi đeo chéo kem sang',type:'Túi xách',layer:'bag',style:'Thanh lịch',cost:172,price:349,color:'Kem',size:'Free'},
 {id:'strawbag_cream',name:'Túi cói kem sáng',type:'Túi xách',layer:'bag',style:'Nữ tính',cost:122,price:249,color:'Kem cói',size:'Free'},
 {id:'minibag_black',name:'Túi kẹp nách đen',type:'Túi xách',layer:'bag',style:'Thanh lịch',cost:146,price:295,color:'Đen',size:'Free'},
-{id:'pearl_gold',name:'Vòng cổ ngọc trai ánh vàng',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:96,price:195,color:'Vàng ngọc',size:'Free'}
+{id:'pearl_gold',name:'Vòng cổ ngọc trai ánh vàng',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:96,price:195,color:'Vàng ngọc',size:'Free'},
+{id:'choker_velvet',name:'Choker nhung đen ngọc trai',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:78,price:165,color:'Đen ngọc',size:'Free'},
+{id:'choker_ruby',name:'Choker nhung đỏ rượu',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:80,price:169,color:'Đỏ rượu',size:'Free'},
+{id:'pendant_moon',name:'Dây chuyền trăng khuyết vàng',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:102,price:215,color:'Vàng ánh',size:'Free'},
+{id:'pendant_star',name:'Dây chuyền trăng sao bạc',type:'Phụ kiện',layer:'accessory',style:'Tối giản',cost:98,price:209,color:'Bạc sáng',size:'Free'},
+{id:'scarf_silk',name:'Khăn lụa cổ kem hoa văn',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:88,price:185,color:'Kem vàng',size:'Free'},
+{id:'scarf_rose',name:'Khăn lụa cổ hồng đất',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:90,price:189,color:'Hồng đất',size:'Free'}
 ,
 {id:'set_spring_sakura',name:'Bộ lụa hoa anh đào Xuân',type:'Đồ bộ',layer:'dress',style:'Nữ tính',color:'Hồng phấn',season:'Xuân',cost:192,price:389,size:'S–M',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
 {id:'set_spring_mint',name:'Bộ công sở xanh mint Xuân',type:'Đồ bộ',layer:'dress',style:'Thanh lịch',color:'Xanh bạc hà',season:'Xuân',cost:205,price:415,size:'S–L',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
@@ -161,7 +167,13 @@ items:[
   {id:'nat_sari_ruby',name:'Sari đỏ rượu viền vàng',type:'Đầm',layer:'dress',season:'Thu',style:'Thanh lịch',color:'Đỏ rượu',cost:340,price:680,size:'S–L'},
   {id:'fest_newyear_gala',name:'Đầm dạ hội ánh sao',type:'Đầm',layer:'dress',season:'Đông',festival:'Giao Thừa',style:'Thanh lịch',color:'Xanh đêm',cost:395,price:790,size:'S–L'},
   {id:'fest_dirndl',name:'Đầm Dirndl cổ điển',type:'Đầm',layer:'dress',season:'Thu',festival:'Lễ hội Thu',style:'Nữ tính',color:'Xanh rêu kem',cost:295,price:590,size:'S–L'},
-  {id:'fest_spring_garden',name:'Đầm voan vườn xuân',type:'Đầm',layer:'dress',season:'Xuân',festival:'Lễ hội Hoa',style:'Nữ tính',color:'Vàng bơ',cost:280,price:560,size:'S–L'}
+  {id:'fest_spring_garden',name:'Đầm voan vườn xuân',type:'Đầm',layer:'dress',season:'Xuân',festival:'Lễ hội Hoa',style:'Nữ tính',color:'Vàng bơ',cost:280,price:560,size:'S–L'},
+  {id:'offshoulder_cream',name:'Áo trễ vai dệt kim kem',type:'Áo',layer:'top',season:'Thu',style:'Nữ tính',color:'Trắng kem',cost:118,price:245,size:'S–L'},
+  {id:'offshoulder_berry',name:'Áo trễ vai dệt kim đỏ rượu',type:'Áo',layer:'top',season:'Đông',style:'Thanh lịch',color:'Đỏ rượu',cost:122,price:255,size:'S–L'},
+  {id:'satinskirt_champagne',name:'Chân váy lụa đuôi cá champagne',type:'Váy',layer:'bottom',style:'Thanh lịch',color:'Vàng champagne',cost:142,price:289,size:'S–L'},
+  {id:'satinskirt_sage',name:'Chân váy lụa đuôi cá xanh bơ',type:'Váy',layer:'bottom',season:'Xuân',style:'Thanh lịch',color:'Xanh bơ',cost:145,price:295,size:'S–L'},
+  {id:'maryjane_ivory',name:'Giày Mary Jane kem ngọc',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Trắng ngà',cost:175,price:355,size:'36–39'},
+  {id:'maryjane_mocha',name:'Giày Mary Jane nâu mocha',type:'Giày',layer:'shoes',season:'Thu',style:'Thanh lịch',color:'Nâu mocha',cost:180,price:365,size:'36–39'}
 ],
 names:['Linh','Mai','Khánh','An','Phương','Nhi','Hà','Vy','Quỳnh','Trang','Ngọc','Thảo'],
 levels:[

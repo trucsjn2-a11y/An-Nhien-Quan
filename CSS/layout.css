@@ -833,9 +833,9 @@ body:has(#shop:not([hidden])) main>#shop{flex:1 1 0%;min-height:0;height:100%;di
  }
  #wardrobe .profile-identity{gap:6px!important;min-width:0;flex:1 1 auto}
  #wardrobe .profile-avatar-ring{display:none!important}
- #wardrobe .profile-name-row{gap:5px!important;flex-wrap:nowrap!important}
- #wardrobe .profile-name-row h2{font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #wardrobe .profile-rename-btn{height:24px!important;padding:0 8px!important;font-size:10.5px!important}
+ #wardrobe .profile-name-row{gap:4px!important;flex-wrap:wrap!important;align-items:center!important}
+ #wardrobe .profile-name-row h2{font-size:13px!important;white-space:nowrap;flex:0 0 auto!important;margin:0!important}
+ #wardrobe .profile-rename-btn,#wardrobe .profile-skill-btn{height:24px!important;min-height:24px!important;padding:0 7px!important;font-size:10px!important;border-radius:99px!important;white-space:nowrap!important}
  #wardrobe #profileSubtitle{display:none!important}
  #wardrobe .ward-head-btns{
   flex:none!important;
@@ -920,9 +920,9 @@ body:has(#shop:not([hidden])) main>#shop{flex:1 1 0%;min-height:0;height:100%;di
  #wardrobe .collection-tools{flex:none!important;display:flex!important;flex-direction:column!important;gap:4px!important}
  #wardrobe .wardrobe-subhead{margin:0!important;gap:4px!important;flex-direction:column!important;align-items:stretch!important}
  #wardrobe .wardrobe-subhead h3,#wardrobe .wardrobe-hint,#wardrobe .ward-count{display:none!important}
- #wardrobe .ward-sub-controls{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
- #wardrobe #wardSearch{flex:1 1 100%!important;width:100%!important;height:30px!important;font-size:12px!important;padding:0 8px!important}
- #wardrobe .owned-toggle{flex:1 1 auto!important;height:24px!important;padding:0 5px!important;font-size:9.5px!important;border-radius:99px!important;text-align:center}
+ #wardrobe .ward-sub-controls{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important;align-items:center!important}
+ #wardrobe #wardSearch{grid-column:1/-1!important;width:100%!important;height:30px!important;font-size:12px!important;padding:0 9px!important;box-sizing:border-box!important}
+ #wardrobe .owned-toggle{width:100%!important;height:26px!important;min-height:26px!important;padding:0 4px!important;font-size:10px!important;border-radius:99px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
  #wardrobe #wardrobeFilters{
   display:flex!important;
   flex-wrap:nowrap!important;
@@ -944,28 +944,49 @@ body:has(#shop:not([hidden])) main>#shop{flex:1 1 0%;min-height:0;height:100%;di
  #wardrobe .wardrobe-free #outfitItems.fitting-items{
   flex:1 1 auto!important;
   min-height:0!important;
+  height:100%!important;
   overflow-y:auto!important;
   overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:max-content!important;
   align-content:start!important;
-  gap:5px!important;
-  padding:2px 2px 6px 0!important;
+  gap:6px!important;
+  padding:2px 2px 10px 0!important;
   scrollbar-width:thin;
  }
  #wardrobe .wardrobe-free #outfitItems.fitting-items>.fitting-item{
+  content-visibility:visible!important;
+  contain:none!important;
   flex:none!important;
+  display:flex!important;
+  flex-direction:column!important;
   width:100%!important;
   min-width:0!important;
+  height:auto!important;
+  min-height:110px!important;
   padding:4px!important;
   border-radius:9px!important;
-  contain-intrinsic-size:90px 125px!important;
+  box-sizing:border-box!important;
  }
  #wardrobe .wardrobe-free #outfitItems.fitting-items>.fitting-item .fitting-item-art{
-  height:auto!important;
-  aspect-ratio:1/1!important;
+  flex:0 0 80px!important;
+  height:80px!important;
+  width:100%!important;
+  aspect-ratio:auto!important;
   padding:3px!important;
   border-radius:7px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+ }
+ #wardrobe .wardrobe-free #outfitItems.fitting-items>.fitting-item .fitting-item-art img{
+  max-width:100%!important;
+  max-height:100%!important;
+  width:auto!important;
+  height:auto!important;
+  object-fit:contain!important;
  }
  #wardrobe .wardrobe-free #outfitItems.fitting-items>.fitting-item .fitting-item-text{padding:3px 1px 0!important;gap:0!important}
  #wardrobe .wardrobe-free #outfitItems.fitting-items>.fitting-item .fitting-item-text b{
