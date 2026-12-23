@@ -675,7 +675,7 @@ main>.screen:not([hidden]){
   content:"";
   position:absolute;
   inset:-6px;
-  background:url('../Assets/ui/avatar_frame.webp?v=2.25.0') center / contain no-repeat;
+  background:url('../Assets/ui/avatar_frame.webp?v=4.2.19') center / contain no-repeat;
   pointer-events:none;
   filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
 }
@@ -694,7 +694,7 @@ main>.screen:not([hidden]){
   background:transparent !important;
   border-style:solid !important;
   border-width:9px 14px !important;
-  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.0') 26 42 fill / 9px 14px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=4.2.19') 26 42 fill / 9px 14px / 0 stretch !important;
   box-shadow:0 3px 8px rgba(0,0,0,.38) !important;
   min-height:42px;
 }
@@ -749,7 +749,7 @@ main>.screen:not([hidden]){
 .hud-rail .side-btn{
   border-style:solid !important;
   border-width:8px 13px !important;
-  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.0') 26 42 fill / 8px 13px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=4.2.19') 26 42 fill / 8px 13px / 0 stretch !important;
   background:transparent !important;
   color:#fff4e2 !important;
   text-shadow:0 1px 2px rgba(0,0,0,.65);
@@ -815,7 +815,7 @@ main > .nav button.active{
   border:none !important;
   border-style:solid !important;
   border-width:8px 12px !important;
-  border-image:url('../Assets/ui/btn_gold.webp?v=2.25.0') 24 46 fill / 8px 12px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_gold.webp?v=4.2.19') 24 46 fill / 8px 12px / 0 stretch !important;
   background:transparent !important;
   color:#3a2011 !important;
   font-weight:700 !important;
@@ -831,7 +831,7 @@ main > .nav button.active .ui-ico-nav{
 #scene{
   border-style:solid !important;
   border-width:12px !important;
-  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 54 / 12px / 0 stretch !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=4.2.19') 54 / 12px / 0 stretch !important;
   border-radius:12px !important;
   box-shadow:0 14px 36px rgba(14,7,4,.62) !important;
 }
@@ -839,7 +839,7 @@ main > .nav button.active .ui-ico-nav{
 #salesPanel{
   border-style:solid !important;
   border-width:14px !important;
-  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 56 / 14px / 0 stretch !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=4.2.19') 56 / 14px / 0 stretch !important;
   background:linear-gradient(180deg, #fbf4e6 0%, #f3e6cf 100%) !important;
   box-shadow:0 12px 32px rgba(15,7,4,.55), inset 0 0 24px rgba(168,124,72,.14) !important;
   border-radius:10px !important;
@@ -848,7 +848,7 @@ main > .nav button.active .ui-ico-nav{
 .modal-card{
   border-style:solid !important;
   border-width:16px !important;
-  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 56 / 16px / 0 stretch !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=4.2.19') 56 / 16px / 0 stretch !important;
   background:linear-gradient(180deg, #fcf6ea 0%, #f3e6cf 100%) !important;
   box-shadow:0 20px 56px rgba(10,4,2,.72) !important;
   border-radius:12px !important;
@@ -857,7 +857,7 @@ main > .nav button.active .ui-ico-nav{
 .fitting-mirror{
   border-style:solid !important;
   border-width:12px !important;
-  border-image:url('../Assets/ui/panel_frame.webp?v=2.25.0') 54 / 12px / 0 stretch !important;
+  border-image:url('../Assets/ui/panel_frame.webp?v=4.2.19') 54 / 12px / 0 stretch !important;
   border-radius:10px !important;
 }
 
@@ -866,7 +866,7 @@ main > .nav button.active .ui-ico-nav{
   position:relative;
   margin:-4px -4px 10px -4px !important;
   padding:14px 16px 12px !important;
-  background:url('../Assets/ui/banner_ribbon.webp?v=2.25.0') center / 100% 100% no-repeat !important;
+  background:url('../Assets/ui/banner_ribbon.webp?v=4.2.19') center / 100% 100% no-repeat !important;
   border-bottom:none !important;
   min-height:68px;
   align-items:center !important;
@@ -892,21 +892,26 @@ main > .nav button.active .ui-ico-nav{
 }
 
 .modal-head{
-  margin:-6px -6px 12px -6px !important;
-  padding:14px 20px 12px !important;
-  background:url('../Assets/ui/banner_ribbon.webp?v=2.25.0') center / 100% 100% no-repeat !important;
-  border-bottom:none !important;
-  min-height:62px;
+  margin:0 0 12px 0 !important;
+  padding:8px 4px 12px !important;
+  background:#fdf7eb !important;
+  border-bottom:2px solid #d9be98 !important;
+  min-height:0 !important;
 }
 .modal-head h2{
-  color:#fff8ea !important;
-  text-shadow:0 2px 4px rgba(0,0,0,.75);
-  padding-left:18px;
+  color:#3a1d10 !important;
+  text-shadow:none !important;
+  font-size:21px !important;
+  font-weight:800 !important;
+  line-height:1.25 !important;
+  padding-left:11px !important;
+  border-left:4px solid #c99242 !important;
 }
 .modal-head .round{
   background:radial-gradient(circle at 35% 30%, #6a3d2b, #321a11) !important;
-  border:2px solid #e2b66e !important;
+  border:2px solid #d9a95c !important;
   color:#fff6e6 !important;
+  flex-shrink:0;
 }
 
 /* 8. Painted 3D 9-Slice Game Buttons (Gold CTA & Terracotta-Rose Secondary) */
@@ -915,7 +920,7 @@ button.primary,
 #sceneAction{
   border-style:solid !important;
   border-width:11px 20px !important;
-  border-image:url('../Assets/ui/btn_gold.webp?v=2.25.0') 24 46 fill / 11px 20px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_gold.webp?v=4.2.19') 24 46 fill / 11px 20px / 0 stretch !important;
   background:transparent !important;
   color:#381e0e !important;
   font-weight:700 !important;
@@ -942,7 +947,7 @@ button.secondary,
 .quick-toggles button.active{
   border-style:solid !important;
   border-width:9px 16px !important;
-  border-image:url('../Assets/ui/btn_rose.webp?v=2.25.0') 24 44 fill / 9px 16px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_rose.webp?v=4.2.19') 24 44 fill / 9px 16px / 0 stretch !important;
   background:transparent !important;
   color:#fff8f0 !important;
   font-weight:600 !important;
@@ -1005,7 +1010,7 @@ button.secondary:hover,
   background:transparent !important;
   border-style:solid !important;
   border-width:10px 14px !important;
-  border-image:url('../Assets/ui/btn_wood.webp?v=2.25.1') 26 42 fill / 10px 14px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_wood.webp?v=4.2.19') 26 42 fill / 10px 14px / 0 stretch !important;
   box-shadow:0 4px 10px rgba(28,14,7,.26) !important;
   display:flex !important;
   align-items:center !important;
@@ -1059,14 +1064,14 @@ button.secondary:hover,
   border:1px solid rgba(226,182,110,.65) !important;
 }
 
-/* Modal header ribbon generous safe padding */
+/* Modal header clean typography (ribbon removed) */
 .modal-head{
-  padding:16px 44px 14px !important;
-  min-height:66px !important;
+  padding:8px 4px 12px !important;
+  min-height:0 !important;
 }
 .modal-head h2{
-  padding-left:0 !important;
-  font-size:19px !important;
+  padding-left:11px !important;
+  font-size:21px !important;
 }
 
 /* 3. Fix Giá treo floating plaque so icon + text sit cleanly inside the wood frame */
@@ -1516,7 +1521,7 @@ button.secondary{
 /* Keep the ornate 9-slice painted game plates exclusively for Hero CTAs */
 #saleActions .primary,
 #sceneAction{
-  border-image:url('../Assets/ui/btn_gold.webp?v=2.26.1') 24 46 fill / 9px 18px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_gold.webp?v=4.2.19') 24 46 fill / 9px 18px / 0 stretch !important;
   border-style:solid !important;
   border-width:9px 18px !important;
   background:transparent !important;
@@ -1524,7 +1529,7 @@ button.secondary{
   color:#381e0e !important;
 }
 #saleActions .secondary{
-  border-image:url('../Assets/ui/btn_rose.webp?v=2.26.1') 24 44 fill / 9px 18px / 0 stretch !important;
+  border-image:url('../Assets/ui/btn_rose.webp?v=4.2.19') 24 44 fill / 9px 18px / 0 stretch !important;
   border-style:solid !important;
   border-width:9px 18px !important;
   background:transparent !important;
@@ -1735,4 +1740,19 @@ main > .screen:not(#shop){
 }
 .screen:not(#shop) .section-head p:not(.eyebrow){
   color:#634634 !important;
+}
+
+
+/* ==========================================================================
+   v2.27.1 — WORN CHIPS CONTRAST FIX (Wardrobe)
+   ========================================================================== */
+.worn-chip{
+  background:#f3e4c8 !important;
+  color:#382012 !important;
+  border:1px solid rgba(176,136,84,.58) !important;
+  font-weight:600 !important;
+}
+.worn-chip:hover{
+  background:#e9d3ad !important;
+  color:#261409 !important;
 }

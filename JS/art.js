@@ -1,5 +1,5 @@
 (()=>{
-const V='?v=2.25.0';
+const V='?v='+(window.APP_VERSION||'4.2.28');
 const map={
  shop:'ico_shop',
  import:'ico_import',

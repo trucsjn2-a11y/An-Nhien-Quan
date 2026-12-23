@@ -2,25 +2,25 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='2.9.4';
+const W=768,H=2048,S=2,VER='4.2.28';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
  return k==='crop'?'croptop':k;
 }
 const groups={
- top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu'],
- bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown'],
+ top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu','offshoulder_cream','offshoulder_berry'],
+ bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown','satinskirt_champagne','satinskirt_sage'],
  outer:['hoodie','denim','cardigan','blazer','bomber','tweed','trench','hoodie_cream','denim_black','cardigan_pink','blazer_navy','bomber_black','tweed_pink','trench_camel','sk_blazer_kem','sk_aokhoac_gam'],
- dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem'],
- shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black'],
+ dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden'],
+ shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black','maryjane_ivory','maryjane_mocha'],
  bag:['tote','crossbody','strawbag','minibag','tote_black','crossbody_cream','strawbag_cream','minibag_black'],
- accessory:['pearl','pearl_gold'],
+ accessory:['pearl','pearl_gold','choker_velvet','choker_ruby','pendant_moon','pendant_star','scarf_silk','scarf_rose'],
  hair:['longwave','ponytail','twintails','ashbob','longwave_honey','ponytail_chestnut','ashbob_platinum','twintails_peach','longwave_burgundy','ashbob_milktea','ponytail_jet','twintails_mist','hair_hime','hair_wolf','hair_bun_high','hair_twinbuns','hair_halfup','hair_pixie','hair_sidebraid','hair_curls_short','hair_lowbun','hair_straight_long'],
  face:['face_sweet','face_chic','face_wink','face_glam','face_cool','face_shy','face_laugh','face_pout','face_surprised','face_sleepy','face_smirk','face_starry','face_gentle','face_kitten','face_vintage']
 };
 const optional=['outer','dress','shoes','bag','accessory','hair','face'];
-const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel']);
+const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel','nat_sari_ruby','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai']);
 const hairWithBack=new Set(['ponytail','ponytail_chestnut','ponytail_jet','longwave','longwave_honey','longwave_burgundy','hair_hime']);
 const all=['base_body','default_bob']
  .concat(Object.values(groups).flat())
@@ -39,12 +39,56 @@ function load(id){
  if(!all.includes(id))return Promise.reject(new Error('Unknown fitting sprite '+id));
  const fileId=spriteAlias[id]||id;
  if(!assets.has(fileId))assets.set(fileId,new Promise((ok,fail)=>{
-  const i=new Image();
+  const i=new Image();i.decoding='async';
   i.onload=()=>i.naturalWidth===W&&i.naturalHeight===H?ok(i):fail(new Error('Invalid registration: '+fileId));
   i.onerror=()=>fail(new Error('Unable to load fitting sprite '+fileId));
   i.src='Assets/fitting/'+fileId+'.webp?v='+VER;
  }));
  return assets.get(fileId);
+}
+
+const INCOMPAT_LIP_FACES=new Set(['face_laugh','face_pout','face_surprised']);
+const MAKEUP_PALETTES={
+ lip:[
+  {id:'lip_rose_tea',name:'Hồng trà sữa',hex:'#c96a6e',rgb:[201,106,110],a:0.46},
+  {id:'lip_peach',name:'Cam đào tươi',hex:'#e07058',rgb:[224,112,88],a:0.46},
+  {id:'lip_brick',name:'Đỏ đất trendy',hex:'#a83834',rgb:[168,56,52],a:0.54},
+  {id:'lip_velvet_red',name:'Đỏ nhung',hex:'#b51d2e',rgb:[181,29,46],a:0.56},
+  {id:'lip_berry',name:'Hồng mận berry',hex:'#9e2d56',rgb:[158,45,86],a:0.52},
+  {id:'lip_coral',name:'Đỏ san hô',hex:'#d94646',rgb:[217,70,70],a:0.50},
+  {id:'lip_nude',name:'Nude Tây ấm',hex:'#b87c68',rgb:[184,124,104],a:0.44},
+  {id:'lip_wine',name:'Đỏ rượu vang',hex:'#7a182c',rgb:[122,24,44],a:0.58}
+ ],
+ blush:[
+  {id:'blush_peach',name:'Má hồng đào',hex:'#ee8478',rgb:[238,132,120],a:0.30,style:'classic'},
+  {id:'blush_baby',name:'Hồng phấn nhẹ',hex:'#f28ea8',rgb:[242,142,168],a:0.28,style:'classic'},
+  {id:'blush_coral',name:'Cam san hô',hex:'#ef7c5a',rgb:[239,124,90],a:0.29,style:'classic'},
+  {id:'blush_igari',name:'Say rượu ngang mũi',hex:'#e86f7c',rgb:[232,111,124],a:0.30,style:'igari'},
+  {id:'blush_rosewood',name:'Hồng đất tây',hex:'#c96c6b',rgb:[201,108,107],a:0.28,style:'sculpt'},
+  {id:'blush_freckles',name:'Cam + Tàn nhang',hex:'#e88262',rgb:[232,130,98],a:0.26,style:'freckles'}
+ ],
+ eye:[
+  {id:'eye_brown',name:'Nâu tây tự nhiên',hex:'#8f5c43',rgb:[143,92,67],a:0.34,style:'lid'},
+  {id:'eye_pink_shimmer',name:'Hồng nhũ Hàn',hex:'#df8498',rgb:[223,132,152],a:0.32,shimmer:'#fff0f4',style:'shimmer'},
+  {id:'eye_gold_party',name:'Nhũ vàng tiệc',hex:'#c99246',rgb:[201,146,70],a:0.34,shimmer:'#fff4c8',style:'shimmer'},
+  {id:'eye_peach',name:'Cam đào ngọt',hex:'#e68e6c',rgb:[230,142,108],a:0.31,style:'lid'},
+  {id:'eye_smoky',name:'Khói quyến rũ',hex:'#58454f',rgb:[88,69,79],a:0.38,style:'smoky'},
+  {id:'eye_aegyosal',name:'Bọng mắt nhũ',hex:'#f5cfa0',rgb:[245,207,160],a:0.30,shimmer:'#fff6df',style:'aegyosal'}
+ ]
+};
+const makeupById={
+ lip:Object.fromEntries(MAKEUP_PALETTES.lip.map(x=>[x.id,x])),
+ blush:Object.fromEntries(MAKEUP_PALETTES.blush.map(x=>[x.id,x])),
+ eye:Object.fromEntries(MAKEUP_PALETTES.eye.map(x=>[x.id,x]))
+};
+function normalizeMakeup(m){
+ const x=m&&typeof m==='object'?m:{};
+ return {
+  lip:makeupById.lip[x.lip]?x.lip:null,
+  lipGloss:!!x.lipGloss,
+  blush:makeupById.blush[x.blush]?x.blush:null,
+  eye:makeupById.eye[x.eye]?x.eye:null
+ };
 }
 function normalize(o){
  const x=o&&typeof o==='object'?o:{};
@@ -58,7 +102,8 @@ function normalize(o){
   bag:groups.bag.includes(x.bag)?x.bag:null,
   accessory:groups.accessory.includes(x.accessory)?x.accessory:null,
   hair:groups.hair.includes(x.hair)?x.hair:null,
-  face:groups.face.includes(x.face)?x.face:null
+  face:groups.face.includes(x.face)?x.face:null,
+  makeup:normalizeMakeup(x.makeup)
  };
 }
 function wearing(o){
@@ -97,11 +142,11 @@ function plan(o){
    layers.push({id:o.dress+'-under',clipMode:isH?'dress_hoodie':'dress_outer',role:'garment'},{id:o.outer,role:'garment'});
   }else layers.push({id:o.dress,role:'garment'});
  }else if(!o.outer){
-  layers.push({id:o.bottom,role:'garment'},{id:o.top,role:'garment'});
+  layers.push({id:o.top,role:'garment'},{id:o.bottom,role:'garment'});
  }else if(baseOf(o.outer)==='hoodie'){
   layers.push({id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }else{
-  layers.push({id:o.bottom,role:'garment'},{id:o.top,clip:[144,165,112,205],role:'garment'},{id:o.outer,role:'garment'});
+  layers.push({id:o.top,clip:[160,165,86,205],role:'garment'},{id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }
  if(o.shoes)layers.push({id:o.shoes,role:'shoes'});
  if(o.bag)layers.push({id:o.bag,role:'bag'});
@@ -130,11 +175,12 @@ function repairJacket(id,img){
  repaired.set(id,b);return b;
 }
 const hems={jeans:908,widejeans:910,trousers:941,cargopants:909};
-const dressHems={aodai_sen:912,fest_tet:912,jumpsuit_ivory:914,trench_set_camel:914,overalls_denim:912,velvet_gown_emerald:938,set_spring_mint:941,set_autumn_camel:941,set_autumn_olive:909,set_winter_knit:941};
+const dressHems={aodai_sen:912,fest_tet:912,jumpsuit_ivory:914,trench_set_camel:914,overalls_denim:912,velvet_gown_emerald:938,set_spring_mint:941,set_autumn_camel:941,set_autumn_olive:909,set_winter_knit:941,nat_nhat_binh:912,nat_kimono_sakura:920,nat_hanbok_peach:900,nat_chut_thai:910,nat_sari_ruby:942,fest_newyear_gala:942,set_summer_sky:942,qipao_jade:942,fest_dirndl:942,offshoulder_rose:942,boho_tiered:942,furcoat_winter:942,princess_tulle:942};
 function replaceShoes(c,img,body,o){
  const base=cloneCanvas(body);
- const hem=o.dress?(dressHems[o.dress]||null):hems[baseOf(o.bottom)];
- c.clearRect(0,946*S,W,48*S);c.clearRect(0,930*S,139*S,16*S);c.clearRect(261*S,930*S,W-261*S,16*S);
+ const drKey=o.dress?(spriteAlias[o.dress]||o.dress):null;
+ const hem=drKey?(dressHems[drKey]||null):hems[baseOf(o.bottom)];
+ c.clearRect(0,944*S,W,50*S);c.clearRect(0,926*S,154*S,18*S);c.clearRect(246*S,926*S,W-246*S,18*S);
  c.drawImage(img,0,0);
  if(hem)c.drawImage(base,0,824*S,W,(hem-824)*S,0,824*S,W,(hem-824)*S);
 }
@@ -171,6 +217,114 @@ function fitCheck(item,bodyId){
  return{ok:true,level:'ok',label:'Vừa vặn',note:'Dễ mặc với dáng mảnh mai.'};
 }
 const BODY_SCALE={petite:[0.90,0.90],slim:[0.95,0.97],curvy:[1.09,0.95],tall:[0.97,1.01]};
+
+function drawSoftRadial(c,cx,cy,rx,ry,rot,rgb,a,op){
+ c.save();
+ c.globalCompositeOperation=op||'multiply';
+ c.translate(cx,cy);
+ if(rot)c.rotate(rot);
+ c.scale(rx,ry);
+ const g=c.createRadialGradient(0,0,0,0,0,1);
+ g.addColorStop(0,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a.toFixed(3)})`);
+ g.addColorStop(0.55,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(a*0.52).toFixed(3)})`);
+ g.addColorStop(1,`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+ c.fillStyle=g;
+ c.beginPath();c.arc(0,0,1,0,Math.PI*2);c.fill();
+ c.restore();
+}
+function drawMakeup(bc,o){
+ const mk=o&&o.makeup?o.makeup:null;
+ if(!mk||(!mk.lip&&!mk.blush&&!mk.eye))return;
+ // 1. Blush (coordinates calibrated to base_body.webp 768x2048)
+ if(mk.blush&&makeupById.blush[mk.blush]){
+  const bl=makeupById.blush[mk.blush];
+  if(bl.style==='igari'){
+   drawSoftRadial(bc,352,226,25,13,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,438,219,25,13,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,395,222,28,9,-0.08,bl.rgb,bl.a*0.72,'multiply');
+  }else if(bl.style==='sculpt'){
+   drawSoftRadial(bc,344,230,27,13,-0.32,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,444,221,27,13,0.22,bl.rgb,bl.a,'multiply');
+  }else{
+   drawSoftRadial(bc,348,232,25,15,-0.08,bl.rgb,bl.a,'multiply');
+   drawSoftRadial(bc,440,224,25,15,-0.08,bl.rgb,bl.a,'multiply');
+   if(bl.style==='freckles'){
+    bc.save();bc.globalCompositeOperation='multiply';
+    const pts=[[339,228,1.3],[347,232,1.5],[354,226,1.2],[361,231,1.3],[386,225,1.2],[395,223,1.4],[404,224,1.2],[428,224,1.3],[437,221,1.5],[445,225,1.2],[451,219,1.3],[345,237,1.1],[441,229,1.1]];
+    for(const [fx,fy,fr] of pts){
+     bc.fillStyle='rgba(148,88,62,0.34)';
+     bc.beginPath();bc.arc(fx,fy,fr,0,Math.PI*2);bc.fill();
+    }
+    bc.restore();
+   }
+  }
+ }
+ // 2. Eyeshadow & Shimmer
+ if(mk.eye&&makeupById.eye[mk.eye]){
+  const ey=makeupById.eye[mk.eye];
+  if(ey.style==='aegyosal'){
+   drawSoftRadial(bc,360,209,16,3.8,-0.06,ey.rgb,ey.a*1.15,'screen');
+   drawSoftRadial(bc,431,202,16,3.8,-0.06,ey.rgb,ey.a*1.15,'screen');
+   drawSoftRadial(bc,377,204,5,3.5,0,[255,248,232],0.42,'screen');
+   drawSoftRadial(bc,414,197,5,3.5,0,[255,248,232],0.42,'screen');
+  }else{
+   drawSoftRadial(bc,358,194,20,7.5,-0.08,ey.rgb,ey.a,'multiply');
+   drawSoftRadial(bc,433,187,20,7.5,-0.08,ey.rgb,ey.a,'multiply');
+   if(ey.style==='smoky'){
+    drawSoftRadial(bc,343,197,11,6.5,-0.2,ey.rgb,ey.a*0.85,'multiply');
+    drawSoftRadial(bc,448,189,11,6.5,0.14,ey.rgb,ey.a*0.85,'multiply');
+    drawSoftRadial(bc,359,208,15,3.2,-0.06,ey.rgb,ey.a*0.5,'multiply');
+    drawSoftRadial(bc,432,201,15,3.2,-0.06,ey.rgb,ey.a*0.5,'multiply');
+   }else if(ey.style==='shimmer'){
+    drawSoftRadial(bc,360,196,11,4.5,-0.06,[255,244,234],0.42,'screen');
+    drawSoftRadial(bc,432,189,11,4.5,-0.06,[255,244,234],0.42,'screen');
+    drawSoftRadial(bc,360,209,13,3.2,-0.06,[255,242,232],0.34,'screen');
+    drawSoftRadial(bc,432,202,13,3.2,-0.06,[255,242,232],0.34,'screen');
+   }
+  }
+ }
+ // 3. Lipstick (skipped if face is an open-mouth/pout layout)
+ if(mk.lip&&makeupById.lip[mk.lip]&&!INCOMPAT_LIP_FACES.has(o.face)){
+  const lp=makeupById.lip[mk.lip];
+  const traceLips=c=>{
+   c.beginPath();
+   c.moveTo(377,261.5);
+   c.quadraticCurveTo(386,259,394.5,259);
+   c.quadraticCurveTo(398.5,260,402,260.5);
+   c.quadraticCurveTo(406,259.5,410,258);
+   c.quadraticCurveTo(419,257.5,427,256.5);
+   c.quadraticCurveTo(420,271,404,275);
+   c.quadraticCurveTo(388,273.5,377,261.5);
+   c.closePath();
+  };
+  bc.save();
+  traceLips(bc);
+  bc.clip();
+  // Soft inner-to-outer gradient tint (Korean natural gradient lip)
+  bc.globalCompositeOperation='multiply';
+  const g1=bc.createRadialGradient(402,264,2,402,265,29);
+  g1.addColorStop(0,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.85).toFixed(3)})`);
+  g1.addColorStop(0.72,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.62).toFixed(3)})`);
+  g1.addColorStop(1,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.18).toFixed(3)})`);
+  bc.fillStyle=g1;
+  bc.fillRect(370,253,65,26);
+  // Subtle true-hue veil so deeper reds/berries stay vibrant
+  bc.globalCompositeOperation='source-over';
+  const g2=bc.createRadialGradient(402,264,2,402,265,28);
+  g2.addColorStop(0,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.42).toFixed(3)})`);
+  g2.addColorStop(0.75,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},${(lp.a*0.28).toFixed(3)})`);
+  g2.addColorStop(1,`rgba(${lp.rgb[0]},${lp.rgb[1]},${lp.rgb[2]},0)`);
+  bc.fillStyle=g2;
+  bc.fillRect(370,253,65,26);
+  // Optional Glossy Finish
+  if(mk.lipGloss){
+   drawSoftRadial(bc,403,270,13,3.2,-0.08,[255,248,246],0.52,'screen');
+   drawSoftRadial(bc,394,259.5,5.5,1.8,-0.08,[255,248,246],0.34,'screen');
+   drawSoftRadial(bc,410,258.5,5.5,1.8,-0.08,[255,248,246],0.34,'screen');
+  }
+  bc.restore();
+ }
+}
 async function draw(canvas,outfit,opts={}){
  const current=(revisions.get(canvas)||0)+1;revisions.set(canvas,current);
  const o=normalize(outfit),layers=plan(o),imgs=await Promise.all(layers.map(l=>load(l.id)));
@@ -186,6 +340,7 @@ async function draw(canvas,outfit,opts={}){
  // 2. Clean hairless base body + optional custom photorealistic face
  if(byRole.base)byRole.base.forEach(x=>bc.drawImage(x.img,0,0));
  if(byRole.face)byRole.face.forEach(x=>bc.drawImage(x.img,0,0));
+ drawMakeup(bc,o);
  // 3. Headless, hairless clothing layers (bottom -> top/dress -> outer)
  if(byRole.garment)byRole.garment.forEach(({l,img})=>{
   bc.save();
@@ -199,11 +354,11 @@ async function draw(canvas,outfit,opts={}){
  if(o.shoes)replaceShoes(bc,byId.get(o.shoes),body,o);
  if(o.bag)drawBag(bc,byId.get(o.bag),body,o.bag);
  // 5. Pearl necklace (sits naturally on base_body's bare neck, behind hair_front)
- const pearlImg=baseOf(o.accessory)==='pearl'?byId.get(o.accessory):null;
- if(pearlImg)bc.drawImage(pearlImg,0,0);
+ const neckAcc=o.accessory&&['pearl','choker','pendant','scarf'].includes(baseOf(o.accessory));
+ if(neckAcc)bc.drawImage(byId.get(o.accessory),0,0);
  // 6. Hair front layer & head/face accessories
  if(byRole.hair_front)byRole.hair_front.forEach(x=>bc.drawImage(x.img,0,0));
- if(o.accessory&&baseOf(o.accessory)!=='pearl')bc.drawImage(byId.get(o.accessory),0,0);
+ if(o.accessory&&!neckAcc)bc.drawImage(byId.get(o.accessory),0,0);
  const sc=opts&&opts.bodyShape&&BODY_SCALE[opts.bodyShape]?BODY_SCALE[opts.bodyShape]:[1,1];
  const sh=c.createRadialGradient(200*S,978*S,4*S,200*S,978*S,87*S*sc[0]);sh.addColorStop(0,'rgba(47,28,35,.22)');sh.addColorStop(1,'rgba(47,28,35,0)');
  c.save();c.translate(0,978*S);c.scale(1,.16);c.translate(0,-978*S);c.fillStyle=sh;c.fillRect(106*S,885*S,188*S,186*S);c.restore();
@@ -221,5 +376,5 @@ function preloadIds(ids){
  }
  return Promise.all([...set].map(id=>load(id).catch(()=>null)));
 }
-window.Fitting={W,H,S,groups,all,builtInOuterDresses,normalize,choose,wearing,plan,draw,fitCheck,preloadIds,preload:()=>Promise.all(all.map(load))};
+window.Fitting={W,H,S,groups,all,builtInOuterDresses,MAKEUP_PALETTES,INCOMPAT_LIP_FACES,normalize,choose,wearing,plan,draw,fitCheck,preloadIds,preload:()=>Promise.all(all.map(load))};
 })();
