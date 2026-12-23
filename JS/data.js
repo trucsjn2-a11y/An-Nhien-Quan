@@ -178,10 +178,10 @@ items:[
 names:['Linh','Mai','Khánh','An','Phương','Nhi','Hà','Vy','Quỳnh','Trang','Ngọc','Thảo'],
 levels:[
 {name:'Tiệm nhỏ trong hẻm',short:'Tiệm nhỏ',venue:'tiệm',openHour:9,bg:'Assets/shop.webp',slots:4,customers:6,rent:45,price:0,rep:0,budgetMult:1.00,vipRate:0.10,mannequins:1,desc:'Phòng khởi đầu 6×6 (36 ô) — tự sắp xếp quầy, giá treo và nội thất cơ bản.'},
-{name:'Tiệm góc phố',short:'Tiệm góc phố',venue:'tiệm',openHour:9,bg:'Assets/shop.webp',slots:6,customers:8,rent:80,price:850,rep:6,budgetMult:1.06,vipRate:0.18,mannequins:2,desc:'Mở rộng mặt bằng lên 8×8 (64 ô), thêm 2 ô trưng bày và nhiều không gian đặt nội thất.'},
-{name:'Boutique mặt phố',short:'Boutique',venue:'boutique',openHour:9,bg:'Assets/shop.webp',slots:8,customers:10,rent:135,price:2000,rep:18,budgetMult:1.14,vipRate:0.30,mannequins:2,desc:'Mở rộng phòng lên 10×8 (80 ô) có lan can kính boutique, đón khách ban ngày ngân sách cao hơn.'},
-{name:'Studio thời trang',short:'Studio',venue:'studio',openHour:9,bg:'Assets/studio.webp',slots:10,customers:12,rent:220,price:4200,rep:38,budgetMult:1.26,vipRate:0.45,mannequins:2,desc:'Không gian studio 12×10 (120 ô) rộng rãi cho 2 khu trưng bày & sofa chờ, hút khách VIP.'},
-{name:'Flagship Boutique',short:'Flagship',venue:'boutique',openHour:9,bg:'Assets/boutique.webp',slots:12,customers:15,rent:340,price:7800,rep:68,budgetMult:1.42,vipRate:0.65,mannequins:2,desc:'Flagship Penthouse 14×12 (168 ô): sàn cẩm thạch rộng lớn, tối đa sức chứa và tệp khách VIP.'}
+{name:'Tiệm góc phố',short:'Tiệm góc phố',venue:'tiệm',openHour:9,bg:'Assets/shop.webp',slots:6,customers:8,rent:95,price:1600,rep:14,budgetMult:1.06,vipRate:0.18,mannequins:2,desc:'Mở rộng mặt bằng lên 8×8 (64 ô), thêm 2 ô trưng bày và nhiều không gian đặt nội thất.'},
+{name:'Boutique mặt phố',short:'Boutique',venue:'boutique',openHour:9,bg:'Assets/shop.webp',slots:8,customers:10,rent:190,price:4200,rep:42,budgetMult:1.14,vipRate:0.30,mannequins:2,desc:'Mở rộng phòng lên 10×8 (80 ô) có lan can kính boutique, đón khách ban ngày ngân sách cao hơn.'},
+{name:'Studio thời trang',short:'Studio',venue:'studio',openHour:9,bg:'Assets/studio.webp',slots:10,customers:12,rent:360,price:9800,rep:90,budgetMult:1.26,vipRate:0.45,mannequins:2,desc:'Không gian studio 12×10 (120 ô) rộng rãi cho 2 khu trưng bày & sofa chờ, hút khách VIP.'},
+{name:'Flagship Boutique',short:'Flagship',venue:'boutique',openHour:9,bg:'Assets/boutique.webp',slots:12,customers:15,rent:680,price:22000,rep:165,budgetMult:1.42,vipRate:0.65,mannequins:2,desc:'Flagship Penthouse 14×12 (168 ô): sàn cẩm thạch rộng lớn, tối đa sức chứa và tệp khách VIP.'}
 ],
 bodyTypes:[
 {id:'petite',name:'Nhỏ nhắn',sizes:'S–M',desc:'Dáng người nhỏ nhắn, hợp phom gọn gàng S–M hoặc Free.'},
@@ -313,7 +313,7 @@ weeklyTrends:[
 ],
 seasons:[
  {id:'Xuân',icon:'',name:'Mùa Xuân',desc:'Sắc hoa pastel, lụa mềm và cardigan nhẹ lên ngôi (+10% ngân sách đồ Xuân).'},
- {id:'Hạ',icon:'',name:'Mùa Hạ',desc:'Linen thoáng mát, croptop, đồ bộ đi biển và kính râm cực chạy (+10% ngân sách đồ Hạ).'},
+ {id:'Hạ',icon:'',name:'Mùa Hạ',desc:'Linen thoáng mát, croptop, đồ bộ đi biển và túi cói cực chạy (+10% ngân sách đồ Hạ).'},
  {id:'Thu',icon:'',name:'Mùa Thu',desc:'Tông nâu đất, caro, blazer và áo khoác măng tô được săn đón (+10% ngân sách đồ Thu).'},
  {id:'Đông',icon:'',name:'Mùa Đông',desc:'Len ấm, nhung lễ hội, áo dạ và boot cổ cao tăng sức mua (+10% ngân sách đồ Đông).'}
 ]

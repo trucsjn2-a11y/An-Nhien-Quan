@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JS/iso-scene.js — An Nhiên Boutique v4.2.61
+   JS/iso-scene.js — An Nhiên Boutique v4.6.2
    2.5D Isometric Enterable City Scenes & Home Decorator Engine
    - All 9 non-boutique City Locations enterable in 2:1 Isometric Canvas 2D
    - Free tap-to-walk BFS pathfinding for Chibi An Nhiên
@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.61';
+  const V = '?v=4.6.2';
   const TILE_W = 86;
   const TILE_H = 43;
 
@@ -1811,7 +1811,8 @@
   let _lastSceneDrawMs = 0;
   function loop(ts) {
     if (!activeLocId) { rafId = 0; return; }
-    if (document.hidden) {
+    const _lv = document.getElementById('liveOverlay'), _md = document.getElementById('modal'), _fb = document.getElementById('fullBodyModal'), _hm = document.getElementById('home25dOverlay');
+    if (document.hidden || (_lv && !_lv.hidden) || (_md && !_md.hidden) || (_fb && !_fb.hidden) || (_hm && !_hm.hidden)) {
       lastTs = 0;
       setTimeout(() => { if (activeLocId) rafId = requestAnimationFrame(loop); }, 250);
       return;

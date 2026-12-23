@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.2.61';
+const W=768,H=2048,S=2,VER='4.6.2';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];

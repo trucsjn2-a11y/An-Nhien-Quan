@@ -1,5 +1,5 @@
 (()=>{
-const V='?v='+(window.APP_VERSION||'4.2.61');
+const V='?v='+(window.APP_VERSION||'4.6.2');
 const map={
  shop:'ico_shop',
  import:'ico_import',
@@ -7,6 +7,7 @@ const map={
  vip:'ico_vip',
  wardrobe:'ico_warehouse',
  decor:'ico_decor',
+ home:'ico_home',
  life:'ico_life',
  calendar:'ico_calendar',
  upgrade:'ico_decor',

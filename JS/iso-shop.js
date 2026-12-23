@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.61';
+  const V = '?v=4.6.2';
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -242,8 +242,15 @@
     return true;
   }
 
-  // Build walkability grid for A* Pathfinding (true = walkable)
+  // Build walkability grid for A* Pathfinding (cached per layout signature for smooth 60fps movement)
+  let _walkGridSig = '', _walkGridCache = null;
   function buildWalkGrid(tier) {
+    let sig = tier.rows + 'x' + tier.cols + '|';
+    for (let i = 0; i < isoData.items.length; i++) {
+      const it = isoData.items[i];
+      sig += it.type + ',' + it.gx + ',' + it.gy + ',' + (it.flip ? 1 : 0) + ';';
+    }
+    if (_walkGridCache && _walkGridSig === sig) return _walkGridCache;
     const grid = Array.from({ length: tier.rows }, () => Array(tier.cols).fill(true));
     for (const it of isoData.items) {
       const def = byFurnId(it.type);
@@ -255,6 +262,8 @@
         }
       }
     }
+    _walkGridSig = sig;
+    _walkGridCache = grid;
     return grid;
   }
 
@@ -1563,7 +1572,12 @@
   function render(now) {
     // Pause 2.5D shop loop completely when tab is hidden or user is on another screen (Wardrobe/Warehouse/City)
     const shopEl = document.getElementById('shop');
-    if (document.hidden || !canvas || (shopEl && shopEl.hidden) || canvas.clientWidth === 0) {
+    const liveEl = document.getElementById('liveOverlay');
+    const modalEl = document.getElementById('modal');
+    const fbEl = document.getElementById('fullBodyModal');
+    const homeEl = document.getElementById('home25dOverlay');
+    const blockedByOverlay = (liveEl && !liveEl.hidden) || (modalEl && !modalEl.hidden) || (fbEl && !fbEl.hidden) || (homeEl && !homeEl.hidden);
+    if (document.hidden || !canvas || (shopEl && shopEl.hidden) || blockedByOverlay || canvas.clientWidth === 0) {
       lastT = now;
       _sleepTimer = setTimeout(() => { _sleepTimer = null; requestAnimationFrame(render); }, 250);
       return;
@@ -1592,11 +1606,16 @@
 
       ctx.save();
       ctx.scale(dpr, dpr);
-      // Luxury dark espresso-mahogany backdrop behind the floating isometric room
-      const bg = ctx.createRadialGradient(canvas.clientWidth * 0.45, canvas.clientHeight * 0.35, 30, canvas.clientWidth * 0.5, canvas.clientHeight * 0.5, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.78);
-      bg.addColorStop(0, '#3a251c');
-      bg.addColorStop(1, '#190f0c');
-      ctx.fillStyle = bg;
+      // Cached luxury dark espresso-mahogany backdrop behind the floating isometric room
+      if (!render._bgGrad || render._bgW !== canvas.clientWidth || render._bgH !== canvas.clientHeight) {
+        const bg = ctx.createRadialGradient(canvas.clientWidth * 0.45, canvas.clientHeight * 0.35, 30, canvas.clientWidth * 0.5, canvas.clientHeight * 0.5, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.78);
+        bg.addColorStop(0, '#3a251c');
+        bg.addColorStop(1, '#190f0c');
+        render._bgGrad = bg;
+        render._bgW = canvas.clientWidth;
+        render._bgH = canvas.clientHeight;
+      }
+      ctx.fillStyle = render._bgGrad;
       ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
       const tier = getRoomTier();

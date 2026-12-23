@@ -353,7 +353,7 @@ button:active:not(:disabled){transform:scale(0.97)}
  .metric{padding:6px 6px;text-align:center}
  .metric small{font-size:9px}
  .metric b{font-size:12px}
- .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#221a29f2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #594456;border-radius:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;box-shadow:0 -4px 18px #10081488}
+ .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#221a29f2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #594456;border-radius:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;box-shadow:0 -4px 18px #10081488}
  .nav button{flex-direction:column;gap:2px;padding:6px 2px;font-size:10px;border-radius:8px;min-height:48px;border:0;background:transparent}
  .nav button.active{background:#433245;color:#ffe2b3}
  .nav-ico{font-size:16px}
