@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.2.33';
+const W=768,H=2048,S=2,VER='4.2.61';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -32,8 +32,7 @@ const spriteAlias={
  sk_dam_nhung:'velvet_gown_emerald','sk_dam_nhung-under':'velvet_gown_emerald-under',
  sk_somi_theu:'blouse',
  sk_blazer_kem:'blazer_cream',
- sk_dam_xoe_kem:'princess_tulle','sk_dam_xoe_kem-under':'princess_tulle-under',
- sk_aokhoac_gam:'trench_camel'
+ sk_dam_xoe_kem:'princess_tulle','sk_dam_xoe_kem-under':'princess_tulle-under'
 };
 function load(id){
  if(!all.includes(id))return Promise.reject(new Error('Unknown fitting sprite '+id));

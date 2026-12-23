@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'4.2.33'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
+const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'4.2.61'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
 const fresh=()=>({day:1,cash:1600,rep:0,level:0,phase:'prep',stock:Object.fromEntries(items.map(p=>[p.id,['pink','linen','hoodie'].includes(p.id)?2:['tee','jeans','trousers','skirt','floral'].includes(p.id)?1:0])),prices:Object.fromEntries(items.map(p=>[p.id,p.price])),display:['tee','pink','linen','hoodie'],visitors:0,revenue:0,sold:0,costSold:0,spent:0,history:[],customer:null,outfit:{top:'tee',bottom:'jeans',outer:null,dress:null},wardrobeSynced:true,weather:0,closed:false});
 function validSave(s){return s&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.level)&&s.level>=0&&s.level<levels.length&&['prep','open','closed'].includes(s.phase)&&items.every(p=>Number.isInteger(s.stock?.[p.id])&&s.stock[p.id]>=0&&Number.isFinite(s.prices?.[p.id])&&(p.layer==='hair'||p.layer==='face'||s.prices[p.id]>0))&&Array.isArray(s.display)&&s.display.every(id=>byId(id))&&s.display.length<=items.length&&Array.isArray(s.history)&&Number.isInteger(s.visitors)&&Number.isFinite(s.rep)&&Number.isFinite(s.revenue)&&Number.isFinite(s.sold)&&Number.isFinite(s.costSold)&&Number.isFinite(s.spent)&&s.outfit&&(!s.customer||names.includes(s.customer.name)&&Number.isFinite(s.customer.budget)&&Array.isArray(s.customer.tried));}
 let state=fresh();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object'){s.stock=s.stock||{};s.prices=s.prices||{};for(const p of items){if(!Number.isInteger(s.stock[p.id])||s.stock[p.id]<0)s.stock[p.id]=0;if(!Number.isFinite(s.prices[p.id])||(p.layer!=='hair'&&p.layer!=='face'&&s.prices[p.id]<=0))s.prices[p.id]=p.price}if(Array.isArray(s.display))s.display=s.display.filter(id=>byId(id));if(validSave(s))state=s}}catch{}
@@ -118,7 +118,7 @@ function openDailyActivityModal(kind){
   m.onclick=(e)=>{if(e.target===m){sfx('tap');closeDailyActivityModal();}};
   document.body.appendChild(m);
  }
- const V_IMG='?v=4.2.33';
+ const V_IMG='?v=4.2.61';
  let meta={name:'',role:'',loc:'',img:'',greet:'',tag:'',bodyHtml:''};
  if(kind==='lottery'){
   const lot=da.lottery;
@@ -1942,7 +1942,7 @@ function flashDramaBanner(title,sub,tone='gold'){
   sceneFxTimer=setTimeout(()=>sc.classList.remove('fx-gold','fx-rush','fx-viral'),1600);
  }
 }
-function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp?v=4.2.33" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
+function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp?v=4.2.61" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveText').textContent='Đã lưu trên thiết bị'}catch{$('saveText').textContent='Không lưu được trên thiết bị'}}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
 let lastNonProfileTab='shop',wardOwnedOnly=false,lastAvatarKey='';
@@ -1967,7 +1967,7 @@ function renderAvatar(force=false){
   drawAvatarTo($('profileAvatarCanvas'));
  }).catch(()=>{});
 }
-function setTab(t){closeDailyActivityModal();if(t==='upgrade'||t==='decor'){if(window.GameEconomy&&window.GameEconomy.openUpgradeModal)window.GameEconomy.openUpgradeModal();return;}if(window.IsoShop&&typeof window.IsoShop.isBuildMode==='function'&&window.IsoShop.isBuildMode())window.IsoShop.toggleBuildMode(false);if(t!=='life'&&window.IsoCityScene&&window.IsoCityScene.isOpen())window.IsoCityScene.close(true);if(t!=='wardrobe')lastNonProfileTab=t;else _lastWardZoomMode='';tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='wardrobe');if(t==='shop'&&window.IsoShopWake)window.IsoShopWake();render()}
+function setTab(t){closeDailyActivityModal();closeWorldEnterModal();if(t==='upgrade'||t==='decor'){if(window.GameEconomy&&window.GameEconomy.openUpgradeModal)window.GameEconomy.openUpgradeModal();return;}if(window.IsoShop&&typeof window.IsoShop.isBuildMode==='function'&&window.IsoShop.isBuildMode())window.IsoShop.toggleBuildMode(false);if(t!=='life'&&window.IsoCityScene&&window.IsoCityScene.isOpen())window.IsoCityScene.close(true);if(t!=='wardrobe')lastNonProfileTab=t;else _lastWardZoomMode='';tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='wardrobe');if(t==='shop'&&window.IsoShopWake)window.IsoShopWake();render()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('tap');setTab(b.dataset.tab)});
 if($('openProfile'))$('openProfile').onclick=()=>{sfx('tap');setTab(tab==='wardrobe'?(lastNonProfileTab||'shop'):'wardrobe')};
 if($('profileBackBtn'))$('profileBackBtn').onclick=()=>{sfx('tap');setTab(lastNonProfileTab||'shop')};
@@ -2715,7 +2715,7 @@ function closeShop(){
  feedback=(streakBonus?'Thưởng đắt khách +'+fmt(streakBonus)+' · ':'')+'Phí mặt bằng '+fmt(paidShop)+(paidHome?' + thuê nhà '+fmt(paidHome):'')+(paidStaff?' + lương nhân viên '+fmt(paidStaff):'')+(bonusRep?' · +'+bonusRep+' danh tiếng':'')+storyOutcome;
  save();render();
 }
-function nextDay(){closeDailyActivityModal();
+function nextDay(){closeDailyActivityModal();closeWorldEnterModal();
  if(state.phase!=='closed')return;
  state.day++;state.phase='prep';state.shopMinutes=DAY_START_MIN;state.lastOrderPending=false;state.showroomBoughtToday={};deliverPendingOrders();rollDailyWholesaleDeals();rollDailyCustomerRates();if(window.IsoShop&&window.IsoShop.onNewDay)window.IsoShop.onNewDay();state.visitors=0;state.revenue=0;state.sold=0;state.costSold=0;state.spent=0;state.customer=null;state.weather=(state.weather+1)%weather.length;state.closed=false;picked=null;feedback='';
  const L=ensureLifeState(state),h=curHome();
@@ -4296,7 +4296,7 @@ function openCityNpcDialogue(npcId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.33" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.61" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
     '<h3>'+npc.name+' <span>'+npc.job+'</span></h3>'+
     '<div class="npc-hearts">'+hStr+' <small>('+pts+'/100 thân thiết)</small></div>'+
@@ -4410,7 +4410,7 @@ function maybeTriggerCityEvent(contextLocId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.33" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.2.61" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
     '<small style="color:#f2c99d;letter-spacing:.06em;text-transform:uppercase">Sự kiện thành phố</small>'+
     '<h3>'+ev.title+'</h3>'+
@@ -4523,6 +4523,93 @@ function evaluateOutfitForContext(ctxId){
  }
  return {matched,want,comment,bonusText,mainStyle};
 }
+function closeWorldEnterModal(){
+ const m=document.getElementById('worldEnterModal');
+ if(m)m.hidden=true;
+}
+if(!window._weEscBound){
+ window._weEscBound=true;
+ document.addEventListener('keydown',e=>{
+  const m=document.getElementById('worldEnterModal');
+  if(e.key==='Escape'&&m&&!m.hidden){sfx('tap');closeWorldEnterModal();}
+ });
+}
+const WORLD_VENDOR_HINTS={
+ park:'Thầy Minh Gieo Quẻ (Miễn phí)',
+ cafe:'Cô Ba Vé Số (16:30)',
+ market:'Chị Lan Hàng Si (50k)',
+ mall:'Bé My Túi Mù (90k)'
+};
+function openWorldEnterModal(locId){
+ const loc=WORLD_LOCATIONS.find(x=>x.id===locId);
+ if(!loc)return;
+ const distObj=WORLD_DISTRICTS.find(d=>d.id===loc.district)||{name:'',unlockText:''};
+ const unlocked=isDistrictUnlocked(loc.district);
+ const mTime=state.shopMinutes||DAY_START_MIN;
+ const lp=getLifePeriod(mTime);
+ const fitEval=evaluateOutfitForContext(loc.ctx);
+ const npcsHere=unlocked?getNpcsAtLocation(loc.id,mTime):[];
+ const vHint=unlocked?WORLD_VENDOR_HINTS[loc.id]:'';
+ const sceneSrc=loc.sceneImg==='home'?(curHome().img||'Assets/iso/home_room.webp'):(loc.sceneImg||('Assets/iso/loc_'+loc.id+'.webp'));
+ let m=document.getElementById('worldEnterModal');
+ if(!m){
+  m=document.createElement('div');
+  m.id='worldEnterModal';
+  m.className='modal we-modal';
+  m.hidden=true;
+  m.onclick=(e)=>{if(e.target===m){sfx('tap');closeWorldEnterModal();}};
+  document.body.appendChild(m);
+ }
+ const peopleTags=[];
+ if(vHint)peopleTags.push('<span class="we-tag vendor">'+vHint+'</span>');
+ for(const n of npcsHere)peopleTags.push('<span class="we-tag npc">'+n.name+'</span>');
+ const peopleHtml=peopleTags.length
+  ?'<div class="we-people"><small>Đang có mặt ('+lp.label+'):</small><div class="we-tags">'+peopleTags.join('')+'</div></div>'
+  :'';
+ const lockNote=!unlocked
+  ?'<div class="world-locked-note">Khu vực <b>'+distObj.name+'</b> mở khóa khi cửa hàng đạt <b>'+distObj.unlockText+'</b> (hiện tại: Cấp '+(state.level+1)+').</div>'
+  :'';
+ let footHtml='';
+ if(!unlocked){
+  footHtml='<button type="button" class="soft" id="weCancelBtn">Đóng</button>';
+ }else if(loc.id==='boutique'){
+  footHtml='<button type="button" class="soft" id="weCancelBtn">Hủy</button><button type="button" class="primary" id="weConfirmBtn">Vào cửa hàng ngay</button>';
+ }else if(loc.id==='home'){
+  footHtml='<button type="button" class="soft" id="weCancelBtn">Hủy</button><button type="button" class="soft" id="weDecorBtn">Vào & Trang trí</button><button type="button" class="primary" id="weConfirmBtn">Bước vào nhà</button>';
+ }else{
+  footHtml='<button type="button" class="soft" id="weCancelBtn">Hủy</button><button type="button" class="primary" id="weConfirmBtn">Bước vào '+loc.short+'</button>';
+ }
+ m.innerHTML=
+  '<div class="we-modal-box">'+
+   '<div class="we-banner tint-'+lp.id+'">'+
+    '<img src="'+sceneSrc+'?v=4.2.61" alt="'+loc.name+'" draggable="false">'+
+    '<div class="we-banner-ov"></div>'+
+    '<div class="we-banner-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+loc.name+'</h3></div><span class="decor-tag '+(unlocked?'on':'')+'">'+(unlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div>'+
+   '</div>'+
+   '<div class="we-body">'+
+    '<p class="we-desc">'+loc.desc+'</p>'+
+    (unlocked?'<div class="we-fit-row"><span class="wo-badge '+(fitEval.matched?'ok':'mid')+'">'+(fitEval.matched?'Trang phục hợp hoàn cảnh':'Trang phục chưa đúng gu lắm')+'</span><button type="button" class="soft we-ward-btn" id="weWardBtn">Đổi đồ</button></div>':'')+
+    peopleHtml+
+    lockNote+
+    '<div class="we-ask">'+(unlocked?'Bạn có muốn bước vào <b>'+loc.name+'</b> không?':'')+'</div>'+
+    '<div class="we-actions">'+footHtml+'</div>'+
+   '</div>'+
+  '</div>';
+ m.hidden=false;
+ const cBtn=document.getElementById('weCancelBtn');
+ if(cBtn)cBtn.onclick=()=>{sfx('tap');closeWorldEnterModal();};
+ const wBtn=document.getElementById('weWardBtn');
+ if(wBtn)wBtn.onclick=()=>{sfx('tap');closeWorldEnterModal();setTab('wardrobe');};
+ const dBtn=document.getElementById('weDecorBtn');
+ if(dBtn)dBtn.onclick=()=>{sfx('tap');closeWorldEnterModal();if(window.IsoCityScene)window.IsoCityScene.open('home',{decorate:true});};
+ const okBtn=document.getElementById('weConfirmBtn');
+ if(okBtn)okBtn.onclick=()=>{
+  sfx('tap');
+  closeWorldEnterModal();
+  if(loc.id==='boutique'){setTab('shop');return;}
+  if(window.IsoCityScene)window.IsoCityScene.open(loc.id,{decorate:false});
+ };
+}
 function renderWorldMap(panel){
  ensureShopClockState(state);
  const L=ensureCityLifeState(ensureLifeState(state));
@@ -4560,7 +4647,7 @@ function renderWorldMap(panel){
   const act=loc.id===curLoc.id;
   const done=!!L.cityUsedToday[loc.id];
   const hereNpcs=ok?getNpcsAtLocation(loc.id,m):[];
-  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.33" alt="'+n.name+'">').join('')+'</span>':'';
+  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.2.61" alt="'+n.name+'">').join('')+'</span>':'';
   return '<button type="button" class="world-pin '+(act?'active':'')+' '+(ok?'':'locked')+' '+(done?'done':'')+'" data-wloc="'+loc.id+'" style="left:'+loc.x+'%;top:'+loc.y+'%">'+
    '<span class="wp-dot"></span><span class="wp-label">'+loc.short+(ok?'':' (Khóa)')+'</span>'+npcAvatars+
   '</button>';
@@ -4650,34 +4737,13 @@ function renderWorldMap(panel){
  const startPos=lastWorldLocCoords||{x:curLoc.x,y:curLoc.y};
  panel.innerHTML=clockBar+distBar+
   '<div class="world-map-stage tint-'+lp.id+'">'+
-   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.33" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
+   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.2.61" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
    '<div class="world-map-tint"></div>'+
    pinsHtml+
-   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.2.33" alt="An Nhiên" draggable="false"></div>'+
+   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.2.61" alt="An Nhiên" draggable="false"></div>'+
   '</div>'+
   quickStrip+
-  '<article class="world-loc-card">'+
-   '<div class="world-scene-banner tint-'+lp.id+'"><img src="'+sceneSrc+'?v=4.2.33" alt="'+curLoc.name+'" loading="lazy" draggable="false"><div class="wsb-overlay"></div><div class="world-loc-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+curLoc.name+'</h3></div><span class="decor-tag '+(locUnlocked?'on':'')+'">'+(locUnlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div></div>'+
-   (locUnlocked&&curLoc.id!=='boutique'?'<div class="world-enter-25d-bar"><button type="button" class="primary world-enter-25d-btn" data-enter-25d="'+curLoc.id+'">Bước vào '+curLoc.name+' (Cảnh 2.5D)</button>'+(curLoc.id==='home'?'<button type="button" class="soft world-enter-25d-btn" data-enter-25d="home" data-enter-decor="1">Vào nhà & Trang trí ngay</button>':'')+'</div>':'')+
-   '<p class="world-loc-desc">'+curLoc.desc+'</p>'+
-   outfitCard+
-   (function(){
-    if(!locUnlocked)return '';
-    const npcsHere=getNpcsAtLocation(curLoc.id,m);
-    if(!npcsHere.length)return '<div class="world-npc-empty">Khung giờ '+lp.label.toLowerCase()+' hiện chưa có nhân vật quen nào ở '+curLoc.name+'. Thử ghé địa điểm có chấm số trên bản đồ!</div>';
-    return '<div class="world-npc-strip"><div class="wns-title">Đang có mặt tại '+curLoc.name+' ('+lp.label+')</div><div class="wns-list">'+npcsHere.map(n=>{
-     const pts=state.cityNpcRel[n.id]||0;
-     const mem=state.npcMemory[n.name];
-     const talked=L.cityNpcTalked.includes(n.id);
-     return '<button type="button" class="wns-card '+(talked?'talked':'')+'" data-cnpc="'+n.id+'">'+
-      '<img src="'+n.portrait+'?v=4.2.33" alt="'+n.name+'">'+
-      '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'/100'+(mem&&mem.lastItemName?' · Nhớ đồ đã mua':'')+'</small></div>'+
-      '<span class="wns-cta">'+(talked?'Đã gặp':'Trò chuyện')+'</span>'+
-     '</button>';
-    }).join('')+'</div></div>';
-   })()+
-   actionsHtml+
-  '</article>'+
+
   '<div class="world-schedule-box"><div class="wsb-head"><b>Lịch trình 6 nhân vật thành phố ('+lp.label+' · '+fmtClock(m)+')</b></div><div class="wsb-grid">'+
    CITY_NPCS.map(n=>{
     const lid=getNpcCurrentLocation(n,m);
@@ -4685,7 +4751,7 @@ function renderWorldMap(panel){
     const pts=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<button type="button" class="wsb-item" data-wloc="'+lid+'">'+
-     '<img src="'+n.portrait+'?v=4.2.33" alt="'+n.name+'">'+
+     '<img src="'+n.portrait+'?v=4.2.61" alt="'+n.name+'">'+
      '<div><b>'+n.name+'</b><small>'+n.job+' · ♥ '+pts+'</small><span class="wsb-loc">Đang ở: '+(lobj?lobj.short:lid)+(mem&&mem.lastItemName?' · Đã mua '+mem.lastItemName:'')+'</span></div>'+
     '</button>';
    }).join('')+
@@ -4702,7 +4768,11 @@ function renderWorldMap(panel){
   });
  }
  panel.querySelectorAll('[data-wloc]').forEach(b=>b.onclick=()=>{
-  worldLocId=b.dataset.wloc;sfx('tap');renderWorldMap(panel);
+  const lid=b.dataset.wloc;
+  worldLocId=lid;
+  sfx('tap');
+  renderWorldMap(panel);
+  openWorldEnterModal(lid);
  });
  panel.querySelectorAll('[data-cnpc]').forEach(b=>b.onclick=()=>{
   sfx('tap');openCityNpcDialogue(b.dataset.cnpc);
@@ -4929,7 +4999,7 @@ function renderJourneyTab(panel){
     const p=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
     return '<div class="jnpc-card '+(p>=40?'active':'')+'">'+
-     '<img src="'+n.portrait+'?v=4.2.33" alt="'+n.name+'">'+
+     '<img src="'+n.portrait+'?v=4.2.61" alt="'+n.name+'">'+
      '<div class="jnpc-body"><b>'+n.name+' <span>'+n.job+'</span></b><div class="jnpc-bar"><i style="width:'+Math.min(100,p)+'%"></i></div><small>♥ '+p+'/100'+(p>=40?' · Đã mở đặc quyền':'')+(mem&&mem.lastItemName?' · Nhớ: '+mem.lastItemName:'')+'</small></div>'+
     '</div>';
    }).join('')+
@@ -4979,7 +5049,7 @@ function renderLife(){
   const ls=lifestyleScore();
   const ownedAssets=personalItems.filter(it=>it.kind==='own'&&L.ownedItems.includes(it.id));
   const homeHero='<div class="home-showcase-hero">'+
-   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.33" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
+   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.2.61" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
    '<div class="hsh-info">'+
     '<small>KHÔNG GIAN SỐNG HIỆN TẠI · ĐẲNG CẤP: '+ls.rank.toUpperCase()+'</small>'+
     '<h3>'+h.name+'</h3>'+
@@ -4996,7 +5066,7 @@ function renderLife(){
    const cur=L.homeId===hm.id,owned=L.homesOwned.includes(hm.id);
    const perks='<span>Thuê '+fmt(hm.rent)+'/ngày</span><span>Hồi '+hm.energy+' NL</span><span>Hồi '+hm.mood+' TT</span>'+(hm.budget?'<span>+'+Math.round(hm.budget*100)+'% ngân sách</span>':'')+(hm.rep?'<span>+'+hm.rep+' DT</span>':'')+(hm.visitors?'<span>+'+hm.visitors+' khách</span>':'');
    return '<article class="life-card home-tier-card '+(cur?'active':'')+'">'+
-    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.33" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
+    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.2.61" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
     '<div class="life-card-head"><h3>'+hm.name+'</h3><span class="decor-tag '+(cur?'on':'')+'">'+(cur?'Đang ở':owned?'Đã đặt cọc':'Cọc '+fmt(hm.deposit))+'</span></div>'+
     '<p>'+hm.desc+'</p><div class="life-perks">'+perks+'</div>'+
     '<button class="'+(cur?'secondary':owned?'soft':'primary')+'" data-home="'+hm.id+'" '+(cur?'disabled':'')+'>'+(cur?'Đang sinh sống':owned?'Chuyển về đây':'Nâng cấp nhà · Cọc '+fmt(hm.deposit))+'</button>'+
@@ -5549,7 +5619,7 @@ function render(){renderTop();if(tab==='shop')renderShop();else if(tab==='import
 window.anNhien={get state(){return JSON.parse(JSON.stringify(state))},get phase(){return state.phase}};render();ensurePatienceLoop();save();Fitting.preloadIds(['base_body','default_bob',...Fitting.wearing(state.outfit),...state.display]).catch(()=>{});if(!state.nameSet)openNameModal(true);else if(!state.storySeen)openStoryOverlay('intro');else checkDailyStoryTrigger();
 })();
 
-// === v4.2.33: Full-Body Lightbox Viewer (Mobile & Desktop) ===
+// === v4.2.61: Full-Body Lightbox Viewer (Mobile & Desktop) ===
 (()=>{
   const $=id=>document.getElementById(id);
   let fbZoom=1,fbX=0,fbY=0,fbDrag=false,fbSX=0,fbSY=0,fbOX=0,fbOY=0,fbLastTap=0;
