@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"></noscript><link rel="stylesheet" href="CSS/game.css?v=5.5.3"><link rel="stylesheet" href="CSS/hud.css?v=5.5.3"><link rel="stylesheet" href="CSS/art.css?v=5.5.3"><link rel="stylesheet" href="CSS/ux.css?v=5.5.3"><link rel="stylesheet" href="CSS/layout.css?v=5.5.3"><link rel="stylesheet" href="CSS/boutique-theme.css?v=5.5.3"><link rel="stylesheet" href="CSS/iso-boutique.css?v=5.5.3"><link rel="stylesheet" href="CSS/livestream.css?v=5.5.3"><link rel="stylesheet" href="CSS/home.css?v=5.5.3">  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#211b2b"><title>An Nhiên • Boutique Thời Trang</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"></noscript><link rel="stylesheet" href="CSS/game.css?v=5.5.4"><link rel="stylesheet" href="CSS/hud.css?v=5.5.4"><link rel="stylesheet" href="CSS/art.css?v=5.5.4"><link rel="stylesheet" href="CSS/ux.css?v=5.5.4"><link rel="stylesheet" href="CSS/layout.css?v=5.5.4"><link rel="stylesheet" href="CSS/boutique-theme.css?v=5.5.4"><link rel="stylesheet" href="CSS/iso-boutique.css?v=5.5.4"><link rel="stylesheet" href="CSS/livestream.css?v=5.5.4"><link rel="stylesheet" href="CSS/home.css?v=5.5.4">  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <script>
   (function(){
-    var APP_VER='5.5.3';
+    var APP_VER='5.5.4';
     window.APP_VERSION=APP_VER;
     if(location.protocol!=='http:'&&location.protocol!=='https:')return;
     function parseVer(s){
@@ -77,7 +77,7 @@
     setInterval(function(){lastChk=Date.now();checkVer(false);},300000);
   })();
   </script>
-<link rel="stylesheet" href="CSS/phone.css?v=5.5.3"></head>
+<link rel="stylesheet" href="CSS/phone.css?v=5.5.4"></head>
 <body><div class="app">
 <header class="top"><button type="button" id="openProfile" class="brand is-profile-btn" title="Mở hồ sơ An Nhiên" aria-label="Mở hồ sơ An Nhiên"><span class="brand-mark"><canvas id="avatarCanvas" width="128" height="128" aria-hidden="true"></canvas></span><div><h1><span id="brandPlayerName">An Nhiên</span> <span class="brand-tag">Hồ sơ</span></h1><p id="shopLevel">Tiệm nhỏ trong hẻm</p></div></button><div class="top-metrics"><div class="metric"><small>Ngày</small><b id="day">01</b></div><div class="metric"><small>Vốn tiền mặt</small><b id="cash">1.600.000đ</b></div><div class="metric"><small>Danh tiếng</small><b id="rep">0</b></div><div class="metric metric-energy" id="energyMetric" title="Năng lượng"><small>Năng lượng</small><b id="topEnergy">85%</b></div></div><div class="top-actions"><button class="side-btn" data-tab="life"><span></span>Thành phố</button><button class="side-btn" data-tab="vip" id="topVipBtn"><span></span>Đơn VIP</button><button class="side-btn" data-tab="ledger"><span></span>Sổ sách</button><button id="soundToggle" class="round" aria-label="Bật/tắt âm thanh" title="Âm thanh"></button><button id="settings" class="round" aria-label="Cài đặt" title="Cài đặt"></button></div></header>
 <main>
@@ -112,16 +112,24 @@
 </section>
 <section id="wardrobe" class="screen" hidden>
 <div class="wardrobe-layout wardrobe-free">
+  <div class="ward-float-top">
+    <button type="button" class="secondary ward-exit-btn" id="wardrobeBackBtn">← Thoát</button>
+  </div>
   <div class="fitting" id="fitting">
     <div class="fitting-stage">
       <div class="fitting-overlay-top"><span id="lookPrice" class="fitting-price-pill"></span><button id="zoomLook" class="soft fitting-zoom-btn">Xem gần</button></div>
       <div class="fitting-mirror"><canvas id="model" width="768" height="2048" role="img" aria-label="An Nhiên đang mặc trang phục"></canvas><div class="fitting-error" id="fittingError" hidden>Không tải được đồ họa nhân vật.</div></div>
     </div>
-    <div id="wornChips" class="worn-chips"></div>
-    <div class="fitting-quick-actions">
-      <button id="fullBodyLook" class="soft" type="button">Toàn thân</button>
-      <button id="rackLook" class="primary">Trưng bày bộ này</button>
-      <button id="downloadOutfitBtn" class="soft" type="button">Tải ảnh PNG</button>
+    <div class="ward-worn-popover" id="wardWornPopover">
+      <div class="ward-worn-popover-head"><span>Đang mặc trên người</span><button type="button" id="wardWornCloseBtn" class="ward-mini-close">Đóng</button></div>
+      <div id="wornChips" class="worn-chips"></div>
+    </div>
+    <div class="fitting-quick-actions ward-float-bottom">
+      <button id="wardWornToggleBtn" class="soft ward-pill-btn" type="button">Đang mặc</button>
+      <button id="fullBodyLook" class="soft ward-pill-btn" type="button">Phóng to</button>
+      <button id="rackLook" class="primary" hidden>Trưng bày bộ này</button>
+      <button id="downloadOutfitBtn" class="soft ward-pill-btn" type="button">Tải PNG</button>
+      <button type="button" id="clearOutfit" class="soft ward-pill-btn ward-reset-btn" title="Về bộ cơ bản"><img src="Assets/ui/ico_w_reset.webp" alt="" class="ward-btn-ico"><span>Cơ bản</span></button>
     </div>
     <div class="fitting-summary" hidden aria-hidden="true">
       <div id="lookPieces" class="look-pieces"></div>
@@ -129,18 +137,27 @@
       <p id="rackHint" class="look-hint"></p>
     </div>
   </div>
-  <div class="wardrobe-products">
+  <div class="wardrobe-products" id="wardrobeDrawer" aria-label="Tủ trang phục">
     <div class="collection-tools">
-      <div class="ward-top-row"><div id="wardModeTabs" class="ward-mode-tabs" role="tablist" aria-label="Chế độ tủ đồ"><button type="button" class="active" data-wmode="clothes" role="tab" aria-selected="true">Trang phục</button><button type="button" data-wmode="beauty" role="tab" aria-selected="false">Làm đẹp</button></div><button type="button" class="secondary ward-exit-btn" id="wardrobeBackBtn">← Thoát</button></div>
-      <div class="wardrobe-subhead">
-        <h3>Thay trang phục</h3>
-        <div class="ward-sub-controls"><input type="search" id="wardSearch" class="tool-search ward-search" placeholder="Tìm tên, màu, kiểu..." autocomplete="off"><button type="button" id="toggleOwnedOnly" class="soft owned-toggle">Chỉ trong kho</button><button type="button" id="toggleWardTrend" class="soft owned-toggle">Hot Trend</button><button type="button" id="toggleWardFav" class="soft owned-toggle">Yêu thích</button><button type="button" id="clearOutfit" class="soft owned-toggle">Bộ cơ bản</button><span id="wardResultCount" class="ward-count"></span></div>
+      <div class="ward-drawer-head">
+        <div class="ward-drawer-title-wrap">
+          <img id="wardDrawerIcon" class="ward-drawer-ico" src="Assets/ui/ico_w_all.webp" alt="">
+          <h3 id="wardDrawerTitle">Tất cả</h3>
+          <span id="wardResultCount" class="ward-count"></span>
+        </div>
+        <button type="button" class="ward-drawer-close" id="wardDrawerCloseBtn">Đóng</button>
       </div>
-      <div id="wardrobeFilters" class="filters"></div>
+      <div class="ward-top-row" hidden><div id="wardModeTabs" class="ward-mode-tabs" role="tablist" aria-label="Chế độ tủ đồ"><button type="button" class="active" data-wmode="clothes" role="tab" aria-selected="true">Trang phục</button><button type="button" data-wmode="beauty" role="tab" aria-selected="false">Làm đẹp</button></div></div>
+      <div class="wardrobe-subhead">
+        <div class="ward-sub-controls"><input type="search" id="wardSearch" class="tool-search ward-search" placeholder="Tìm tên, màu, kiểu..." autocomplete="off"><button type="button" id="toggleOwnedOnly" class="soft owned-toggle">Chỉ trong kho</button><button type="button" id="toggleWardTrend" class="soft owned-toggle" hidden>Hot Trend</button><button type="button" id="toggleWardFav" class="soft owned-toggle">Yêu thích</button></div>
+      </div>
+      <div id="wardrobeFilters" class="filters" hidden></div>
+      <div id="wardBeautyResetBar" class="ward-beauty-reset-bar" hidden></div>
       <p id="wardrobeHint" class="wardrobe-hint"></p>
     </div>
     <div id="beautyMakeupPanel" class="beauty-makeup-panel" hidden></div><div class="fitting-items" id="outfitItems"></div><div class="pager" id="wardrobePager"></div>
   </div>
+  <nav id="wardrobeRail" class="wardrobe-rail" aria-label="Danh mục phòng thay đồ"></nav>
 </div></section>
 
 <section id="warehouse" class="screen" hidden><div class="section-head"><div><p class="eyebrow">QUẢN LÝ TỒN KHO</p><h2>Kho hàng của tiệm</h2><p>Xem toàn bộ mẫu đang có, chỉnh giá bán, xả hàng trái mùa và đưa đồ thẳng lên giá treo.</p></div><div class="wh-head-actions"><button type="button" class="primary" id="whSketchbookBtn">Sổ phác thảo (Xưởng may)</button><button type="button" class="soft" id="whBulkPriceBtn">Định giá nhanh</button><button type="button" class="soft" id="whClearanceBtn">Xả kho trái mùa</button><button type="button" class="soft" id="whAutoRackBtn">Tự xếp giá treo</button><button type="button" class="primary" id="whGoImportBtn">Chợ sỉ</button></div></div><div id="whSummary" class="wh-summary"></div><div class="catalog-toolbar wh-toolbar"><input type="search" id="whSearch" class="tool-search" placeholder="Tìm mẫu trong kho..." autocomplete="off"><div class="quick-toggles" id="whQuick"><button type="button" data-whq="all" class="active">Tất cả</button><button type="button" data-whq="rack">Đang trưng bày</button><button type="button" data-whq="low">Sắp hết</button><button type="button" data-whq="trend">Hot Trend</button><button type="button" data-whq="offseason">Trái mùa</button></div></div><div id="whCatFilters" class="filters"></div><div id="whGrid" class="wh-grid"></div></section>
@@ -188,7 +205,7 @@
 <section id="calendar" class="screen" hidden><div class="section-head"><div><p class="eyebrow">LỊCH SỰ KIỆN MUA BÁN</p><h2>Lịch kinh doanh</h2><p>Theo dõi chính xác ngày lễ hội, đợt đổi xu hướng, chuyển mùa, hạn đơn VIP và biến cố để nhập hàng đón đầu.</p></div><div class="cal-head-right"><button type="button" class="primary" id="calBattleBtn">Đấu phối đồ Vân Hà</button><div class="compact-stat"><small>Hiện tại</small><b id="calNowStat">Ngày 01</b></div></div></div><div id="calUpcoming" class="cal-upcoming"></div><div class="cal-toolbar"><div class="cal-range-nav"><button type="button" class="soft" id="calPrevPage">Trước</button><b id="calPageTitle">Ngày 1 – 28</b><button type="button" class="soft" id="calNextPage">Sau</button><button type="button" class="textbtn" id="calGoToday">Về hôm nay</button></div><div class="cal-legend"><span class="cal-dot fest">Lễ hội mua sắm</span><span class="cal-dot trend">Đổi xu hướng</span><span class="cal-dot season">Chuyển mùa</span><span class="cal-dot vip">Hạn đơn VIP</span><span class="cal-dot story">Biến cố</span></div></div><div class="cal-layout"><div id="calGrid" class="cal-grid"></div><aside id="calDetail" class="cal-detail"></aside></div></section>
 <section id="upgrade" class="screen" hidden><div class="section-head"><div><p class="eyebrow">TỪ TIỆM NHỎ TRONG HẺM ĐẾN FLAGSHIP BOUTIQUE</p><h2>Nâng cấp</h2><p>Mở rộng quy mô, nâng tầm không gian và thu hút tệp khách VIP.</p></div></div><div id="upgrades" class="upgrades"></div></section>
 </main>
-<footer><span>An Nhiên Boutique · v5.5.3 · Nhà Riêng Tương Tác 2.5D & Cửa Hàng Isometric</span><span id="saveText">Tự động lưu</span></footer>
+<footer><span>An Nhiên Boutique · v5.5.4 · Nhà Riêng Tương Tác 2.5D & Cửa Hàng Isometric</span><span id="saveText">Tự động lưu</span></footer>
 </div>
 <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="round" id="closeModal" aria-label="Đóng">×</button></div><div id="modalBody"></div></div></div><div id="toast" class="toast" hidden aria-live="polite"></div>
 <div id="fullBodyModal" class="fullbody-modal" hidden role="dialog" aria-modal="true" aria-label="Xem toàn thân nhân vật">
@@ -208,5 +225,5 @@
   </div>
 </div>
 
-<script src="JS/sound.js?v=5.5.3"></script><script src="JS/data.js?v=5.5.3"></script><script src="JS/fitting.js?v=5.5.3"></script><script src="JS/game.js?v=5.5.3"></script><script src="JS/livestream.js?v=5.5.3"></script><script src="JS/hud.js?v=5.5.3"></script><script src="JS/art.js?v=5.5.3"></script><script src="JS/ux.js?v=5.5.3"></script><script src="JS/layout.js?v=5.5.3"></script><script src="JS/iso-shop.js?v=5.5.3"></script><script src="JS/iso-scene.js?v=5.5.3"></script><script src="JS/home-furniture.js?v=5.5.3"></script><script src="JS/home-renderer.js?v=5.5.3"></script><script src="JS/home-interaction.js?v=5.5.3"></script><script src="JS/home-npc.js?v=5.5.3"></script><script src="JS/home.js?v=5.5.3"></script>
-<script src="JS/phone.js?v=5.5.3"></script></body></html>
+<script src="JS/sound.js?v=5.5.4"></script><script src="JS/data.js?v=5.5.4"></script><script src="JS/fitting.js?v=5.5.4"></script><script src="JS/game.js?v=5.5.4"></script><script src="JS/livestream.js?v=5.5.4"></script><script src="JS/hud.js?v=5.5.4"></script><script src="JS/art.js?v=5.5.4"></script><script src="JS/ux.js?v=5.5.4"></script><script src="JS/layout.js?v=5.5.4"></script><script src="JS/iso-shop.js?v=5.5.4"></script><script src="JS/iso-scene.js?v=5.5.4"></script><script src="JS/home-furniture.js?v=5.5.4"></script><script src="JS/home-renderer.js?v=5.5.4"></script><script src="JS/home-interaction.js?v=5.5.4"></script><script src="JS/home-npc.js?v=5.5.4"></script><script src="JS/home.js?v=5.5.4"></script>
+<script src="JS/phone.js?v=5.5.4"></script></body></html>

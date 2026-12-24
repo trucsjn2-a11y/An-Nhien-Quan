@@ -1,5 +1,0 @@
-PASS: 625 extended combinations; 48 items; accessories persist, rack capacity warning, rapid draw race.
-PASS: 54 registered sprites loaded; all 768 base outfit states composed; independent top, bottom, jacket; closed hoodie; dress + jacket; restore separates; zoom; stock guard; rack confirm; catalog try-on; persisted outfit.
-PASS: wholesale, pricing, customer transaction, rent, next day, ledger & reload.
-PASS: mobile touch and no horizontal overflow, 390x844.
-PASS: 320px layout, old-save migration, both upgrades (preloaded test funds), no page/request errors.
