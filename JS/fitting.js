@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='4.6.2';
+const W=768,H=2048,S=2,VER='5.4.8';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -12,7 +12,7 @@ const groups={
  top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu','offshoulder_cream','offshoulder_berry'],
  bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown','satinskirt_champagne','satinskirt_sage'],
  outer:['hoodie','denim','cardigan','blazer','bomber','tweed','trench','hoodie_cream','denim_black','cardigan_pink','blazer_navy','bomber_black','tweed_pink','trench_camel','sk_blazer_kem','sk_aokhoac_gam'],
- dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden'],
+ dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden','swim_onepiece_coral','swim_onepiece_navy','swim_sarong_ivory','swim_sarong_rose','swim_dress_mint','swim_dress_black','sleep_pajama_long_ivory','sleep_pajama_long_sky','sleep_pajama_short_rose','sleep_pajama_short_navy','sleep_robe_cream','sleep_robe_wine','sport_tennis_white','sport_tennis_navy','sport_yoga_sage','sport_yoga_mauve','sport_track_cream','sport_track_black','office_suit_beige','office_suit_charcoal','office_tweed_ivory','office_tweed_blush','office_dress_navy','office_dress_mocha','viet_aodai_white','viet_aodai_crimson','viet_aodai_jade','viet_baba_emerald','viet_yem_lotus','viet_nguthan_indigo'],
  shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black','maryjane_ivory','maryjane_mocha'],
  bag:['tote','crossbody','strawbag','minibag','tote_black','crossbody_cream','strawbag_cream','minibag_black'],
  accessory:['pearl','pearl_gold','choker_velvet','choker_ruby','pendant_moon','pendant_star','scarf_silk','scarf_rose'],
@@ -20,7 +20,7 @@ const groups={
  face:['face_sweet','face_chic','face_wink','face_glam','face_cool','face_shy','face_laugh','face_pout','face_surprised','face_sleepy','face_smirk','face_starry','face_gentle','face_kitten','face_vintage']
 };
 const optional=['outer','dress','shoes','bag','accessory','hair','face'];
-const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel','nat_sari_ruby','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai']);
+const builtInOuterDresses=new Set(['furcoat_winter','trench_set_camel','nat_sari_ruby','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','sleep_robe_cream','sleep_robe_wine','sport_track_cream','sport_track_black','office_suit_beige','office_suit_charcoal','office_tweed_ivory','office_tweed_blush','viet_aodai_white','viet_aodai_crimson','viet_aodai_jade','viet_baba_emerald','viet_yem_lotus','viet_nguthan_indigo']);
 const hairWithBack=new Set(['ponytail','ponytail_chestnut','ponytail_jet','longwave','longwave_honey','longwave_burgundy','hair_hime']);
 const all=['base_body','default_bob']
  .concat(Object.values(groups).flat())
@@ -101,7 +101,7 @@ function normalize(o){
   bag:groups.bag.includes(x.bag)?x.bag:null,
   accessory:groups.accessory.includes(x.accessory)?x.accessory:null,
   hair:groups.hair.includes(x.hair)?x.hair:null,
-  face:groups.face.includes(x.face)?x.face:null,
+  face:null,
   makeup:normalizeMakeup(x.makeup)
  };
 }
@@ -161,7 +161,9 @@ function cloneCanvas(source){
 }
 const jacketCuts={blazer:{end:389,left:177,right:233},bomber:{end:418,left:165,right:241},tweed:{end:399,left:176,right:231},trench:{end:418,left:188,right:220}};
 const repaired=new Map();
+const nativePhotorealOuters=new Set(['blazer_navy','bomber_black','tweed_pink','trench_camel']);
 function repairJacket(id,img){
+ if(nativePhotorealOuters.has(id))return img;
  const bk=baseOf(spriteAlias[id]||id);if(!jacketCuts[bk])return img;
  if(repaired.has(id))return repaired.get(id);
  const b=cloneCanvas(img),c=b.getContext('2d'),{end,left,right}=jacketCuts[bk];

@@ -1,11 +1,12 @@
 (()=>{
-const V='?v='+(window.APP_VERSION||'4.6.2');
+const V='?v='+(window.APP_VERSION||'4.6.6');
 const map={
  shop:'ico_shop',
  import:'ico_import',
  warehouse:'ico_warehouse',
  vip:'ico_vip',
- wardrobe:'ico_warehouse',
+ phone:'ico_phone',
+ wardrobe:'ico_wardrobe',
  decor:'ico_decor',
  home:'ico_home',
  life:'ico_life',
@@ -34,7 +35,7 @@ document.querySelectorAll('.hud-rail .side-btn').forEach((b,i)=>{
 });
 document.querySelectorAll('.top-actions [data-tab]').forEach(b=>{
  const el=b.querySelector('span');
- if(el)el.innerHTML=ico(b.dataset.tab==='life'?'quest':'ledger','ui-ico-top');
+ if(el)el.innerHTML=ico(b.dataset.tab==='life'?'quest':b.dataset.tab==='vip'?'vip':'ledger','ui-ico-top');
 });
 const st=document.getElementById('settings');
 if(st)st.innerHTML=ico('settings','ui-ico-round');

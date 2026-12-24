@@ -1,4 +1,4 @@
-/* === An Nhiên Boutique v4.6.2 — Home 2.5D Pathfinding (A*), Activities & Gentle Daily Buffs === */
+/* === An Nhiên Boutique v4.6.6 — Home 2.5D Pathfinding (A*), Activities & Gentle Daily Buffs === */
 (function () {
   'use strict';
 

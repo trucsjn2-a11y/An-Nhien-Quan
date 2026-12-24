@@ -1,4 +1,4 @@
-/* === An Nhiên Boutique v4.6.2 — Interactive 2.5D Home Orchestrator + Full Build Mode === */
+/* === An Nhiên Boutique v4.6.6 — Interactive 2.5D Home Orchestrator + Full Build Mode === */
 (function () {
   'use strict';
 
@@ -22,7 +22,7 @@
     hoverGuest: false,
     selectedUid: null,
     showLabels: true,
-    // v4.6.2 Build Mode state
+    // v4.6.6 Build Mode state
     buildMode: false,
     buildTab: 'shop', // 'shop' | 'storage'
     buildCat: 'all',
@@ -35,7 +35,7 @@
     return window.HomeBridge || null;
   }
 
-  /* Backward-compatible state migration + per-home layouts (v4.6.2) */
+  /* Backward-compatible state migration + per-home layouts (v4.6.6) */
   function ensureHome25dState() {
     const B = getBridge();
     if (!B) return null;
@@ -1244,24 +1244,10 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        '<div id="h25PhoneModal" class="h25-sheet-backdrop" hidden>' +
-          '<div class="h25-sheet-card">' +
-            '<div class="h25-pop-head"><div><h4>Điện thoại cá nhân</h4><p>Kết nối nhanh các tính năng của An Nhiên</p></div><button type="button" class="h25-pop-close" id="h25ClosePhoneModal">×</button></div>' +
-            '<div class="h25-phone-grid">' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="shop">Về cửa hàng</button>' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="import">Chợ sỉ online</button>' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="ledger">Sổ sách tiệm</button>' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="live">Livestream</button>' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="upgrade_home">Nâng cấp nhà</button>' +
-              '<button type="button" class="h25-btn h25-btn-soft" data-phone="invite_guest">Mời bạn về nhà</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
       '</div>' +
       '<nav class="h25-dock" aria-label="Điều hướng nhà riêng">' +
         '<button type="button" class="h25-dock-btn" data-dock="map">Bản đồ</button>' +
         '<button type="button" class="h25-dock-btn" data-dock="wardrobe">Tủ đồ</button>' +
-        '<button type="button" class="h25-dock-btn" data-dock="phone">Điện thoại</button>' +
         '<button type="button" class="h25-dock-btn is-accent" data-dock="decor">Nội thất</button>' +
         '<button type="button" class="h25-dock-btn" data-dock="relations">Quan hệ</button>' +
       '</nav>';
@@ -1326,8 +1312,6 @@
     overlayEl.querySelector('#h25CloseNeedsModal').onclick = () => { needsModal.hidden = true; };
     needsModal.onclick = e => { if (e.target === needsModal) needsModal.hidden = true; };
 
-    const phoneModal = overlayEl.querySelector('#h25PhoneModal');
-    overlayEl.querySelector('#h25ClosePhoneModal').onclick = () => { phoneModal.hidden = true; };
     const tierModal = overlayEl.querySelector('#h25TierModal');
     overlayEl.querySelector('#h25TierBadge').onclick = () => {
       const B = getBridge();
@@ -1344,22 +1328,6 @@
       const B = getBridge();
       if (B) { B.sfx('tap'); B.openRelations(); }
     };
-    phoneModal.onclick = e => { if (e.target === phoneModal) phoneModal.hidden = true; };
-    phoneModal.querySelectorAll('[data-phone]').forEach(btn => {
-      btn.onclick = () => {
-        phoneModal.hidden = true;
-        const B = getBridge();
-        if (!B) return;
-        const act = btn.getAttribute('data-phone');
-        B.sfx('tap');
-        if (act === 'shop') B.openShop();
-        else if (act === 'import') B.openImport();
-        else if (act === 'ledger') B.openLedger();
-        else if (act === 'live') B.openLivestream();
-        else if (act === 'upgrade_home') openTierModal();
-        else if (act === 'invite_guest') openGuestModal();
-      };
-    });
 
     overlayEl.querySelectorAll('[data-dock]').forEach(btn => {
       btn.onclick = () => {
@@ -1368,7 +1336,6 @@
         if (B) B.sfx('tap');
         if (act === 'map' && B) B.openWorldMap();
         else if (act === 'wardrobe' && B) B.openWardrobe('clothes');
-        else if (act === 'phone') phoneModal.hidden = false;
         else if (act === 'decor') setBuildMode(!runtime.buildMode);
         else if (act === 'relations') openGuestModal();
       };
@@ -1390,7 +1357,6 @@
       }
       if (e.key === 'Escape') {
         if (!guestModal.hidden) guestModal.hidden = true;
-        else if (!phoneModal.hidden) phoneModal.hidden = true;
         else if (!tierModal.hidden) tierModal.hidden = true;
         else if (!needsModal.hidden) needsModal.hidden = true;
         else if (runtime.ghost) cancelGhost();
@@ -1528,7 +1494,6 @@
     if (overlayEl) {
       overlayEl.hidden = true;
       const nm = overlayEl.querySelector('#h25NeedsModal');
-      const pm = overlayEl.querySelector('#h25PhoneModal');
       const gm = overlayEl.querySelector('#h25GuestModal');
       const tm = overlayEl.querySelector('#h25TierModal');
       if (nm) nm.hidden = true;

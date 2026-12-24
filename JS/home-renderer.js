@@ -1,4 +1,4 @@
-/* === An Nhiên Boutique v4.6.2 — Home 2.5D Isometric Canvas Renderer (Semi-Realistic Sprites) === */
+/* === An Nhiên Boutique v4.6.6 — Home 2.5D Isometric Canvas Renderer (Semi-Realistic Sprites) === */
 (function () {
   'use strict';
 
@@ -359,7 +359,7 @@
         );
       }
 
-      // v4.6.2 Semi-realistic WebP sprite rendering
+      // v4.6.6 Semi-realistic WebP sprite rendering
       if (def.sprite) {
         const sp = getSprite(def.sprite);
         if (sp && sp.loaded && sp.img.naturalWidth > 0) {
@@ -683,7 +683,7 @@
       ctx.fillStyle = light.ambient;
       ctx.fillRect(0, 0, width, height);
 
-      // v4.6.2 In-room activity progress bubble above An Nhiên
+      // v4.6.6 In-room activity progress bubble above An Nhiên
       if (scene.activity) {
         const act = scene.activity;
         const pc = gridToScreen(scene.player.x + 0.5, scene.player.y + 0.5);
@@ -720,7 +720,7 @@
         ctx.restore();
       }
 
-      // v4.6.2 Floating +stat popups
+      // v4.6.6 Floating +stat popups
       if (scene.floaters && scene.floaters.length > 0) {
         for (const fl of scene.floaters) {
           const fc = gridToScreen(fl.gx + 0.5, fl.gy + 0.5);

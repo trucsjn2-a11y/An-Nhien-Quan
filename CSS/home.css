@@ -1,4 +1,4 @@
-/* === An Nhiên Boutique v4.6.2 — Interactive 2.5D Home UI + Build Mode (PC & Mobile) === */
+/* === An Nhiên Boutique v4.6.6 — Interactive 2.5D Home UI + Build Mode (PC & Mobile) === */
 .home25d-overlay {
   position: fixed;
   inset: 0;
@@ -721,7 +721,7 @@
   }
 }
 
-/* v4.6.2 Comfort Score & Active Daily Buff Chips */
+/* v4.6.6 Comfort Score & Active Daily Buff Chips */
 .h25-comfort-row {
   display: flex;
   align-items: center;
@@ -757,7 +757,7 @@
   font-weight: 500;
 }
 
-/* v4.6.2 Clickable Tier Badge & In-Home 5-Tier Upgrade Modal */
+/* v4.6.6 Clickable Tier Badge & In-Home 5-Tier Upgrade Modal */
 .h25-tier-badge.is-clickable {
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease;
@@ -807,7 +807,7 @@
   line-height: 1.4;
 }
 
-/* === v4.6.2: NPC Home Visits, 3D Soft Chibi Cards & Proactive Banner === */
+/* === v4.6.6: NPC Home Visits, 3D Soft Chibi Cards & Proactive Banner === */
 .h25-proactive-banner {
   position: absolute;
   top: 46px;

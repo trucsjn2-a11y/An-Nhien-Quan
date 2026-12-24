@@ -1,0 +1,505 @@
+/* An Nhiên Boutique v5.0.0 — Realistic iPhone 18 Pro Max Overlay */
+.ip18-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:9990;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:14px;
+  background:radial-gradient(circle at 50% 42%,rgba(34,22,38,.78),rgba(10,7,14,.88));
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  animation:ip18FadeIn .22s cubic-bezier(.2,.8,.2,1);
+}
+.ip18-backdrop[hidden]{display:none !important}
+@keyframes ip18FadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes ip18Pop{
+  from{opacity:0;transform:translateY(26px) scale(.94)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Outer Titanium Hardware Frame */
+.ip18-shell{
+  position:relative;
+  width:min(368px,92vw);
+  height:min(744px,88dvh);
+  border-radius:54px;
+  padding:5px;
+  background:linear-gradient(145deg,#edd6bc 0%,#b89572 22%,#7d5f46 50%,#c7a480 78%,#f0dcc4 100%);
+  box-shadow:
+    0 34px 90px rgba(0,0,0,.72),
+    0 10px 28px rgba(0,0,0,.45),
+    inset 0 1px 2px rgba(255,248,236,.85),
+    inset 0 -1px 2px rgba(60,38,24,.7);
+  animation:ip18Pop .28s cubic-bezier(.18,.88,.28,1.02);
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* Physical side buttons */
+.ip18-btn-side{
+  position:absolute;
+  width:4px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#e7cfb3,#9c7b5c,#d9bc9c);
+  box-shadow:0 1px 3px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+.ip18-btn-action{left:-3.5px;top:114px;height:28px}
+.ip18-btn-volup{left:-3.5px;top:162px;height:52px}
+.ip18-btn-voldn{left:-3.5px;top:226px;height:52px}
+.ip18-btn-power{right:-3.5px;top:186px;height:76px}
+.ip18-btn-cam{right:-3.5px;top:430px;height:48px;opacity:.85}
+
+/* Inner Black OLED Bezel */
+.ip18-bezel{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:49px;
+  padding:9px;
+  background:#09090b;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);
+  overflow:hidden;
+}
+
+/* Active OLED Screen */
+.ip18-screen{
+  position:relative;
+  width:100%;
+  height:100%;
+  border-radius:41px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  background-color:#261a24;
+  background-image:url('../Assets/ui/phone_wallpaper.webp');
+  background-size:cover;
+  background-position:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.ip18-screen::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(16,10,20,.38) 0%,rgba(18,12,22,.10) 28%,rgba(18,12,22,.18) 72%,rgba(12,8,16,.46) 100%);
+  pointer-events:none;
+}
+.ip18-screen > *{position:relative;z-index:1}
+
+/* Status bar + Dynamic Island */
+.ip18-statusbar{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding:11px 20px 6px;
+  color:#fff;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.01em;
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+}
+.ip18-time{justify-self:start;padding-left:4px;font-variant-numeric:tabular-nums}
+.ip18-island{
+  width:104px;
+  height:27px;
+  border-radius:999px;
+  background:#050507;
+  box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 10px;
+  cursor:pointer;
+  transition:transform .16s ease,width .18s ease;
+}
+.ip18-island:hover{transform:scale(1.03)}
+.ip18-island-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#34d399;
+  box-shadow:0 0 6px rgba(52,211,153,.85);
+}
+.ip18-island-label{
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:rgba(255,244,228,.82);
+  text-transform:uppercase;
+}
+.ip18-island-lens{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#354b7a 0%,#121826 52%,#05060a 100%);
+  box-shadow:inset 0 0 0 1.5px #1b1d26;
+}
+.ip18-status-right{
+  justify-self:end;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding-right:2px;
+}
+.ip18-sig{
+  display:inline-flex;
+  align-items:flex-end;
+  gap:1.5px;
+  height:10px;
+}
+.ip18-sig i{
+  display:block;
+  width:2.5px;
+  border-radius:1px;
+  background:#fff;
+}
+.ip18-sig i:nth-child(1){height:4px}
+.ip18-sig i:nth-child(2){height:6px}
+.ip18-sig i:nth-child(3){height:8px}
+.ip18-sig i:nth-child(4){height:10px}
+.ip18-5g{font-size:10px;font-weight:800;letter-spacing:-.02em}
+.ip18-bat{
+  position:relative;
+  width:23px;
+  height:11px;
+  border-radius:3.5px;
+  border:1.5px solid rgba(255,255,255,.88);
+  padding:1.5px;
+  display:flex;
+  align-items:center;
+}
+.ip18-bat::after{
+  content:'';
+  position:absolute;
+  right:-3.5px;
+  top:2.5px;
+  width:2px;
+  height:4px;
+  border-radius:0 1.5px 1.5px 0;
+  background:rgba(255,255,255,.78);
+}
+.ip18-bat-fill{
+  height:100%;
+  width:85%;
+  border-radius:1.5px;
+  background:#4ade80;
+  transition:width .25s ease,background .25s ease;
+}
+.ip18-bat.is-low .ip18-bat-fill{background:#f87171}
+
+/* Top Glass Widget */
+.ip18-widget{
+  margin:10px 16px 6px;
+  padding:11px 13px;
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(46,31,44,.62),rgba(24,16,26,.54));
+  border:1px solid rgba(255,244,230,.24);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  box-shadow:0 10px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22);
+  color:#fff8ee;
+}
+.ip18-w-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.ip18-w-brand{
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.01em;
+  color:#ffe9c9;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ip18-w-day{
+  font-size:10.5px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(255,232,194,.16);
+  border:1px solid rgba(255,232,194,.28);
+  color:#ffebc8;
+  flex-shrink:0;
+}
+.ip18-w-stats{
+  display:grid;
+  grid-template-columns:1.35fr .85fr .85fr;
+  gap:6px;
+}
+.ip18-w-stat{
+  background:rgba(255,255,255,.08);
+  border-radius:12px;
+  padding:6px 8px;
+  min-width:0;
+}
+.ip18-w-stat small{
+  display:block;
+  font-size:9.5px;
+  color:rgba(255,242,226,.74);
+  margin-bottom:1px;
+}
+.ip18-w-stat b{
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:#fff;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ip18-w-note{
+  margin-top:7px;
+  padding-top:6px;
+  border-top:1px solid rgba(255,244,230,.14);
+  font-size:10.5px;
+  color:rgba(255,240,220,.88);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* 4x3 App Grid */
+.ip18-grid{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  align-content:space-evenly;
+  gap:10px 6px;
+  padding:10px 16px 8px;
+}
+.ip18-app{
+  position:relative;
+  border:0;
+  background:transparent;
+  padding:0;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+  color:#fff;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .14s cubic-bezier(.2,.8,.2,1);
+}
+.ip18-app:hover{transform:translateY(-2px)}
+.ip18-app:active{transform:scale(.90)}
+.ip18-app-ico{
+  position:relative;
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.38));
+  transition:filter .16s ease;
+}
+.ip18-app:hover .ip18-app-ico{
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.48)) brightness(1.05);
+}
+.ip18-app-ico img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+  border-radius:13px;
+}
+.ip18-badge{
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#ff4d5a,#d92136);
+  color:#fff;
+  font-size:10.5px;
+  font-weight:800;
+  line-height:19px;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1.5px rgba(255,255,255,.35);
+}
+.ip18-badge[hidden]{display:none !important}
+.ip18-app-name{
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.15;
+  color:#fff;
+  text-align:center;
+  text-shadow:0 1px 4px rgba(0,0,0,.78);
+  max-width:74px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* Frosted iOS Dock */
+.ip18-dock{
+  margin:2px 14px 10px;
+  padding:10px 10px 9px;
+  border-radius:26px;
+  background:rgba(255,248,242,.22);
+  border:1px solid rgba(255,255,255,.26);
+  backdrop-filter:blur(22px) saturate(165%);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+}
+.ip18-dock .ip18-app-ico{width:52px;height:52px}
+.ip18-dock .ip18-app-name{font-size:10px}
+
+/* Bottom Home Indicator */
+.ip18-homebar-wrap{
+  padding:0 0 8px;
+  display:flex;
+  justify-content:center;
+  cursor:pointer;
+}
+.ip18-homebar{
+  width:118px;
+  height:4.5px;
+  border-radius:999px;
+  background:rgba(255,255,255,.86);
+  box-shadow:0 1px 4px rgba(0,0,0,.35);
+  transition:opacity .15s ease,transform .15s ease;
+}
+.ip18-homebar-wrap:hover .ip18-homebar{
+  opacity:1;
+  transform:scaleX(1.06);
+}
+
+/* External Close Pill */
+.ip18-close-pill{
+  border:1px solid rgba(235,204,158,.45);
+  background:linear-gradient(180deg,rgba(48,34,28,.92),rgba(26,18,16,.94));
+  color:#ffe9c8;
+  font-size:12.5px;
+  font-weight:700;
+  padding:8px 20px;
+  border-radius:999px;
+  cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  transition:transform .14s ease,background .14s ease;
+}
+.ip18-close-pill:hover{
+  transform:translateY(-1px);
+  background:linear-gradient(180deg,rgba(66,46,36,.96),rgba(36,24,20,.96));
+}
+
+/* Ensure moved VIP button in header.top is ALWAYS visible (including on #shop) */
+body .top-actions [data-tab="vip"]{
+  display:inline-flex !important;
+  align-items:center;
+  gap:5px;
+  position:relative;
+}
+body .top-actions [data-tab="vip"].has-vip-dot::after{
+  content:'';
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#ff4d5a;
+  box-shadow:0 0 0 2px rgba(42,26,22,.85);
+}
+
+/* Compact screens / short landscape viewports */
+@media (max-height:760px){
+  .ip18-shell{height:min(660px,86dvh);width:min(344px,92vw);border-radius:46px}
+  .ip18-bezel{border-radius:41px;padding:7px}
+  .ip18-screen{border-radius:35px}
+  .ip18-widget{margin:6px 14px 4px;padding:8px 11px;border-radius:18px}
+  .ip18-grid{gap:6px 4px;padding:6px 12px 6px}
+  .ip18-app-ico{width:48px;height:48px}
+  .ip18-dock{margin:2px 12px 7px;padding:8px 8px 7px;border-radius:22px}
+  .ip18-dock .ip18-app-ico{width:46px;height:46px}
+}
+@media (max-width:480px){
+  .ip18-backdrop{padding:8px;gap:8px}
+  .ip18-shell{width:min(346px,94vw);height:min(700px,87dvh)}
+}
+
+/* === v5.0.1: Hide redundant header.top for true full-screen gameplay === */
+body header.top,
+body:has(#shop:not([hidden])) header.top{
+  display:none !important;
+}
+body main{
+  padding-top:0 !important;
+}
+@media (min-width:860px){
+  body main > .nav,
+  body:has(#shop:not([hidden])) main > .nav{
+    top:14px !important;
+  }
+  body #shop #salesPanel{
+    top:14px !important;
+    max-height:calc(100dvh - 28px) !important;
+  }
+  body .iso-build-drawer{
+    top:14px !important;
+  }
+  body main > .screen:not(#shop):not(#wardrobe):not([hidden]){
+    top:14px !important;
+  }
+}
+@media (max-width:859px){
+  body .iso-zoom-hud{top:10px !important}
+  body main > .screen:not(#shop):not(#wardrobe):not([hidden]){top:8px !important}
+  body .toast{top:12px !important}
+}
+@media (orientation:landscape) and (max-height:540px){
+  body .iso-zoom-hud,
+  body #shop #salesPanel,
+  body .iso-build-drawer,
+  body main > .screen:not(#shop):not(#wardrobe):not([hidden]),
+  body .toast{
+    top:8px !important;
+  }
+}
+
+/* Live VIP red dot on left nav Điện thoại button */
+#navPhoneBtn{position:relative}
+#navPhoneBtn.has-vip-dot::after{
+  content:'';
+  position:absolute;
+  top:6px;
+  right:8px;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#ff4d5a;
+  box-shadow:0 0 0 2px rgba(34,20,16,.9);
+}
+
+/* Sound quick toggle inside iPhone 18 widget header */
+.ip18-w-right{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-shrink:0;
+}
+.ip18-sound-btn{
+  border:1px solid rgba(255,232,194,.3);
+  background:rgba(255,255,255,.12);
+  color:#fff3de;
+  font-size:10px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .15s ease,opacity .15s ease;
+}
+.ip18-sound-btn:hover{background:rgba(255,255,255,.22)}
+.ip18-sound-btn.is-muted{opacity:.65;background:rgba(255,90,90,.2);border-color:rgba(255,120,120,.4)}

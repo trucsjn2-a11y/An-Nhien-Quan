@@ -1,14 +1,14 @@
-/* === An Nhiên Boutique v4.6.2 — Home 2.5D NPC Visits, 3D Soft Chibi Sprites & Visit Memory === */
+/* === An Nhiên Boutique v4.6.6 — Home 2.5D NPC Visits, 3D Soft Chibi Sprites & Visit Memory === */
 (function () {
   'use strict';
 
   const NPC_SPRITES = {
-    minh_anh: 'Assets/Home/Characters/npc_minh_anh.webp?v=4.6.2',
-    khanh_vy: 'Assets/Home/Characters/npc_khanh_vy.webp?v=4.6.2',
-    bao_ngoc: 'Assets/Home/Characters/npc_bao_ngoc.webp?v=4.6.2',
-    thanh_phong: 'Assets/Home/Characters/npc_thanh_phong.webp?v=4.6.2',
-    hoang_nam: 'Assets/Home/Characters/npc_hoang_nam.webp?v=4.6.2',
-    tu_linh: 'Assets/Home/Characters/npc_tu_linh.webp?v=4.6.2'
+    minh_anh: 'Assets/Home/Characters/npc_minh_anh.webp?v=4.6.6',
+    khanh_vy: 'Assets/Home/Characters/npc_khanh_vy.webp?v=4.6.6',
+    bao_ngoc: 'Assets/Home/Characters/npc_bao_ngoc.webp?v=4.6.6',
+    thanh_phong: 'Assets/Home/Characters/npc_thanh_phong.webp?v=4.6.6',
+    hoang_nam: 'Assets/Home/Characters/npc_hoang_nam.webp?v=4.6.6',
+    tu_linh: 'Assets/Home/Characters/npc_tu_linh.webp?v=4.6.6'
   };
 
   const GUEST_ACTIVITIES = [
@@ -136,7 +136,7 @@
   }
 
   function getNpcSpriteUrl(npcId) {
-    return NPC_SPRITES[npcId] || 'Assets/Home/Characters/an_nhien_25d.webp?v=4.6.2';
+    return NPC_SPRITES[npcId] || 'Assets/Home/Characters/an_nhien_25d.webp?v=4.6.6';
   }
 
   function pickGuestTile(gridSize, layout, playerPos, tierId) {

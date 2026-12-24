@@ -1,8 +1,8 @@
-/* === An Nhiên Boutique v4.6.2 — Home 2.5D Furniture Catalog (20 Semi-Realistic Assets) & Starter Layout === */
+/* === An Nhiên Boutique v4.6.6 — Home 2.5D Furniture Catalog (20 Semi-Realistic Assets) & Starter Layout === */
 (function () {
   'use strict';
 
-  const V = '4.6.2';
+  const V = '4.6.6';
   const fImg = id => 'Assets/Home/Furniture/' + id + '.webp?v=' + V;
 
   const HOME_TIERS = {
