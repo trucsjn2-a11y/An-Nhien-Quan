@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.2.27';
+  const V = '?v=4.6.11';
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -242,8 +242,15 @@
     return true;
   }
 
-  // Build walkability grid for A* Pathfinding (true = walkable)
+  // Build walkability grid for A* Pathfinding (cached per layout signature for smooth 60fps movement)
+  let _walkGridSig = '', _walkGridCache = null;
   function buildWalkGrid(tier) {
+    let sig = tier.rows + 'x' + tier.cols + '|';
+    for (let i = 0; i < isoData.items.length; i++) {
+      const it = isoData.items[i];
+      sig += it.type + ',' + it.gx + ',' + it.gy + ',' + (it.flip ? 1 : 0) + ';';
+    }
+    if (_walkGridCache && _walkGridSig === sig) return _walkGridCache;
     const grid = Array.from({ length: tier.rows }, () => Array(tier.cols).fill(true));
     for (const it of isoData.items) {
       const def = byFurnId(it.type);
@@ -255,6 +262,8 @@
         }
       }
     }
+    _walkGridSig = sig;
+    _walkGridCache = grid;
     return grid;
   }
 
@@ -1527,7 +1536,26 @@
     const ch = canvas ? (canvas.clientHeight || window.innerHeight) : window.innerHeight;
     const isMobLandscape = window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
     const isPC = cw >= 860 && !isMobLandscape;
-    const halfBarW = 78;
+    const def = byFurnId(selectedItem.type);
+    const delBtn = document.getElementById('isoBtnDel');
+    const sellBtn = document.getElementById('isoBtnSell');
+    if (delBtn) {
+      delBtn.textContent = selectedItem.isNew ? 'Hủy' : 'Cất kho';
+      delBtn.title = selectedItem.isNew ? 'Hủy đặt món này' : 'Cất vào kho trang trí';
+    }
+    if (sellBtn) {
+      if (selectedItem.isNew || !def) {
+        sellBtn.hidden = true;
+      } else {
+        const sp = Math.max(10, Math.round((def.cost || 0) * 0.6));
+        sellBtn.hidden = false;
+        sellBtn.textContent = `Bán +${sp}k`;
+        sellBtn.title = `Thanh lý ${def.name} hoàn ${sp}.000đ (60%)`;
+      }
+    }
+
+    bar.hidden = false;
+    const halfBarW = Math.max(88, Math.ceil((bar.offsetWidth || 260) * 0.5) + 6);
     const maxX = isMobLandscape ? Math.max(halfBarW, cw - 266 - halfBarW)
                : isPC ? Math.max(halfBarW, cw - 306 - halfBarW)
                : Math.max(halfBarW, cw - halfBarW);
@@ -1539,7 +1567,6 @@
     const cx = Math.max(halfBarW, Math.min(maxX, (pLeft.x + pRight.x) * 0.5));
     const cy = Math.max(minY, Math.min(maxY, pTop.y - 46 * cam.zoom));
 
-    bar.hidden = false;
     bar.style.left = Math.round(cx) + 'px';
     bar.style.top = Math.round(cy) + 'px';
 
@@ -1551,16 +1578,31 @@
   // Main render loop
   let lastT = performance.now();
   let _lastDrawMs = 0;
+  let _sleepTimer = null;
+  window.IsoShopWake = function () {
+    if (_sleepTimer) {
+      clearTimeout(_sleepTimer);
+      _sleepTimer = null;
+      _lastDrawMs = 0;
+      requestAnimationFrame(render);
+    }
+  };
   function render(now) {
     // Pause 2.5D shop loop completely when tab is hidden or user is on another screen (Wardrobe/Warehouse/City)
-    if (document.hidden || !canvas || canvas.offsetParent === null) {
+    const shopEl = document.getElementById('shop');
+    const liveEl = document.getElementById('liveOverlay');
+    const modalEl = document.getElementById('modal');
+    const fbEl = document.getElementById('fullBodyModal');
+    const homeEl = document.getElementById('home25dOverlay');
+    const blockedByOverlay = (liveEl && !liveEl.hidden) || (modalEl && !modalEl.hidden) || (fbEl && !fbEl.hidden) || (homeEl && !homeEl.hidden);
+    if (document.hidden || !canvas || (shopEl && shopEl.hidden) || blockedByOverlay || canvas.clientWidth === 0) {
       lastT = now;
-      setTimeout(() => requestAnimationFrame(render), 250);
+      _sleepTimer = setTimeout(() => { _sleepTimer = null; requestAnimationFrame(render); }, 250);
       return;
     }
     // Throttle mobile idle loop to ~30fps when not dragging/zooming to cut GPU heat & lag
     const isMob = window.innerWidth <= 768;
-    const minInterval = (isMob && !isDragging) ? 32 : 0;
+    const minInterval = (isMob && !(draggingCam || draggingItem)) ? 32 : 0;
     if (minInterval && (now - _lastDrawMs) < minInterval) {
       requestAnimationFrame(render);
       return;
@@ -1582,11 +1624,16 @@
 
       ctx.save();
       ctx.scale(dpr, dpr);
-      // Luxury dark espresso-mahogany backdrop behind the floating isometric room
-      const bg = ctx.createRadialGradient(canvas.clientWidth * 0.45, canvas.clientHeight * 0.35, 30, canvas.clientWidth * 0.5, canvas.clientHeight * 0.5, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.78);
-      bg.addColorStop(0, '#3a251c');
-      bg.addColorStop(1, '#190f0c');
-      ctx.fillStyle = bg;
+      // Cached luxury dark espresso-mahogany backdrop behind the floating isometric room
+      if (!render._bgGrad || render._bgW !== canvas.clientWidth || render._bgH !== canvas.clientHeight) {
+        const bg = ctx.createRadialGradient(canvas.clientWidth * 0.45, canvas.clientHeight * 0.35, 30, canvas.clientWidth * 0.5, canvas.clientHeight * 0.5, Math.max(canvas.clientWidth, canvas.clientHeight) * 0.78);
+        bg.addColorStop(0, '#3a251c');
+        bg.addColorStop(1, '#190f0c');
+        render._bgGrad = bg;
+        render._bgW = canvas.clientWidth;
+        render._bgH = canvas.clientHeight;
+      }
+      ctx.fillStyle = render._bgGrad;
       ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
       const tier = getRoomTier();
@@ -1710,24 +1757,53 @@
     const cash = (window.GameEconomy && typeof window.GameEconomy.getSpendableCash === 'function') ? window.GameEconomy.getSpendableCash() : ((window.GameEconomy && typeof window.GameEconomy.getCash === 'function') ? window.GameEconomy.getCash() : Infinity);
     const gridEl = document.getElementById('isoCatalogGrid');
     if (!gridEl) return;
-    const filtered = activeCat === 'all' ? FURNITURE : FURNITURE.filter(f => f.cat === activeCat);
-    gridEl.innerHTML = filtered.map(f => {
-      const placedCnt = isoData.items.filter(x => x.type === f.id).length;
-      const owned = Math.max(placedCnt, isoData.inventory[f.id] || 0);
-      const freeCnt = Math.max(0, owned - placedCnt);
-      const cantAfford = freeCnt === 0 && cash < f.cost;
-      const isSel = selectedItem && selectedItem.type === f.id && selectedItem.isNew;
-      return `<button type="button" class="iso-cat-card${isSel ? ' active' : ''}${cantAfford ? ' unaffordable' : ''}" data-fid="${f.id}" title="${f.effect}">
-        <span class="iso-cat-badge${cantAfford ? ' low' : ''}">${freeCnt > 0 ? 'Sẵn: ' + freeCnt : (f.cost + 'k')}</span>
-        <img src="${f.img}${V}" alt="${f.name}" draggable="false">
-        <b>${f.name}</b>
-        <small>${f.w}×${f.h} ô</small>
-      </button>`;
-    }).join('');
+    const totalStored = FURNITURE.reduce((sum, f) => {
+      const pCnt = isoData.items.filter(x => x.type === f.id).length;
+      const own = Math.max(pCnt, isoData.inventory[f.id] || 0);
+      return sum + Math.max(0, own - pCnt);
+    }, 0);
+    const storedTabBtn = document.querySelector('#isoCatTabs button[data-cat="stored"]');
+    if (storedTabBtn) storedTabBtn.textContent = totalStored > 0 ? `Kho (${totalStored})` : 'Kho';
 
-    gridEl.querySelectorAll('.iso-cat-card').forEach(btn => {
-      btn.onclick = () => startPlaceNew(btn.dataset.fid);
-    });
+    const filtered = activeCat === 'stored'
+      ? FURNITURE.filter(f => {
+          const pCnt = isoData.items.filter(x => x.type === f.id).length;
+          const own = Math.max(pCnt, isoData.inventory[f.id] || 0);
+          return own - pCnt > 0;
+        })
+      : (activeCat === 'all' ? FURNITURE : FURNITURE.filter(f => f.cat === activeCat));
+
+    if (activeCat === 'stored' && !filtered.length) {
+      gridEl.innerHTML = '<div class="iso-stored-empty">Kho trang trí đang trống. Chạm vào món đồ trên sàn rồi chọn <b>Cất kho</b> để lưu tại đây.</div>';
+    } else {
+      gridEl.innerHTML = filtered.map(f => {
+        const placedCnt = isoData.items.filter(x => x.type === f.id).length;
+        const owned = Math.max(placedCnt, isoData.inventory[f.id] || 0);
+        const freeCnt = Math.max(0, owned - placedCnt);
+        const cantAfford = freeCnt === 0 && cash < f.cost;
+        const isSel = selectedItem && selectedItem.type === f.id && selectedItem.isNew;
+        const sellVal = Math.max(10, Math.round((f.cost || 0) * 0.6));
+        return `<div class="iso-cat-card-wrap">
+          <button type="button" class="iso-cat-card${isSel ? ' active' : ''}${cantAfford ? ' unaffordable' : ''}" data-fid="${f.id}" title="${f.effect}">
+            <span class="iso-cat-badge${cantAfford ? ' low' : ''}${freeCnt > 0 ? ' in-stock' : ''}">${freeCnt > 0 ? 'Kho: ' + freeCnt : (f.cost + 'k')}</span>
+            <img src="${f.img}${V}" alt="${f.name}" draggable="false">
+            <b>${f.name}</b>
+            <small>${f.w}×${f.h} ô</small>
+          </button>
+          ${freeCnt > 0 ? `<button type="button" class="iso-cat-sell-btn" data-sell-fid="${f.id}" title="Bán 1 món trong kho (+${sellVal}.000đ)">Bán +${sellVal}k</button>` : ''}
+        </div>`;
+      }).join('');
+
+      gridEl.querySelectorAll('.iso-cat-card').forEach(btn => {
+        btn.onclick = () => startPlaceNew(btn.dataset.fid);
+      });
+      gridEl.querySelectorAll('.iso-cat-sell-btn').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          sellStoredFurniture(btn.dataset.sellFid);
+        };
+      });
+    }
   }
 
   function commitExistingIfValid() {
@@ -1798,15 +1874,64 @@
 
   function cancelOrRemoveSelected() {
     if (!selectedItem) return;
+    const def = byFurnId(selectedItem.type);
     if (!selectedItem.isNew) {
-      // Store back into inventory
+      if (selectedItem.type === 'counter' && isoData.items.filter(x => x.type === 'counter').length <= 1) {
+        showIsoToast('Cửa hàng cần giữ lại ít nhất 1 quầy thu ngân!');
+        return;
+      }
+      const placedBefore = isoData.items.filter(x => x.type === selectedItem.type).length;
+      isoData.inventory[selectedItem.type] = Math.max(placedBefore, isoData.inventory[selectedItem.type] || 0);
       isoData.items = isoData.items.filter(x => x.uid !== selectedItem.uid);
       checkPathHealth();
       ensureRackStorage(true);
       saveIsoData();
+      if (def) showIsoToast(`Đã cất ${def.name} vào kho trang trí.`);
     }
     selectedItem = null;
     updateBuildUI();
+  }
+
+  function sellSelectedFurniture() {
+    if (!selectedItem || selectedItem.isNew) return;
+    const def = byFurnId(selectedItem.type);
+    if (!def) return;
+    if (selectedItem.type === 'counter' && isoData.items.filter(x => x.type === 'counter').length <= 1) {
+      showIsoToast('Cửa hàng cần giữ lại ít nhất 1 quầy thu ngân!');
+      return;
+    }
+    const placedBefore = isoData.items.filter(x => x.type === selectedItem.type).length;
+    const ownedBefore = Math.max(placedBefore, isoData.inventory[selectedItem.type] || 0);
+    isoData.items = isoData.items.filter(x => x.uid !== selectedItem.uid);
+    const placedAfter = isoData.items.filter(x => x.type === selectedItem.type).length;
+    isoData.inventory[selectedItem.type] = Math.max(placedAfter, ownedBefore - 1);
+    const sellPrice = Math.max(10, Math.round((def.cost || 0) * 0.6));
+    if (window.GameEconomy && typeof window.GameEconomy.addCash === 'function') {
+      window.GameEconomy.addCash(sellPrice);
+    }
+    selectedItem = null;
+    checkPathHealth();
+    ensureRackStorage(true);
+    saveIsoData();
+    updateBuildUI();
+    showIsoToast(`Đã bán ${def.name} (+${sellPrice}.000đ).`);
+  }
+
+  function sellStoredFurniture(fid) {
+    const def = byFurnId(fid);
+    if (!def) return;
+    const placedCnt = isoData.items.filter(x => x.type === fid).length;
+    const owned = Math.max(placedCnt, isoData.inventory[fid] || 0);
+    const freeCnt = owned - placedCnt;
+    if (freeCnt <= 0) return;
+    isoData.inventory[fid] = Math.max(placedCnt, owned - 1);
+    const sellPrice = Math.max(10, Math.round((def.cost || 0) * 0.6));
+    if (window.GameEconomy && typeof window.GameEconomy.addCash === 'function') {
+      window.GameEconomy.addCash(sellPrice);
+    }
+    saveIsoData();
+    updateBuildUI();
+    showIsoToast(`Đã bán ${def.name} từ kho (+${sellPrice}.000đ).`);
   }
 
   function setBuildMode(on) {
@@ -1853,9 +1978,10 @@
     floatBtns.className = 'iso-float-btns';
     floatBtns.hidden = true;
     floatBtns.innerHTML = `
-      <button type="button" id="isoBtnOk" class="iso-fbtn ok" title="Đặt xuống">✓</button>
-      <button type="button" id="isoBtnRot" class="iso-fbtn rot" title="Xoay hướng">↻</button>
-      <button type="button" id="isoBtnDel" class="iso-fbtn del" title="Cất vào kho">✕</button>
+      <button type="button" id="isoBtnOk" class="iso-fbtn ok" title="Đặt xuống">✓ Đặt</button>
+      <button type="button" id="isoBtnRot" class="iso-fbtn rot" title="Xoay hướng">↻ Xoay</button>
+      <button type="button" id="isoBtnDel" class="iso-fbtn del" title="Cất vào kho">Cất kho</button>
+      <button type="button" id="isoBtnSell" class="iso-fbtn sell" title="Bán vật phẩm" hidden>Bán</button>
     `;
     scene.appendChild(floatBtns);
 
@@ -1883,6 +2009,7 @@
         </div>
         <div class="iso-cat-tabs" id="isoCatTabs">
           <button type="button" data-cat="all" class="active">Tất cả</button>
+          <button type="button" data-cat="stored">Kho</button>
           <button type="button" data-cat="interior">Nội thất</button>
           <button type="button" data-cat="display">Trưng bày</button>
           <button type="button" data-cat="decor">Trang trí</button>
@@ -1926,6 +2053,7 @@
     };
     document.getElementById('isoBtnRot').onclick = rotateSelected;
     document.getElementById('isoBtnDel').onclick = cancelOrRemoveSelected;
+    document.getElementById('isoBtnSell').onclick = sellSelectedFurniture;
     document.getElementById('isoZoomIn').onclick = () => { cam.zoom = Math.min(1.8, cam.zoom * 1.15); };
     document.getElementById('isoZoomOut').onclick = () => { cam.zoom = Math.max(0.5, cam.zoom / 1.15); };
     document.getElementById('isoZoomFit').onclick = fitCameraToRoom;
@@ -2115,17 +2243,22 @@
     // Mobile Pinch-to-Zoom
     canvas.addEventListener('touchstart', e => {
       if (e.touches.length === 2) {
+        e.preventDefault();
         draggingCam = false; draggingItem = false;
         pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         pinchZoom = cam.zoom;
       }
-    }, { passive: true });
+    }, { passive: false });
     canvas.addEventListener('touchmove', e => {
       if (e.touches.length === 2 && pinchDist > 0) {
+        e.preventDefault();
         const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         cam.zoom = Math.max(0.5, Math.min(1.85, pinchZoom * (d / pinchDist)));
       }
-    }, { passive: true });
+    }, { passive: false });
+    const resetPinch = e => { if (!e.touches || e.touches.length < 2) pinchDist = 0; };
+    canvas.addEventListener('touchend', resetPinch, { passive: true });
+    canvas.addEventListener('touchcancel', resetPinch, { passive: true });
 
     // Watch shopLevel changes so upgrading rent auto-expands the isometric room smoothly
     const lvlEl = document.getElementById('shopLevel');

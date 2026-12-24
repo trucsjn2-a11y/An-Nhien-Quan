@@ -32,7 +32,7 @@ function enableHScroll(el){
   if(moved){e.preventDefault();e.stopPropagation();moved=false;}
  },true);
 }
-['catalog','outfitItems','upgrades','filters','seasonFilters','wardrobeFilters'].forEach(id=>enableHScroll($(id)));
+['catalog','upgrades','filters','seasonFilters','wardrobeFilters'].forEach(id=>enableHScroll($(id)));
 // Keep rack picker position when selecting another item; sticky close remains reachable.
 let rackScroll=0;const modal=$('modal'),card=modal.querySelector('.modal-card');card.addEventListener('scroll',()=>{if($('rackChoices'))rackScroll=card.scrollTop});new MutationObserver(()=>{if($('rackChoices'))card.scrollTop=rackScroll;else{rackScroll=0;card.scrollTop=0}}).observe($('modalBody'),{childList:true});new MutationObserver(()=>{if(modal.hidden)rackScroll=0}).observe(modal,{attributes:true,attributeFilter:['hidden']});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.hidden)shop.classList.remove('show-sales','show-rack')});
 // Smooth mouse-wheel zoom, 2-finger pinch zoom, and drag-to-pan for fitting mirror & zoom modals.
