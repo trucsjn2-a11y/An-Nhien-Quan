@@ -176,7 +176,7 @@ main{
 }
 
 /* 3. Desktop Left Vertical Floating Game Menu (Exact Match to Reference!) */
-@media (min-width:860px){
+@media (min-width:860px) and (min-height:541px){
   main > .nav,
   body:has(#shop:not([hidden])) main > .nav{
     position:fixed !important;
@@ -1248,7 +1248,7 @@ main > .screen:not(#shop):not([hidden]){
 /* ==========================================================================
    9. MOBILE LANDSCAPE LAYOUT (Phones rotated horizontally, height <= 520px)
    ========================================================================== */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:540px){
   header.top,
   body:has(#shop:not([hidden])) header.top{
     height:44px !important;
@@ -1291,41 +1291,85 @@ main > .screen:not(#shop):not([hidden]){
   main > .nav,
   body:has(#shop:not([hidden])) main > .nav{
     position:fixed !important;
-    left:8px !important;
-    right:8px !important;
+    left:calc(8px + env(safe-area-inset-left)) !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
     bottom:calc(4px + env(safe-area-inset-bottom)) !important;
     top:auto !important;
+    width:auto !important;
+    max-width:none !important;
+    height:auto !important;
+    margin:0 !important;
+    transform:none !important;
+    z-index:38 !important;
     padding:3px 5px !important;
     border-radius:12px !important;
+    background:rgba(24,15,11,.94) !important;
+    border:1px solid rgba(226,184,112,.42) !important;
+    box-shadow:0 6px 20px rgba(0,0,0,.55) !important;
     display:flex !important;
     flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    scrollbar-width:none !important;
     gap:4px !important;
   }
+  main > .nav::-webkit-scrollbar{display:none}
   main > .nav button{
-    flex:1 1 0 !important;
+    flex:1 0 auto !important;
+    width:auto !important;
+    min-width:0 !important;
     height:34px !important;
     min-height:34px !important;
     flex-direction:row !important;
-    gap:5px !important;
-    padding:0 6px !important;
+    justify-content:center !important;
+    align-items:center !important;
+    gap:4px !important;
+    padding:0 7px !important;
+    border-radius:9px !important;
+    border:1px solid transparent !important;
+    border-image:none !important;
+    background:transparent !important;
+    color:#e6d0b0 !important;
     font-size:10.5px !important;
+    font-weight:600 !important;
+    white-space:nowrap !important;
+    transform:none !important;
+    box-shadow:none !important;
+  }
+  main > .nav button.active{
+    height:34px !important;
+    min-height:34px !important;
+    padding:0 7px !important;
+    border-image:none !important;
+    border:1px solid #fae0a2 !important;
+    border-width:1px !important;
+    background:linear-gradient(180deg, #e8c378, #c48c3a) !important;
+    color:#2b1508 !important;
+    font-weight:700 !important;
+    box-shadow:0 2px 10px rgba(212,158,68,.38) !important;
+    transform:none !important;
   }
   main > .nav button .nav-ico,
-  main > .nav button .ui-ico-nav{width:17px !important;height:17px !important}
+  main > .nav button .ui-ico-nav{width:17px !important;height:17px !important;flex-shrink:0 !important}
+  main > .nav button .nav-full{display:none !important}
+  main > .nav button .nav-short{display:inline !important;white-space:nowrap !important}
+  .app.iso-build-active main > .nav{display:none !important}
 
-  #shop .scene-label{top:6px !important;left:10px !important;font-size:10px !important;padding:3px 8px !important}
-  #shop .event-pill:not([hidden]){top:32px !important;left:10px !important;bottom:auto !important;right:auto !important}
+  #shop .scene-label{top:8px !important;left:calc(10px + env(safe-area-inset-left)) !important;font-size:10px !important;padding:3px 8px !important}
+  #shop .event-pill:not([hidden]){top:34px !important;left:calc(10px + env(safe-area-inset-left)) !important;bottom:auto !important;right:auto !important}
   .iso-zoom-hud{
-    top:52px !important;
-    right:264px !important;
+    top:8px !important;
+    right:calc(264px + env(safe-area-inset-right)) !important;
     left:auto !important;
     bottom:auto !important;
   }
   #shop #salesPanel{
-    top:50px !important;
-    right:8px !important;
+    top:8px !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
     left:auto !important;
-    bottom:calc(48px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(50px + env(safe-area-inset-bottom)) !important;
     width:248px !important;
     max-height:none !important;
     padding:8px 10px !important;
@@ -1333,17 +1377,17 @@ main > .screen:not(#shop):not([hidden]){
   }
   #shop #customerFigure:not([hidden]){
     left:auto !important;
-    right:262px !important;
+    right:calc(262px + env(safe-area-inset-right)) !important;
     transform:none !important;
-    bottom:calc(48px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(50px + env(safe-area-inset-bottom)) !important;
     height:68dvh !important;
     max-width:155px !important;
   }
   .iso-build-drawer{
-    top:50px !important;
-    right:8px !important;
+    top:8px !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
     left:auto !important;
-    bottom:calc(48px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(50px + env(safe-area-inset-bottom)) !important;
     width:248px !important;
     height:auto !important;
     min-height:0 !important;
@@ -1356,17 +1400,17 @@ main > .screen:not(#shop):not([hidden]){
   }
   .iso-cat-card{flex:none !important;width:100% !important}
   .iso-build-bar{
-    left:8px !important;
-    right:8px !important;
+    left:calc(8px + env(safe-area-inset-left)) !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
     bottom:calc(4px + env(safe-area-inset-bottom)) !important;
     height:40px !important;
     padding:3px 8px !important;
   }
   main > .screen:not(#shop):not([hidden]){
-    top:48px !important;
-    left:8px !important;
-    right:8px !important;
-    bottom:calc(48px + env(safe-area-inset-bottom)) !important;
+    top:8px !important;
+    left:calc(8px + env(safe-area-inset-left)) !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
+    bottom:calc(50px + env(safe-area-inset-bottom)) !important;
     padding:8px 10px !important;
   }
   .toast{
@@ -2408,7 +2452,7 @@ main > .screen:not(#shop):not([hidden]){
 }
 
 /* v4.2.29: Kill all GPU backdrop-filter blur on mobile (last stylesheet loaded) */
-@media (max-width: 768px) {
+@media (max-width: 768px), (orientation: landscape) and (max-height: 540px) {
   *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
   input, select, textarea, #wardrobe #wardSearch { font-size: 16px !important; }
 }
@@ -2813,7 +2857,7 @@ body main > section#wardrobe.screen:not(#shop):not([hidden]){
 /* ==========================================================================
    v4.6.10 — Fix Sidebar Label Margin & Sales Panel Livestream Button Overflow
    ========================================================================== */
-@media (min-width:860px){
+@media (min-width:860px) and (min-height:541px){
   main > .nav button{
     font-size:12px !important;
   }

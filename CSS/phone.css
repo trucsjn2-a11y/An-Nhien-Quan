@@ -438,7 +438,7 @@ body:has(#shop:not([hidden])) header.top{
 body main{
   padding-top:0 !important;
 }
-@media (min-width:860px){
+@media (min-width:860px) and (min-height:541px){
   body main > .nav,
   body:has(#shop:not([hidden])) main > .nav{
     top:14px !important;
@@ -460,12 +460,49 @@ body main{
   body .toast{top:12px !important}
 }
 @media (orientation:landscape) and (max-height:540px){
+  body main > .nav,
+  body:has(#shop:not([hidden])) main > .nav{
+    top:auto !important;
+    bottom:calc(4px + env(safe-area-inset-bottom)) !important;
+  }
   body .iso-zoom-hud,
   body #shop #salesPanel,
   body .iso-build-drawer,
   body main > .screen:not(#shop):not(#wardrobe):not([hidden]),
   body .toast{
     top:8px !important;
+  }
+  body #shop #salesPanel{
+    bottom:calc(50px + env(safe-area-inset-bottom)) !important;
+    max-height:none !important;
+  }
+  .ip18-backdrop{
+    padding:6px 10px !important;
+    gap:6px !important;
+  }
+  .ip18-shell{
+    height:min(368px, 86dvh) !important;
+    width:min(320px, 86vw) !important;
+    border-radius:26px !important;
+  }
+  .ip18-bezel{
+    border-radius:22px !important;
+    padding:5px !important;
+  }
+  .ip18-screen{
+    border-radius:18px !important;
+  }
+  .ip18-close-pill{
+    padding:5px 14px !important;
+    font-size:11.5px !important;
+  }
+  #navPhoneBtn .ip18-nav-badge{
+    top:-2px !important;
+    right:1px !important;
+    min-width:15px !important;
+    height:15px !important;
+    font-size:9px !important;
+    padding:0 3px !important;
   }
 }
 
