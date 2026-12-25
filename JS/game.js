@@ -1,5 +1,6 @@
 (()=>{'use strict';
-const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'4.6.7'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
+const {items,names,levels,bodyTypes,spendingTiers,decorCatalog,homes,personalItems,relationships,occasions,weatherList,dailyEvents,npcDialogues,weeklyTrends=[],seasons=[]}=window.FASHION,$=id=>document.getElementById(id),byId=id=>items.find(p=>p.id===id),asset=id=>'Assets/clothes/'+id+'.webp?v='+(window.APP_VERSION||'6.0.7'),KEY='an-nhien-market-v01',fmt=n=>Math.round(n*1000).toLocaleString('vi-VN')+'đ';
+const V_IMG='?v='+(window.APP_VERSION||'6.0.7');
 const fresh=()=>({day:1,cash:1600,rep:0,level:0,phase:'prep',stock:Object.fromEntries(items.map(p=>[p.id,['pink','linen','hoodie'].includes(p.id)?2:['tee','jeans','trousers','skirt','floral'].includes(p.id)?1:0])),prices:Object.fromEntries(items.map(p=>[p.id,p.price])),display:['tee','pink','linen','hoodie'],visitors:0,revenue:0,sold:0,costSold:0,spent:0,history:[],customer:null,outfit:{top:'tee',bottom:'jeans',outer:null,dress:null},wardrobeSynced:true,weather:0,closed:false});
 function validSave(s){return s&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isInteger(s.level)&&s.level>=0&&s.level<levels.length&&['prep','open','closed'].includes(s.phase)&&items.every(p=>Number.isInteger(s.stock?.[p.id])&&s.stock[p.id]>=0&&Number.isFinite(s.prices?.[p.id])&&(p.layer==='hair'||p.layer==='face'||s.prices[p.id]>0))&&Array.isArray(s.display)&&s.display.every(id=>byId(id))&&s.display.length<=items.length&&Array.isArray(s.history)&&Number.isInteger(s.visitors)&&Number.isFinite(s.rep)&&Number.isFinite(s.revenue)&&Number.isFinite(s.sold)&&Number.isFinite(s.costSold)&&Number.isFinite(s.spent)&&s.outfit&&(!s.customer||names.includes(s.customer.name)&&Number.isFinite(s.customer.budget)&&Array.isArray(s.customer.tried));}
 function sanitizeSave(s){if(!s||typeof s!=='object')return null;s.day=Number.isFinite(Number(s.day))?Math.max(1,Math.floor(Number(s.day))):1;s.cash=Number.isFinite(Number(s.cash))?Math.max(0,Math.round(Number(s.cash))):1600;s.level=Number.isFinite(Number(s.level))?Math.max(0,Math.min(levels.length-1,Math.floor(Number(s.level)))):0;if(!['prep','open','closed'].includes(s.phase))s.phase='prep';s.visitors=Number.isFinite(Number(s.visitors))?Math.max(0,Math.floor(Number(s.visitors))):0;s.rep=Number.isFinite(Number(s.rep))?Math.max(0,Number(s.rep)):0;s.revenue=Number.isFinite(Number(s.revenue))?Math.max(0,Number(s.revenue)):0;s.sold=Number.isFinite(Number(s.sold))?Math.max(0,Math.floor(Number(s.sold))):0;s.costSold=Number.isFinite(Number(s.costSold))?Math.max(0,Number(s.costSold)):0;s.spent=Number.isFinite(Number(s.spent))?Math.max(0,Number(s.spent)):0;s.stock=(s.stock&&typeof s.stock==='object')?s.stock:{};s.prices=(s.prices&&typeof s.prices==='object')?s.prices:{};for(const p of items){if(!Number.isInteger(s.stock[p.id])||s.stock[p.id]<0)s.stock[p.id]=Math.max(0,Math.floor(Number(s.stock[p.id])||0));if(!Number.isFinite(s.prices[p.id])||(p.layer!=='hair'&&p.layer!=='face'&&s.prices[p.id]<=0))s.prices[p.id]=p.price;}s.display=Array.isArray(s.display)?s.display.filter(id=>byId(id)).slice(0,items.length):[];if(!Array.isArray(s.history))s.history=[];if(!s.outfit||typeof s.outfit!=='object')s.outfit={top:'tee',bottom:'jeans',outer:null,dress:null};if(s.customer&&(!names.includes(s.customer.name)||!Number.isFinite(s.customer.budget)||!Array.isArray(s.customer.tried)))s.customer=null;return s;}let state=fresh();try{let s=sanitizeSave(JSON.parse(localStorage.getItem(KEY)));if(s&&validSave(s))state=s}catch{}
@@ -119,7 +120,6 @@ function openDailyActivityModal(kind){
   m.onclick=(e)=>{if(e.target===m){sfx('tap');closeDailyActivityModal();}};
   document.body.appendChild(m);
  }
- const V_IMG='?v=4.6.7';
  let meta={name:'',role:'',loc:'',img:'',greet:'',tag:'',bodyHtml:''};
  if(kind==='lottery'){
   const lot=da.lottery;
@@ -628,7 +628,7 @@ function finishTutorial(withReward){
 }
 const TUT_STEPS=[
  {
-  img:'Assets/iso/tut_guide_point.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_point.webp'+V_IMG+'',
   mood:'An Nhiên hướng dẫn',
   title:'1/6 · Bày hàng lên từng giá treo 2.5D',
   points:[
@@ -638,7 +638,7 @@ const TUT_STEPS=[
   ]
  },
  {
-  img:'Assets/iso/tut_guide_point.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_point.webp'+V_IMG+'',
   mood:'Mẹo trưng bày',
   title:'2/6 · Trang trí tiệm & tỷ lệ khách mỗi ngày',
   points:[
@@ -648,7 +648,7 @@ const TUT_STEPS=[
   ]
  },
  {
-  img:'Assets/iso/tut_guide_welcome.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_welcome.webp'+V_IMG+'',
   mood:'Sẵn sàng mở ca',
   title:'3/6 · Mở cửa tiệm & MC đứng quầy',
   points:[
@@ -658,7 +658,7 @@ const TUT_STEPS=[
   ]
  },
  {
-  img:'Assets/iso/tut_guide_welcome.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_welcome.webp'+V_IMG+'',
   mood:'Đón khách tại quầy',
   title:'4/6 · Bấm nút “Thanh toán” khi khách tới quầy',
   points:[
@@ -668,7 +668,7 @@ const TUT_STEPS=[
   ]
  },
  {
-  img:'Assets/iso/tut_guide_cheer.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_cheer.webp'+V_IMG+'',
   mood:'3 tình huống bán hàng',
   title:'5/6 · Xử lý 3 kiểu khách tại quầy',
   points:[
@@ -678,7 +678,7 @@ const TUT_STEPS=[
   ]
  },
  {
-  img:'Assets/iso/tut_guide_cheer.webp?v=3.5.6',
+  img:'Assets/iso/tut_guide_cheer.webp'+V_IMG+'',
   mood:'Chúc bán đắt hàng!',
   title:'6/6 · Kết ca, Nhập hàng & Nâng cấp tiệm',
   points:[
@@ -1955,7 +1955,7 @@ function flashDramaBanner(title,sub,tone='gold'){
   sceneFxTimer=setTimeout(()=>sc.classList.remove('fx-gold','fx-rush','fx-viral'),1600);
  }
 }
-function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp?v=4.6.7" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
+function syncSoundBtn(){const b=$('soundToggle');if(!b||!window.Sound)return;const on=window.Sound.enabled;if(!b.querySelector('.ui-ico'))b.innerHTML='<img class="ui-ico ui-ico-round" src="Assets/ui/ico_sound.webp'+V_IMG+'" alt="" draggable="false" aria-hidden="true">';b.classList.toggle('is-muted',!on);b.setAttribute('aria-label',on?'Tắt âm thanh':'Bật âm thanh');}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('saveText').textContent='Đã lưu trên thiết bị'}catch{$('saveText').textContent='Không lưu được trên thiết bị'}}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2500)}
 let lastNonProfileTab='shop',lastNonWardrobeTab='shop',wardOwnedOnly=false,lastAvatarKey='';
@@ -1980,7 +1980,7 @@ function renderAvatar(force=false){
   drawAvatarTo($('profileAvatarCanvas'));
  }).catch(()=>{});
 }
-function setTab(t){if(t==='phone'){if(window.AnPhone&&typeof window.AnPhone.open==='function')window.AnPhone.open();return;}closeDailyActivityModal();closeWorldEnterModal();if(t==='home'){if(window.Home25D&&typeof window.Home25D.open==='function'){window.Home25D.open();}else{lifeTab='home';setTab('life');}return;}if(t==='upgrade'||t==='decor'){if(window.GameEconomy&&window.GameEconomy.openUpgradeModal)window.GameEconomy.openUpgradeModal();return;}if(window.IsoShop&&typeof window.IsoShop.isBuildMode==='function'&&window.IsoShop.isBuildMode())window.IsoShop.toggleBuildMode(false);if(t!=='life'&&window.IsoCityScene&&window.IsoCityScene.isOpen())window.IsoCityScene.close(true);if(window.Home25D&&window.Home25D.isOpen&&window.Home25D.isOpen())window.Home25D.close(true);if(t!=='profile')lastNonProfileTab=t;if(t!=='wardrobe')lastNonWardrobeTab=t;if(t==='wardrobe'){_lastWardZoomMode='';wardDrawerOpen=false;wardWornOpen=false;}tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='profile');if(t==='shop'&&window.IsoShopWake)window.IsoShopWake();render()}
+function setTab(t){if(t==='phone'){if(window.AnPhone&&typeof window.AnPhone.open==='function')window.AnPhone.open();return;}closeDailyActivityModal();closeWorldEnterModal();if(t==='home'){if(window.Home25D&&typeof window.Home25D.open==='function'){window.Home25D.open();}else{lifeTab='home';setTab('life');}return;}if(t==='upgrade'||t==='decor'){if(window.GameEconomy&&window.GameEconomy.openUpgradeModal)window.GameEconomy.openUpgradeModal();return;}if(window.IsoShop&&typeof window.IsoShop.isBuildMode==='function'&&window.IsoShop.isBuildMode())window.IsoShop.toggleBuildMode(false);if(t!=='life'&&window.IsoCityScene&&window.IsoCityScene.isOpen())window.IsoCityScene.close(true);if(window.Home25D&&window.Home25D.isOpen&&window.Home25D.isOpen())window.Home25D.close(true);if(window.Cafe25D&&window.Cafe25D.isOpen&&window.Cafe25D.isOpen())window.Cafe25D.close(true);if(window.Park25D&&window.Park25D.isOpen&&window.Park25D.isOpen())window.Park25D.close(true);if(window.Restaurant25D&&window.Restaurant25D.isOpen&&window.Restaurant25D.isOpen())window.Restaurant25D.close(true);if(window.Mall25D&&window.Mall25D.isOpen&&window.Mall25D.isOpen())window.Mall25D.close(true);if(window.Salon25D&&window.Salon25D.isOpen&&window.Salon25D.isOpen())window.Salon25D.close(true);if(window.Resort25D&&window.Resort25D.isOpen&&window.Resort25D.isOpen())window.Resort25D.close(true);if(window.NightMarket25D&&window.NightMarket25D.isOpen&&window.NightMarket25D.isOpen())window.NightMarket25D.close(true);if(t!=='profile')lastNonProfileTab=t;if(t!=='wardrobe')lastNonWardrobeTab=t;if(t==='wardrobe'){_lastWardZoomMode='';wardDrawerOpen=false;wardWornOpen=false;wardBgOpen=false;applyWardrobeBg();}tab=t;window.scrollTo(0,0);document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!==t);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if($('openProfile'))$('openProfile').classList.toggle('active',t==='profile');if(t==='shop'&&window.IsoShopWake)window.IsoShopWake();render();if(window.LiveRig)window.LiveRig.syncVisibility();}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sfx('tap');setTab(b.dataset.tab)});
 if($('openProfile'))$('openProfile').onclick=()=>{sfx('tap');setTab(tab==='profile'?(lastNonProfileTab||'shop'):'profile')};if($('profileGoWardrobeBtn'))$('profileGoWardrobeBtn').onclick=()=>{sfx('tap');setTab('wardrobe')};
 if($('profileBackBtn'))$('profileBackBtn').onclick=()=>{sfx('tap');setTab(lastNonProfileTab||'shop')};if($('wardrobeBackBtn'))$('wardrobeBackBtn').onclick=()=>{sfx('tap');setTab(lastNonWardrobeTab||'shop')};
@@ -2743,7 +2743,7 @@ function nextDay(){closeDailyActivityModal();closeWorldEnterModal();
  if(L.homeDecor)L.homeDecor.pettedCatToday=false;
  L.energy=Math.min(100,Math.max(L.energy,h.energy)+eBonus);
  L.mood=Math.min(100,Math.max(L.mood,h.mood)+mBonus);
- L.talkedToday=[];L.restedToday=false;L.cityUsedToday={};L.wholesaleOutfitBuff=false;L.trendPeekDone=false;L.cityNpcTalked=[];L.cityEventsToday=0;L.cityEventsSeenToday=[];L.salonGlowToday=false;L.contestDoneToday=false;state.quests=defaultQuests();state.regularVisitorBonus=Math.min(8,state.nextDayBonusVisitors||0);state.nextDayBonusVisitors=0;state.streak=0;state.rushLeft=0;state.rushDoneToday=false;state.kocSpawnedToday=false;state.kocBuff=state.kocPending||0;state.kocPending=0;state.maxStreakToday=0;state.storyChallenge=null;state.reviewsToday=[];state.dayMod={visitors:0,budget:0,label:''};const evRoll=Math.random();state.eventId=evRoll<0.20?'normal':dailyEvents[1+Math.floor(Math.random()*(dailyEvents.length-1))].id;if(curFestivalDay(state.day)||!state.vipOrder||state.vipOrder.done||state.day>state.vipOrder.dueDay)state.vipOrder=createVipOrder(state.day,state.level);
+ L.talkedToday=[];L.restedToday=false;L.cityUsedToday={};L.wholesaleOutfitBuff=false;L.trendPeekDone=false;L.cityNpcTalked=[];L.npcTextedToday=[];L.cafeSatToday=[];L.parkWalkedNpcsToday=[];L.restDinedToday=[];L.mallShoppedToday=[];L.salonChattedToday=[];if(state.romance){state.romance.datedToday=false;state.romance.giftedToday=[];if(state.romance.spouseId&&state.romance.weddingDay&&state.day>state.romance.weddingDay&&((state.day-state.romance.weddingDay)%28===0)){L.mood=Math.min(100,(L.mood||80)+20);L.energy=Math.min(100,(L.energy||80)+20);state.rep=(state.rep||0)+5;const _sp=CITY_NPCS.find(x=>x.id===state.romance.spouseId);setTimeout(()=>toast('Chúc mừng Kỷ niệm ngày cưới bên '+(_sp?_sp.name:'bạn đời')+'! +20 TT, +20 NL & +5 Danh tiếng.'),500);}}L.cityEventsToday=0;L.cityEventsSeenToday=[];L.salonGlowToday=false;L.contestDoneToday=false;state.quests=defaultQuests();state.regularVisitorBonus=Math.min(8,state.nextDayBonusVisitors||0);state.nextDayBonusVisitors=0;state.streak=0;state.rushLeft=0;state.rushDoneToday=false;state.kocSpawnedToday=false;state.kocBuff=state.kocPending||0;state.kocPending=0;state.maxStreakToday=0;state.storyChallenge=null;state.reviewsToday=[];state.dayMod={visitors:0,budget:0,label:''};const evRoll=Math.random();state.eventId=evRoll<0.20?'normal':dailyEvents[1+Math.floor(Math.random()*(dailyEvents.length-1))].id;if(curFestivalDay(state.day)||!state.vipOrder||state.vipOrder.done||state.day>state.vipOrder.dueDay)state.vipOrder=createVipOrder(state.day,state.level);
  save();if(window.Livestream&&window.Livestream.updateButton)window.Livestream.updateButton();render();if(!checkDailyStoryTrigger()){if(!checkGrandFinale())setTimeout(showMorningBriefing,140);}
 }
 function autoFillRack(){
@@ -3515,6 +3515,7 @@ function syncWardrobeDrawerUI(){
  const sec=$('wardrobe');
  if(sec){
   sec.classList.toggle('is-drawer-open',!!wardDrawerOpen);
+  if(!wardDrawerOpen&&window.WardrobeRail)window.WardrobeRail.destroy();
   sec.classList.toggle('is-worn-open',!!wardWornOpen);
  }
  const activeItem=WARD_RAIL_ITEMS.find(it=>!it.divider&&(wardMode==='beauty'?(it.mode==='beauty'&&it.key===beautySubTab):(it.mode==='clothes'&&it.key===wardFilter)))||WARD_RAIL_ITEMS[0];
@@ -3570,6 +3571,24 @@ function syncWardrobeDrawerUI(){
   wornClose.dataset.bound='1';
   wornClose.onclick=()=>{sfx('tap');wardWornOpen=false;syncWardrobeDrawerUI();};
  }
+ if(window.LiveRig){
+  window.LiveRig.setPausedByMode(wardMode==='beauty'&&wardDrawerOpen);
+  const rigBtn=$('wardLiveRigBtn');
+  if(rigBtn){
+   rigBtn.textContent=window.LiveRig.enabled?'Cử động: Bật':'Cử động: Tắt';
+   rigBtn.classList.toggle('is-on',!!window.LiveRig.enabled);
+   if(!rigBtn.dataset.bound){
+    rigBtn.dataset.bound='1';
+    rigBtn.onclick=()=>{
+     sfx('tap');
+     window.LiveRig.setEnabled(!window.LiveRig.enabled);
+     rigBtn.textContent=window.LiveRig.enabled?'Cử động: Bật':'Cử động: Tắt';
+     rigBtn.classList.toggle('is-on',!!window.LiveRig.enabled);
+     if(window.LiveRig.enabled)window.LiveRig.triggerShowcase();
+    };
+   }
+  }
+ }
 }
 function renderWardrobe(){
  const o=Fitting.normalize(state.outfit),ids=Fitting.wearing(o);state.outfit=o;
@@ -3598,7 +3617,11 @@ function renderWardrobe(){
  const mkPanel=$('beautyMakeupPanel');
  const outfitEl=$('outfitItems');
  const pagerEl=$('wardrobePager');
+ const viewTog=$('wardViewToggle');
  if(wardMode==='beauty'){
+  if(viewTog)viewTog.hidden=true;
+  if(window.WardrobeRail)window.WardrobeRail.destroy();
+  if(outfitEl)outfitEl.classList.remove('is-rail-mode');
   if(beautySubTab==='face')beautySubTab='makeup';
   const mk=o.makeup||{lip:null,lipGloss:false,blush:null,eye:null};
   const hasFaceOrMk=!!(o.face||mk.lip||mk.blush||mk.eye);
@@ -3677,15 +3700,52 @@ function renderWardrobe(){
    const sb=ids.includes(b.id)?0:isFav(b.id)?1:((state.stock[b.id]||0)>0?2:3);
    return sa-sb;
   });
-  const cPerPage=window.innerWidth>=860?9:8;
-  wardPage=Math.min(wardPage,Math.max(0,Math.ceil(list.length/cPerPage)-1));
-  outfitEl.innerHTML=list.length?pageList(list,wardPage,cPerPage,pagerEl,n=>{wardPage=n;renderWardrobe()}).map(itemCard).join(''):'<p class="muted" style="grid-column:1/-1;padding:12px">Không có mẫu nào khớp bộ lọc hiện tại.</p>';
-  if(!list.length)pagerEl.innerHTML='';
-  outfitEl.querySelectorAll('[data-fav]').forEach(el=>{
-   el.onclick=e=>{e.stopPropagation();toggleFav(el.dataset.fav)};
-   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)}};
-  });
-  outfitEl.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>applyItem(b.dataset.wear));
+  const canRail=!!(window.WardrobeRail&&window.WardrobeRail.supportsRail(wardMode,wardFilter));
+  if(viewTog){
+   viewTog.hidden=!canRail;
+   if(canRail){
+    const curV=window.WardrobeRail.getMode();
+    viewTog.querySelectorAll('[data-wview]').forEach(btn=>{
+     const isOn=btn.dataset.wview===curV;
+     btn.classList.toggle('active',isOn);
+     btn.setAttribute('aria-pressed',isOn?'true':'false');
+     btn.onclick=()=>{
+      if(window.WardrobeRail.getMode()===btn.dataset.wview)return;
+      sfx('tap');
+      window.WardrobeRail.setMode(btn.dataset.wview);
+      renderWardrobe();
+     };
+    });
+   }
+  }
+  const useRail=canRail&&window.WardrobeRail.getMode()==='rail';
+  if(useRail){
+   if(pagerEl){pagerEl.hidden=true;pagerEl.innerHTML='';}
+   window.WardrobeRail.render(outfitEl,list,{
+    wornIds:ids,
+    filterKey:wardFilter+'|'+(wardOwnedOnly?1:0)+'|'+(wardTrendOnly?1:0)+'|'+(wardFavOnly?1:0)+'|'+wq,
+    getStock:id=>state.stock[id]||0,
+    isFav:isFav,
+    getAsset:asset,
+    fmtPrice:id=>fmt(state.prices[id]),
+    fmtShortPrice:id=>Math.round(state.prices[id]||0)+'k',
+    onWear:applyItem,
+    onToggleFav:toggleFav,
+    onTapSfx:()=>sfx('tap')
+   });
+  }else{
+   if(window.WardrobeRail)window.WardrobeRail.destroy();
+   outfitEl.classList.remove('is-rail-mode');
+   const cPerPage=window.innerWidth>=860?9:8;
+   wardPage=Math.min(wardPage,Math.max(0,Math.ceil(list.length/cPerPage)-1));
+   outfitEl.innerHTML=list.length?pageList(list,wardPage,cPerPage,pagerEl,n=>{wardPage=n;renderWardrobe()}).map(itemCard).join(''):'<p class="muted" style="grid-column:1/-1;padding:12px">Không có mẫu nào khớp bộ lọc hiện tại.</p>';
+   if(!list.length)pagerEl.innerHTML='';
+   outfitEl.querySelectorAll('[data-fav]').forEach(el=>{
+    el.onclick=e=>{e.stopPropagation();toggleFav(el.dataset.fav)};
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggleFav(el.dataset.fav)}};
+   });
+   outfitEl.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>applyItem(b.dataset.wear));
+  }
   $('wardrobeHint').textContent=o.dress?'Đồ đang mặc được lấy từ kho — thay món khác thì món cũ tự quay về kho.':String(o.outer||'').startsWith('hoodie')?'Hoodie che áo trong. Chọn lại áo khoác để cởi và trả về kho.':'Mặc món nào sẽ trừ 1 trong kho; đổi hoặc cởi ra thì món cũ tự quay về kho.';
  }
  const sellIds=ids.filter(id=>!isPersonal(byId(id)));$('lookPrice').textContent='Bộ đang mặc: '+fmt(sellIds.reduce((a,id)=>a+state.prices[id],0));const lc=$('lookbookCount');if(lc)lc.textContent=state.lookbook.length;const cp=$('collectionPct');if(cp)cp.textContent=Math.round((state.unlocked.length/Math.max(1,sellableItems.length))*100)+'%';
@@ -3822,6 +3882,62 @@ function openLookbookModal(){
  document.querySelectorAll('[data-lb-png]').forEach(b=>b.onclick=()=>{const lb=state.lookbook[Number(b.dataset.lbPng)];if(lb)downloadOutfitPng(lb.outfit,lb.name);});
  document.querySelectorAll('[data-lb-del]').forEach(b=>b.onclick=()=>{state.lookbook.splice(Number(b.dataset.lbDel),1);save();if(tab==='profile')renderProfile();else renderWardrobe();openLookbookModal()});
 }
+const WARDROBE_BG_KEY='an-nhien-wardrobe-bg';
+const WARDROBE_BACKGROUNDS=[
+ {id:'studio',name:'Studio kem',src:''},
+ {id:'boutique',name:'Phòng Boutique',src:'Assets/fitting/bg_boutique.webp'},
+ {id:'cafe',name:'Phố Café sáng',src:'Assets/fitting/bg_cafe.webp'},
+ {id:'garden',name:'Vườn hoa Xuân',src:'Assets/fitting/bg_garden.webp'},
+ {id:'beach',name:'Bãi biển Hè',src:'Assets/fitting/bg_beach.webp'},
+ {id:'heritage',name:'Phố cổ Á Đông',src:'Assets/fitting/bg_heritage.webp'},
+ {id:'gala',name:'Sảnh tiệc Gala',src:'Assets/fitting/bg_gala.webp'},
+ {id:'bedroom',name:'Căn hộ ấm cúng',src:'Assets/fitting/bg_bedroom.webp'}
+];
+let wardBgOpen=false;
+let currentWardBgId=(()=>{try{const s=localStorage.getItem(WARDROBE_BG_KEY);return WARDROBE_BACKGROUNDS.some(b=>b.id===s)?s:'boutique';}catch{return 'boutique';}})();
+function getCurrentWardBg(){return WARDROBE_BACKGROUNDS.find(b=>b.id===currentWardBgId)||WARDROBE_BACKGROUNDS[0];}
+function applyWardrobeBg(){
+ const bg=getCurrentWardBg();
+ const el=$('wardBgBackdrop');
+ if(el){
+  if(bg.src){
+   el.style.backgroundImage='url("'+bg.src+'?v='+(window.APP_VERSION||'6.8.0')+'")';
+   el.classList.add('is-active');
+  }else{
+   el.style.backgroundImage='';
+   el.classList.remove('is-active');
+  }
+ }
+ const sec=$('wardrobe');
+ if(sec)sec.classList.toggle('is-bg-open',wardBgOpen);
+ const btn=$('wardBgToggleBtn');
+ if(btn)btn.classList.toggle('is-on',wardBgOpen);
+ renderWardBgGrid();
+}
+function renderWardBgGrid(){
+ const grid=$('wardBgGrid');
+ if(!grid)return;
+ const v='?v='+(window.APP_VERSION||'6.8.0');
+ grid.innerHTML=WARDROBE_BACKGROUNDS.map(b=>
+  '<button type="button" class="ward-bg-item'+(b.id===currentWardBgId?' active':'')+'" data-wbg="'+b.id+'">'+
+   '<div class="ward-bg-thumb'+(b.src?'':' is-studio')+'"'+(b.src?' style="background-image:url('+b.src+v+')"':'')+'></div>'+
+   '<span>'+b.name+'</span>'+
+  '</button>'
+ ).join('');
+ grid.querySelectorAll('[data-wbg]').forEach(btn=>btn.onclick=()=>{
+  currentWardBgId=btn.dataset.wbg;
+  try{localStorage.setItem(WARDROBE_BG_KEY,currentWardBgId);}catch{}
+  sfx('tap');
+  applyWardrobeBg();
+ });
+}
+if($('wardBgToggleBtn'))$('wardBgToggleBtn').onclick=()=>{
+ wardBgOpen=!wardBgOpen;
+ if(wardBgOpen&&wardWornOpen){wardWornOpen=false;if($('wardrobe'))$('wardrobe').classList.remove('is-worn-open');}
+ sfx('tap');
+ applyWardrobeBg();
+};
+if($('wardBgCloseBtn'))$('wardBgCloseBtn').onclick=()=>{wardBgOpen=false;sfx('tap');applyWardrobeBg();};
 async function downloadOutfitPng(outfit,label='an-nhien-look'){
  try{
   const tmp=document.createElement('canvas');tmp.width=768;tmp.height=2048;
@@ -3829,9 +3945,22 @@ async function downloadOutfitPng(outfit,label='an-nhien-look'){
   const out=document.createElement('canvas');out.width=1080;out.height=2160;
   const ctx=out.getContext('2d');
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const g=ctx.createLinearGradient(0,0,0,out.height);
-  g.addColorStop(0,'#2e2235');g.addColorStop(0.6,'#4d3b4d');g.addColorStop(1,'#291e2e');
-  ctx.fillStyle=g;ctx.fillRect(0,0,out.width,out.height);
+  const bg=getCurrentWardBg();
+  let drewBg=false;
+  if(bg&&bg.src){
+   try{
+    const bi=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=bg.src+'?v='+(window.APP_VERSION||'6.8.0');});
+    const sc=Math.max(out.width/bi.naturalWidth,out.height/bi.naturalHeight);
+    const dw=bi.naturalWidth*sc,dh=bi.naturalHeight*sc;
+    ctx.drawImage(bi,(out.width-dw)/2,out.height-dh,dw,dh);
+    drewBg=true;
+   }catch{}
+  }
+  if(!drewBg){
+   const g=ctx.createLinearGradient(0,0,0,out.height);
+   g.addColorStop(0,'#fffaf1');g.addColorStop(0.65,'#f4e5cc');g.addColorStop(1,'#e8d4b4');
+   ctx.fillStyle=g;ctx.fillRect(0,0,out.width,out.height);
+  }
   ctx.drawImage(tmp,Math.round((out.width-tmp.width)/2),48);
   ctx.fillStyle='rgba(255,244,225,0.72)';
   ctx.font='600 34px system-ui,sans-serif';
@@ -4239,11 +4368,15 @@ function openBeautySalonModal(){
  drawSalon();
 }
 
-// ===== v3.9.0 (PHA 2): 6 NPC SỐNG THEO LỊCH TRÌNH, KÝ ỨC & SỰ KIỆN HỘI THOẠI =====
+// ===== v6.4.0: 8 NHÂN VẬT THÀNH PHỐ (4 NỮ + 4 NAM) VỚI HỒ SƠ CÁ NHÂN & ẢNH BÁN THÂN TẢ THẬT =====
 const CITY_NPCS=[
  {
-  id:'minh_anh',name:'Minh Anh',job:'Người mẫu',favStyle:'Nữ tính',
-  portrait:'Assets/iso/chibi_cust1.webp',accent:'#e08aa4',
+  id:'minh_anh',name:'Minh Anh',gender:'female',age:24,job:'Người mẫu',favStyle:'Nữ tính',romanceable:false,
+  portrait:'Assets/iso/chibi_cust1.webp',portraitReal:'Assets/portraits/minh_anh.webp',accent:'#e08aa4',
+  personality:'Dịu dàng, tự tin, yêu cái đẹp',
+  hobbies:['Chụp ảnh Lookbook','Chạy bộ sáng sớm','Sưu tầm đầm lụa'],
+  favGifts:['Hoa tươi thiết kế','Nước hoa hương hoa nhài'],
+  favPlace:'Studio chụp ảnh',
   bio:'Người mẫu lookbook chuyên nghiệp, gu thời trang ngọt ngào và luôn săn những mẫu đầm mới lạ.',
   schedule:{morning:'park',noon:'studio',afternoon:'studio',evening:'cafe',night:'resort'},
   perk:'Thân thiết ≥ 40: Thỉnh thoảng giới thiệu khách VIP ghé tiệm.',
@@ -4260,8 +4393,12 @@ const CITY_NPCS=[
   ]
  },
  {
-  id:'khanh_vy',name:'Khánh Vy',job:'Nhân viên văn phòng',favStyle:'Thanh lịch',
-  portrait:'Assets/iso/chibi_cust2.webp',accent:'#7ba3cf',
+  id:'khanh_vy',name:'Khánh Vy',gender:'female',age:26,job:'Nhân viên văn phòng',favStyle:'Thanh lịch',romanceable:false,
+  portrait:'Assets/iso/chibi_cust2.webp',portraitReal:'Assets/portraits/khanh_vy.webp',accent:'#7ba3cf',
+  personality:'Chỉn chu, sắc sảo, thân thiện',
+  hobbies:['Cà phê sáng','Đọc tạp chí kinh doanh','Đi dạo công viên'],
+  favGifts:['Cà phê rang xay','Sổ tay da cao cấp'],
+  favPlace:'Trung tâm thương mại',
   bio:'Nhân viên truyền thông bận rộn, chuộng đồ công sở thanh lịch dễ phối đi làm lẫn đi gặp khách.',
   schedule:{morning:'cafe',noon:'mall',afternoon:'mall',evening:'park',night:'home'},
   perk:'Thân thiết ≥ 40: Lan truyền đánh giá tốt giúp tăng Danh tiếng đều đặn.',
@@ -4278,8 +4415,12 @@ const CITY_NPCS=[
   ]
  },
  {
-  id:'bao_ngoc',name:'Bảo Ngọc',job:'Chủ quán cà phê',favStyle:'Cơ bản',
-  portrait:'Assets/iso/chibi_cust3.webp',accent:'#c99562',
+  id:'bao_ngoc',name:'Bảo Ngọc',gender:'female',age:27,job:'Chủ quán cà phê',favStyle:'Cơ bản',romanceable:false,
+  portrait:'Assets/iso/chibi_cust3.webp',portraitReal:'Assets/portraits/bao_ngoc.webp',accent:'#c99562',
+  personality:'Ấm áp, tinh tế, chu đáo',
+  hobbies:['Pha chế pour-over','Cắm hoa tươi','Nghe nhạc acoustic'],
+  favGifts:['Trà thảo mộc cao cấp','Nến thơm gỗ ấm'],
+  favPlace:'Quán cà phê góc phố',
   bio:'Chủ quán cà phê góc phố ấm cúng, quen rất nhiều khách trong khu và nắm tin thị trường rất nhanh.',
   schedule:{morning:'market',noon:'cafe',afternoon:'cafe',evening:'cafe',night:'cafe'},
   perk:'Thân thiết ≥ 40: Chia sẻ tin xu hướng và tặng thêm năng lượng khi ghé quán.',
@@ -4296,8 +4437,34 @@ const CITY_NPCS=[
   ]
  },
  {
-  id:'thanh_phong',name:'Thanh Phong',job:'Nhiếp ảnh gia',favStyle:'Đường phố',
-  portrait:'Assets/iso/chibi_cust4.webp',accent:'#86b89a',
+  id:'tu_linh',name:'Tú Linh',gender:'female',age:25,job:'Nhà thiết kế',favStyle:'Nữ tính',romanceable:false,
+  portrait:'Assets/iso/chibi_cust6.webp',portraitReal:'Assets/portraits/tu_linh.webp',accent:'#b98ad9',
+  personality:'Sáng tạo, mộng mơ, cầu toàn',
+  hobbies:['Phác thảo rập váy','Săn vải lụa và linen','Xem trình diễn thời trang'],
+  favGifts:['Cuộn lụa tơ tằm','Bộ bút màu thiết kế'],
+  favPlace:'Hội trường thời trang',
+  bio:'Nhà thiết kế độc lập giàu cảm hứng, am hiểu chất liệu vải và thường xuyên xuất hiện ở xưởng may & hội trường.',
+  schedule:{morning:'market',noon:'gala',afternoon:'gala',evening:'studio',night:'cafe'},
+  perk:'Thân thiết ≥ 40: Tặng mẹo chọn vải & tăng XP tay nghề khi trò chuyện.',
+  lines:{
+   morning:'Mình hay đi chợ sớm chọn mấy cuộn vải lụa và linen mới về trước khi hết hàng đẹp.',
+   noon:'Hội trường thời trang đang dựng sàn diễn, nhìn không khí mà rạo rực cảm hứng thiết kế.',
+   afternoon:'Chiều nay mình vừa duyệt xong mẫu váy dạ hội mới, mệt nhưng cực kỳ đã!',
+   evening:'Ghé qua Studio xem ánh đèn lên chất liệu vải có bị lóa không.',
+   night:'Đêm ra quán cà phê phác thảo vài nét mới, đầu óc lúc này bay bổng nhất.'
+  },
+  choices:[
+   {label:'Hỏi Tú Linh bí quyết nhận biết phom dáng và chất liệu đẹp',rel:9,mood:6,xp:14,reply:'Nhìn đường may vai và độ rủ của vải là biết ngay hàng xưởng kỹ hay hàng đại trà đó bạn.'},
+   {label:'Mời Tú Linh hợp tác giới thiệu bộ sưu tập nhỏ tại tiệm',rel:8,mood:6,rep:2,visitors:1,reply:'Ý tưởng tuyệt vời! Mình sẽ ghé tiệm bạn xem không gian trưng bày sớm nhất.'}
+  ]
+ },
+ {
+  id:'thanh_phong',name:'Thanh Phong',gender:'male',age:27,job:'Nhiếp ảnh gia',favStyle:'Đường phố',romanceable:true,
+  portrait:'Assets/iso/chibi_male_thanh_phong.webp',portraitReal:'Assets/portraits/thanh_phong.webp',accent:'#86b89a',
+  personality:'Phóng khoáng, nghệ sĩ, chân thành',
+  hobbies:['Chụp ảnh phim đường phố','Du lịch bụi','Uống cà phê đen'],
+  favGifts:['Cuộn phim 35mm cổ điển','Cà phê cold brew'],
+  favPlace:'Studio chụp ảnh',
   bio:'Nhiếp ảnh gia đường phố cá tính, chuyên chụp lookbook và luôn tìm những concept trang phục mới mẻ.',
   schedule:{morning:'park',noon:'studio',afternoon:'studio',evening:'park',night:'cafe'},
   perk:'Thân thiết ≥ 40: Chụp ảnh quảng bá giúp tăng mạnh lượt khách ghé tiệm.',
@@ -4314,8 +4481,12 @@ const CITY_NPCS=[
   ]
  },
  {
-  id:'hoang_nam',name:'Hoàng Nam',job:'Chủ doanh nghiệp',favStyle:'Thanh lịch',
-  portrait:'Assets/iso/chibi_cust5.webp',accent:'#b58d58',
+  id:'hoang_nam',name:'Hoàng Nam',gender:'male',age:30,job:'Chủ doanh nghiệp',favStyle:'Thanh lịch',romanceable:true,
+  portrait:'Assets/iso/chibi_male_hoang_nam.webp',portraitReal:'Assets/portraits/hoang_nam.webp',accent:'#b58d58',
+  personality:'Điềm đạm, bản lĩnh, lịch thiệp',
+  hobbies:['Thưởng trà chiều','Đọc sách đầu tư','Ngắm sông về đêm'],
+  favGifts:['Trà ô long thượng hạng','Khăn cài túi vest lụa'],
+  favPlace:'Hội trường thời trang',
   bio:'Doanh nhân trẻ lịch thiệp, thường xuyên dự tiệc đối tác và sẵn sàng đầu tư nếu thấy tiềm năng.',
   schedule:{morning:'cafe',noon:'mall',afternoon:'mall',evening:'gala',night:'resort'},
   perk:'Thân thiết ≥ 40: Thỉnh thoảng tài trợ hoặc giới thiệu khách thượng lưu.',
@@ -4332,21 +4503,47 @@ const CITY_NPCS=[
   ]
  },
  {
-  id:'tu_linh',name:'Tú Linh',job:'Nhà thiết kế',favStyle:'Nữ tính',
-  portrait:'Assets/iso/chibi_cust6.webp',accent:'#b98ad9',
-  bio:'Nhà thiết kế độc lập giàu cảm hứng, am hiểu chất liệu vải và thường xuyên xuất hiện ở xưởng may & hội trường.',
-  schedule:{morning:'market',noon:'gala',afternoon:'gala',evening:'studio',night:'cafe'},
-  perk:'Thân thiết ≥ 40: Tặng mẹo chọn vải & tăng XP tay nghề khi trò chuyện.',
+  id:'gia_huy',name:'Gia Huy',gender:'male',age:28,job:'Kiến trúc sư nội thất',favStyle:'Thanh lịch',romanceable:true,
+  portrait:'Assets/iso/chibi_male_gia_huy.webp',portraitReal:'Assets/portraits/gia_huy.webp',accent:'#c49a6c',
+  personality:'Tinh tế, trầm ấm, giàu thẩm mỹ',
+  hobbies:['Vẽ phác thảo không gian','Sưu tầm đồ gốm thủ công','Nghe nhạc jazz'],
+  favGifts:['Bình gốm men mộc','Đĩa than nhạc jazz'],
+  favPlace:'Trung tâm thương mại',
+  bio:'Kiến trúc sư nội thất trẻ theo đuổi phong cách ấm cúng tinh giản, thích ánh sáng tự nhiên và vật liệu gỗ mộc.',
+  schedule:{morning:'cafe',noon:'mall',afternoon:'salon',evening:'park',night:'resort'},
+  perk:'Thân thiết ≥ 40: Gợi ý bài trí cửa hàng giúp tăng ấn tượng khách VIP.',
   lines:{
-   morning:'Mình hay đi chợ sớm chọn mấy cuộn vải lụa và linen mới về trước khi hết hàng đẹp.',
-   noon:'Hội trường thời trang đang dựng sàn diễn, nhìn không khí mà rạo rực cảm hứng thiết kế.',
-   afternoon:'Chiều nay mình vừa duyệt xong mẫu váy dạ hội mới, mệt nhưng cực kỳ đã!',
-   evening:'Ghém qua Studio xem ánh đèn lên chất liệu vải có bị lóa không.',
-   night:'Đêm ra quán cà phê phác thảo vài nét mới, đầu óc lúc này bay bổng nhất.'
+   morning:'Sáng sớm ngồi bên cửa kính quán cà phê vẽ vài đường phối cảnh là khởi đầu lý tưởng nhất.',
+   noon:'Mình đang ghé TTTM xem vài mẫu đèn và chất liệu gỗ mới cho dự án boutique tuần tới.',
+   afternoon:'Không gian đẹp giống như một bộ trang phục vừa vặn vậy, khiến người bước vào thấy dễ chịu ngay.',
+   evening:'Chiều mát dạo công viên ngắm nhịp sống chậm lại cũng cho mình nhiều cảm hứng thiết kế.',
+   night:'Ánh đèn ven sông buổi tối rất dịu, hợp để thư giãn sau cả ngày chạy công trình.'
   },
   choices:[
-   {label:'Hỏi Tú Linh bí quyết nhận biết phom dáng và chất liệu đẹp',rel:9,mood:6,xp:14,reply:'Nhìn đường may vai và độ rủ của vải là biết ngay hàng xưởng kỹ hay hàng đại trà đó bạn.'},
-   {label:'Mời Tú Linh hợp tác giới thiệu bộ sưu tập nhỏ tại tiệm',rel:8,mood:6,rep:2,visitors:1,reply:'Ý tưởng tuyệt vời! Mình sẽ ghé tiệm bạn xem không gian trưng bày sớm nhất.'}
+   {label:'Nhờ Gia Huy góp ý cách phối ánh sáng và trưng bày cho tiệm',rel:9,mood:6,xp:10,rep:2,reply:'Tiệm bạn có gu rất ấm áp. Chỉ cần thêm điểm nhấn ánh sáng vàng ở kệ chính là nổi bật ngay!'},
+   {label:'Trò chuyện về phong cách nội thất tối giản và sở thích gốm mộc',rel:8,mood:8,reply:'Hiếm khi gặp người cùng tần số thẩm mỹ như bạn. Hôm nào rảnh mình mời bạn đi xem triển lãm gốm nhé.'}
+  ]
+ },
+ {
+  id:'minh_khoi',name:'Minh Khôi',gender:'male',age:29,job:'Đầu bếp & Chủ nhà hàng',favStyle:'Cơ bản',romanceable:true,
+  portrait:'Assets/iso/chibi_male_minh_khoi.webp',portraitReal:'Assets/portraits/minh_khoi.webp',accent:'#b87a56',
+  personality:'Chân thành, ấm áp, hài hước',
+  hobbies:['Sáng tạo thực đơn theo mùa','Đi chợ sớm chọn nguyên liệu','Chăm vườn thảo mộc'],
+  favGifts:['Gia vị thảo mộc hiếm','Tạp dề vải linen'],
+  favPlace:'Khu nghỉ dưỡng ven sông',
+  bio:'Đầu bếp kiêm chủ nhà hàng ven sông nổi tiếng với các món ăn ấm vị nhà làm, tính tình cởi mở và luôn quan tâm người đối diện.',
+  schedule:{morning:'market',noon:'cafe',afternoon:'park',evening:'resort',night:'resort'},
+  perk:'Thân thiết ≥ 40: Tặng món ngon hồi phục năng lượng và tâm trạng mỗi khi gặp.',
+  lines:{
+   morning:'Đi chợ sớm chọn rau củ tươi nhất là niềm vui mỗi ngày của mình. Bạn cũng dậy sớm thế à?',
+   noon:'Trưa nay mình tạt qua quán cà phê học thêm cách kết hợp hương vị cho món tráng miệng mới.',
+   afternoon:'Chiều rảnh một chút ra công viên hít thở khí trời trước khi chuẩn bị bữa tối cho khách.',
+   evening:'Nhà hàng ven sông buổi tối gió mát lắm, hôm nào làm việc mệt cứ ghé mình nấu món ngon đãi nha.',
+   night:'Xong ca bếp đêm ngồi ngắm sông thật bình yên. Hôm nay tiệm bạn có chuyện gì vui không?'
+  },
+  choices:[
+   {label:'Khen món ăn của Minh Khôi và hỏi bí quyết chọn nguyên liệu tươi',rel:9,mood:8,energy:12,reply:'Nghe bạn khen là hết mệt liền! Cầm tạm hộp bánh quy bơ mình mới nướng ăn lấy sức nha.'},
+   {label:'Chia sẻ câu chuyện kinh doanh tiệm nhỏ với Minh Khôi',rel:8,mood:6,rep:1,visitors:1,reply:'Làm chủ tiệm vất vả thật nhưng nhìn khách vui là xứng đáng. Mình sẽ giới thiệu khách quen nhà hàng ghé tiệm bạn!'}
   ]
  }
 ];
@@ -4354,11 +4551,21 @@ const CITY_NPCS=[
 function ensureCityNpcState(s=state){
  if(!s.cityNpcRel||typeof s.cityNpcRel!=='object')s.cityNpcRel={};
  if(!s.npcMemory||typeof s.npcMemory!=='object')s.npcMemory={};
+ if(!Array.isArray(s.npcMet)){
+  s.npcMet=['bao_ngoc','khanh_vy'];
+  Object.keys(s.cityNpcRel).forEach(k=>{if((s.cityNpcRel[k]||0)>0&&!s.npcMet.includes(k))s.npcMet.push(k);});
+ }
  const L=ensureCityLifeState(ensureLifeState(s));
  if(!Array.isArray(L.cityNpcTalked))L.cityNpcTalked=[];
+ if(!Array.isArray(L.npcTextedToday))L.npcTextedToday=[];
  if(!Number.isFinite(L.cityEventsToday))L.cityEventsToday=0;
  if(!Array.isArray(L.cityEventsSeenToday))L.cityEventsSeenToday=[];
  return L;
+}
+function markNpcMet(npcId){
+ if(!npcId)return;
+ ensureCityNpcState(state);
+ if(!state.npcMet.includes(npcId))state.npcMet.push(npcId);
 }
 function rememberNpcPurchase(npcName,itemId){
  if(!npcName||!itemId)return;
@@ -4373,6 +4580,8 @@ function rememberNpcPurchase(npcName,itemId){
  if(!mem.items.includes(p.name))mem.items.unshift(p.name);
  mem.items=mem.items.slice(0,5);
  state.npcMemory[npcName]=mem;
+ const foundNpc=CITY_NPCS.find(x=>x.name===npcName);
+ if(foundNpc)markNpcMet(foundNpc.id);
 }
 function getNpcCurrentLocation(npc,mins){
  const lp=getLifePeriod(mins);
@@ -4380,6 +4589,467 @@ function getNpcCurrentLocation(npc,mins){
 }
 function getNpcsAtLocation(locId,mins){
  return CITY_NPCS.filter(n=>getNpcCurrentLocation(n,mins)===locId);
+}
+
+// ===== v6.6.0 (GIAI ĐOẠN 3): TÌNH CẢM 6 CẤP, TẶNG QUÀ, HẸN HÒ & TỎ TÌNH =====
+const ROMANCE_GIFTS=[
+ {id:'gift_flower',name:'Bó hoa tươi thiết kế',cost:140,tags:['minh_anh','bao_ngoc'],desc:'Bó hoa tông kem hồng tinh tế, rất hợp người yêu cái đẹp.'},
+ {id:'gift_coffee',name:'Cà phê rang xay & Cold Brew',cost:160,tags:['khanh_vy','thanh_phong','bao_ngoc'],desc:'Hạt rang thủ công hương đậm đà, tiếp năng lượng cả ngày.'},
+ {id:'gift_oolong',name:'Trà ô long thượng hạng',cost:220,tags:['hoang_nam','bao_ngoc'],desc:'Hộp trà lá nguyên búp hương thanh tao, hợp thưởng trà chiều.'},
+ {id:'gift_film35',name:'Cuộn phim 35mm cổ điển',cost:190,tags:['thanh_phong'],desc:'Phim màu tông điện ảnh mà nhiếp ảnh gia đường phố nào cũng mê.'},
+ {id:'gift_ceramic',name:'Bình gốm men mộc thủ công',cost:260,tags:['gia_huy','tu_linh'],desc:'Tác phẩm gốm mộc tinh giản, làm sáng bừng góc làm việc.'},
+ {id:'gift_vinyl',name:'Đĩa than nhạc Jazz cổ điển',cost:280,tags:['gia_huy','hoang_nam'],desc:'Giai điệu jazz trầm ấm cho những buổi tối thư giãn.'},
+ {id:'gift_silk',name:'Cuộn lụa tơ tằm thượng hạng',cost:250,tags:['tu_linh','minh_anh'],desc:'Chất lụa mềm rủ tự nhiên, truyền cảm hứng cho mọi nhà thiết kế.'},
+ {id:'gift_herbs',name:'Hộp gia vị thảo mộc & bánh bơ',cost:180,tags:['minh_khoi','khanh_vy'],desc:'Thảo mộc tuyển chọn kèm bánh quy bơ thơm lừng.'}
+];
+const ROMANCE_DATE_VENUES=[
+ {id:'cafe',name:'Quán cà phê góc phố',cost:150,favIds:['gia_huy','hoang_nam'],desc:'Góc bàn cạnh cửa kính ngập nắng, nhâm nhi cà phê và chuyện trò riêng tư.',
+  scene:'Ánh nắng chiều dịu dàng xuyên qua khung cửa kính quán cà phê, mùi hạt rang thơm nhẹ thoang thoảng giữa tiếng nhạc acoustic êm ái.',
+  choices:[
+   {label:'Chia sẻ ước mơ tương lai và lắng nghe câu chuyện của anh ấy',rel:14,mood:15,reply:'Lâu lắm rồi mình mới có thể nói chuyện thoải mái và chân thành đến vậy. Ở bên bạn luôn thấy bình yên lạ thường.'},
+   {label:'Khen gu ăn mặc hôm nay và chụp chung một tấm ảnh kỷ niệm',rel:12,mood:17,reply:'Bạn tinh ý thật đấy! Gửi mình tấm ảnh đó nha, mình sẽ giữ làm kỷ niệm buổi hẹn hôm nay.'}
+  ]
+ },
+ {id:'park',name:'Công viên hoàng hôn',cost:80,favIds:['thanh_phong','minh_khoi'],desc:'Tản bộ dưới hàng cây rợp bóng và đón làn gió mát cuối chiều.',
+  scene:'Gió công viên thổi nhẹ qua những tán lá, ánh nắng cuối ngày nhuộm vàng cả lối đi dạo yên bình.',
+  choices:[
+   {label:'Đi chậm lại tận hưởng làn gió chiều và trêu đùa nhẹ nhàng',rel:13,mood:16,reply:'Nụ cười của bạn làm buổi chiều hôm nay đẹp hơn hẳn. Giá mà thời gian trôi chậm thêm một chút.'},
+   {label:'Mua hai ly trà mát và ngồi ghế đá ngắm hoàng hôn',rel:14,mood:14,reply:'Chẳng cần nơi cầu kỳ, chỉ cần ngồi cạnh bạn thế này là đủ thấy trọn vẹn rồi.'}
+  ]
+ },
+ {id:'studio',name:'Studio chụp ảnh đôi',cost:220,favIds:['thanh_phong','gia_huy'],desc:'Cùng lưu lại bộ ảnh nghệ thuật dưới ánh đèn studio ấm áp.',
+  scene:'Không gian Studio lên ánh đèn vàng ấm, phông nền tối giản tôn lên vẻ rạng rỡ của cả hai trong từng khung hình.',
+  choices:[
+   {label:'Tự tin phối dáng ăn ý và nhìn thẳng vào ống kính cùng anh ấy',rel:15,mood:16,reply:'Khung hình này đẹp ngoài sức tưởng tượng luôn! Nhìn hai đứa đứng cạnh nhau hợp đến lạ.'},
+   {label:'Ngại ngùng mỉm cười để anh ấy chủ động dẫn nhịp tạo dáng',rel:13,mood:18,reply:'Khoảnh khắc tự nhiên như vậy mới là đẹp nhất. Mình sẽ rửa tấm này lồng khung ngay.'}
+  ]
+ },
+ {id:'resort',name:'Nhà hàng ven sông',cost:320,favIds:['hoang_nam','minh_khoi'],desc:'Bữa tối lãng mạn bên bờ sông lộng gió dưới ánh đèn vàng.',
+  scene:'Mặt sông lấp lánh ánh đèn đêm, tiếng sóng vỗ khẽ bên bàn ăn bày trí tinh tế với ánh nến ấm áp.',
+  choices:[
+   {label:'Nâng ly chúc mừng những cột mốc mới và nhìn sâu vào mắt anh ấy',rel:16,mood:18,reply:'Gặp được bạn là điều tuyệt vời nhất với mình thời gian qua. Cảm ơn bạn vì buổi tối thật đáng nhớ.'},
+   {label:'Tận hưởng món ngon và trò chuyện về những dự định sắp tới',rel:14,mood:16,reply:'Chỉ cần bạn thích, lần sau mình sẽ lại đặt đúng góc bàn đẹp nhất bên sông này cho hai đứa.'}
+  ]
+ }
+];
+const CONFESSION_SCENES={
+ thanh_phong:{
+  setup:'Dưới ánh đèn vàng ấm áp cuối chiều, Thanh Phong khẽ đặt chiếc máy ảnh xuống, ánh mắt chân thành nhìn thẳng về phía bạn.',
+  speech:'Mình đã chụp hàng nghìn khung hình đẹp nhất thành phố này, nhưng từ ngày gặp bạn, ống kính của mình chỉ muốn giữ lại nụ cười của bạn thôi. Làm người yêu của mình nhé?',
+  acceptReply:'Từ hôm nay, bạn chính là nàng thơ duy nhất của mình. Mình sẽ luôn ở bên ủng hộ bạn và An Nhiên Boutique!'
+ },
+ hoang_nam:{
+  setup:'Bên lan can nhìn ra dòng sông lấp lánh ánh đèn, Hoàng Nam bước lại gần, giọng trầm ấm nhưng rõ sự chân thành hiếm thấy.',
+  speech:'Trong công việc mình quen tính toán mọi thứ thật lý trí, chỉ riêng với bạn là trái tim mình luôn lên tiếng trước. Hãy cho mình cơ hội được chính thức chăm sóc và đồng hành cùng bạn nhé?',
+  acceptReply:'Cảm ơn bạn đã tin tưởng mình. Từ giờ, mọi niềm vui hay áp lực của bạn đều có mình cùng san sẻ.'
+ },
+ gia_huy:{
+  setup:'Trong không gian ấm cúng thoảng hương gỗ mộc và tiếng nhạc jazz dịu nhẹ, Gia Huy mỉm cười thật khẽ, đưa tay nắm lấy bàn tay bạn.',
+  speech:'Mình từng nghĩ một không gian đẹp đến từ ánh sáng và kiến trúc, nhưng từ khi quen bạn mình mới hiểu nơi đẹp nhất chính là nơi có bạn ở bên. Bạn đồng ý làm người yêu mình nhé?',
+  acceptReply:'Thật hạnh phúc khi nghe câu trả lời này. Từ nay hai đứa mình sẽ cùng vẽ nên thật nhiều kỷ niệm đẹp nhé!'
+ },
+ minh_khoi:{
+  setup:'Giữa làn gió mát ven sông sau giờ tan ca, Minh Khôi cười ấm áp, ánh mắt ánh lên niềm vui dịu dàng nhìn bạn.',
+  speech:'Mỗi ngày vào bếp mình chỉ mong được nấu những món ngon nhất cho người mình thương. Và người mình nghĩ tới đầu tiên luôn là bạn. Làm người yêu của mình nhé?',
+  acceptReply:'Tuyệt vời quá! Từ hôm nay bạn không bao giờ phải lo ăn muộn nữa rồi, để mình chăm sóc bạn thật chu đáo nhé!'
+ }
+};
+const PARTNER_DAILY_REPLIES={
+ thanh_phong:'Nhớ bạn quá! Xong buổi chụp chiều nay mình ghé tiệm đón bạn đi dạo một vòng nha.',
+ hoang_nam:'Hôm nay có mệt không người yêu của anh? Tối rảnh anh qua đón đi uống trà thư giãn nhé.',
+ gia_huy:'Vừa nhìn thấy ánh nắng đẹp là nghĩ ngay tới bạn. Giữ gìn sức khỏe nhé, tối mình gặp nhau.',
+ minh_khoi:'Đừng mải bán hàng mà quên ăn trưa nha! Anh có để dành phần bánh nóng thơm phức cho bạn đó.'
+};
+
+
+const SPOUSE_DAILY_REPLIES={
+ thanh_phong:'Vợ ơi, anh mới pha sẵn trà ấm ở nhà rồi. Xong việc ở tiệm về sớm hai đứa mình cùng ăn tối nhé!',
+ hoang_nam:'Bà xã của anh hôm nay vất vả rồi. Anh đã sắp xếp xong công việc sớm để về nhà cùng em tối nay.',
+ gia_huy:'Anh vừa cắm thêm bình hoa mới ở phòng khách đó. Về nhà sớm nghỉ ngơi cùng anh nhé vợ yêu!',
+ minh_khoi:'Hôm nay anh nấu món em thích nhất ở nhà rồi đó! Tan ca về liền cho nóng nha vợ ơi.'
+};
+const WEDDING_VENUES=[
+ {id:'garden',name:'Tiệc cưới Vườn Hoa Ấm Cúng',cost:800,rep:6,desc:'Không gian sân vườn ngập tràn hoa tươi tông kem trắng, ấm cúng và thân mật.'},
+ {id:'riverside',name:'Tiệc cưới Ven Sông Hoàng Hôn',cost:1200,rep:10,desc:'Lễ đường bên dòng sông lấp lánh ánh chiều tà cùng nhạc dây lãng mạn.'},
+ {id:'gala_hall',name:'Lễ Cưới Hội Trường Thượng Lưu',cost:1800,rep:15,desc:'Sảnh tiệc thời trang tráng lệ với đèn chùm pha lê và đông đảo khách mời danh giá.'}
+];
+const WEDDING_VOWS={
+ thanh_phong:'Anh hứa sẽ dùng cả cuộc đời này để lưu giữ từng khoảnh khắc hạnh phúc của em. Dù ngoài kia có bao nhiêu khung hình đẹp, nhà mình bên em vẫn là điều tuyệt vời nhất.',
+ hoang_nam:'Trước mặt tất cả mọi người hôm nay, anh xin hứa sẽ luôn là điểm tựa vững vàng nhất của em. Từ nay mọi chặng đường sự nghiệp và cuộc sống của chúng ta sẽ chung một mái nhà.',
+ gia_huy:'Anh đã thiết kế biết bao ngôi nhà, nhưng tổ ấm đẹp nhất chính là ngôi nhà anh được xây dựng cùng em. Cảm ơn em đã đồng ý bước vào đời anh.',
+ minh_khoi:'Anh không hứa những lời hoa mỹ, chỉ hứa mỗi sáng thức dậy đều có bữa ăn ấm nóng và mỗi tối đều có anh chờ em trở về. Cảm ơn vợ đã chọn anh!'
+};
+
+function ensureRomanceState(s=state){
+ if(!s.romance||typeof s.romance!=='object'){
+  s.romance={partnerId:null,spouseId:null,weddingDay:null,weddingStyle:'',spouseHelpDay:0,statusByNpc:{},datesCount:{},datedToday:false,giftedToday:[],confessedDay:null};
+ }
+ if(!('spouseId' in s.romance))s.romance.spouseId=null;
+ if(!('weddingDay' in s.romance))s.romance.weddingDay=null;
+ if(!('weddingStyle' in s.romance))s.romance.weddingStyle='';
+ if(!Number.isFinite(s.romance.spouseHelpDay))s.romance.spouseHelpDay=0;
+ if(!s.romance.statusByNpc||typeof s.romance.statusByNpc!=='object')s.romance.statusByNpc={};
+ if(!s.romance.datesCount||typeof s.romance.datesCount!=='object')s.romance.datesCount={};
+ if(!Array.isArray(s.romance.giftedToday))s.romance.giftedToday=[];
+ return s.romance;
+}
+
+function getRomanceStage(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ const pts=state.cityNpcRel[npcId]||0;
+ const st=R.statusByNpc[npcId]||'none';
+ if(npc&&npc.romanceable){
+  if(st==='married')return {tier:6,code:'married',label:'Bạn đời',color:'#d49a3a',pts};
+  if(st==='dating'||R.partnerId===npcId)return {tier:5,code:'dating',label:'Người yêu',color:'#c94b74',pts};
+  if(pts>=60)return {tier:4,code:'crush',label:'Cảm mến',color:'#d66588',pts};
+  if(pts>=40)return {tier:3,code:'close',label:'Thân thiết',color:'#c98b49',pts};
+  if(pts>=20)return {tier:2,code:'friend',label:'Bạn bè',color:'#6b9c7c',pts};
+  return {tier:1,code:'new',label:'Mới quen',color:'#8d7b6c',pts};
+ }
+ if(pts>=70)return {tier:4,code:'bestie',label:'Tri kỷ',color:'#b678c9',pts};
+ if(pts>=40)return {tier:3,code:'close',label:'Bạn thân',color:'#c98b49',pts};
+ if(pts>=20)return {tier:2,code:'friend',label:'Bạn bè',color:'#6b9c7c',pts};
+ return {tier:1,code:'new',label:'Mới quen',color:'#8d7b6c',pts};
+}
+
+function canDateNpc(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return false;
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ if(R.spouseId)return R.spouseId===npcId;
+ if(R.partnerId)return R.partnerId===npcId;
+ const pts=state.cityNpcRel[npcId]||0;
+ return pts>=40;
+}
+
+function canConfessNpc(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return false;
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ if(R.partnerId)return false;
+ const pts=state.cityNpcRel[npcId]||0;
+ const dCnt=R.datesCount[npcId]||0;
+ return pts>=60&&(dCnt>=1||pts>=70);
+}
+
+function openNpcGiftModal(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc)return;
+ const L=ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ const alreadyGifted=R.giftedToday.includes(npc.id);
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
+ const st=getRomanceStage(npc.id);
+ const bodyHtml='<div class="rom-modal">'+
+  '<div class="rom-mini-hero">'+
+   '<div class="rom-mini-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+   '<div><h3>Tặng quà cho '+npc.name+'</h3><small>'+st.label+' · ♥ '+(state.cityNpcRel[npc.id]||0)+'/100</small><div class="rom-hint">Gợi ý gu: <b>'+(npc.favGifts||[]).join(', ')+'</b></div></div>'+
+  '</div>'+
+  (alreadyGifted
+   ?'<div class="world-tip-banner">Hôm nay bạn đã tặng quà cho '+npc.name+' rồi. Hãy đợi sang ngày mới nhé!</div>'
+   :'<div class="rom-gift-grid">'+ROMANCE_GIFTS.map(gf=>{
+     const isFav=gf.tags.includes(npc.id);
+     return '<button type="button" class="rom-gift-card '+(isFav?'is-fav':'')+'" data-rgift="'+gf.id+'">'+
+      '<div class="rg-top"><b>'+gf.name+'</b><span>'+fmt(gf.cost)+'</span></div>'+
+      '<small>'+gf.desc+'</small>'+
+      '<div class="rg-foot">'+(isFav?'<em>Đúng gu (+14 thân thiết)</em>':'<em>Quà tinh tế (+7 thân thiết)</em>')+'</div>'+
+     '</button>';
+    }).join('')+'</div>'
+  )+
+ '</div>';
+ modal('Tặng quà · '+npc.name,bodyHtml);
+ document.querySelectorAll('[data-rgift]').forEach(btn=>btn.onclick=()=>{
+  const gf=ROMANCE_GIFTS.find(x=>x.id===btn.dataset.rgift);
+  if(!gf||R.giftedToday.includes(npc.id))return;
+  const reserve=shopRent();
+  if(gf.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return;}
+  state.cash-=gf.cost;state.spent+=gf.cost;
+  R.giftedToday.push(npc.id);
+  markNpcMet(npc.id);
+  const isFav=gf.tags.includes(npc.id);
+  const relGain=isFav?14:7;
+  const moodGain=isFav?8:4;
+  state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+relGain);
+  L.mood=Math.min(100,(L.mood||75)+moodGain);
+  bumpQuest('social',1);
+  sfx('heart');save();render();
+  const reply=isFav
+   ?'"Sao bạn biết mình cực kỳ thích '+gf.name+' thế! Món quà tinh tế quá, cảm ơn bạn nhiều lắm!"'
+   :'"Cảm ơn bạn đã tặng '+gf.name+' nhé, mình rất trân trọng tấm lòng của bạn."';
+  modal(npc.name+' nhận quà','<div class="rom-modal"><div class="rom-mini-hero"><div class="rom-mini-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div><div><h3>'+npc.name+'</h3><small>+'+relGain+' thân thiết · +'+moodGain+' tâm trạng</small></div></div><div class="npc-story-quote">'+reply+'</div><button type="button" class="primary" id="romGiftDone">Đóng</button></div>');
+  if($('romGiftDone'))$('romGiftDone').onclick=()=>closeModal();
+ });
+}
+
+function openRomanceDateModal(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return;
+ const L=ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
+ const st=getRomanceStage(npc.id);
+ if(!canDateNpc(npc.id)){
+  if(R.spouseId&&R.spouseId!==npc.id)toast('Bạn đã kết hôn rồi, chỉ có thể hẹn hò cùng Bạn đời của mình!');
+  else if(R.partnerId&&R.partnerId!==npc.id)toast('Bạn hiện đang hẹn hò chính thức cùng người yêu của mình rồi!');
+  else toast('Cần đạt mốc Thân thiết (40 điểm) với '+npc.name+' để rủ hẹn hò!');
+  return;
+ }
+ if(R.datedToday){
+  toast('Hôm nay bạn đã có một buổi hẹn hò rồi. Hãy để dành cho ngày mai nhé!');
+  return;
+ }
+ if((L.energy||0)<15){
+  sfx('error');toast('Cần ít nhất 15 Năng lượng để đi hẹn hò. Hãy nghỉ ngơi hoặc uống cà phê trước nhé!');
+  return;
+ }
+ const bodyHtml='<div class="rom-modal">'+
+  '<div class="rom-mini-hero">'+
+   '<div class="rom-mini-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+   '<div><h3>Rủ '+npc.name+' đi hẹn hò</h3><small>'+st.label+' · Đã hẹn '+(R.datesCount[npc.id]||0)+' lần · Tốn 15 NL</small><div class="rom-hint">Chọn địa điểm hẹn hò lý tưởng cho hai người hôm nay:</div></div>'+
+  '</div>'+
+  '<div class="rom-venue-list">'+ROMANCE_DATE_VENUES.map(v=>{
+   const isFav=v.favIds.includes(npc.id);
+   return '<button type="button" class="rom-venue-card '+(isFav?'is-fav':'')+'" data-rvenue="'+v.id+'">'+
+    '<div class="rg-top"><b>'+v.name+(isFav?' · Hợp gu':'')+'</b><span>'+fmt(v.cost)+'</span></div>'+
+    '<small>'+v.desc+'</small>'+
+   '</button>';
+  }).join('')+'</div>'+
+ '</div>';
+ modal('Hẹn hò cùng '+npc.name,bodyHtml);
+ document.querySelectorAll('[data-rvenue]').forEach(btn=>btn.onclick=()=>{
+  const v=ROMANCE_DATE_VENUES.find(x=>x.id===btn.dataset.rvenue);
+  if(!v)return;
+  const reserve=shopRent();
+  if(v.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return;}
+  state.cash-=v.cost;state.spent+=v.cost;
+  L.energy=Math.max(0,(L.energy||0)-15);
+  R.datedToday=true;
+  R.datesCount[npc.id]=(R.datesCount[npc.id]||0)+1;
+  markNpcMet(npc.id);
+  const favBonus=v.favIds.includes(npc.id)?4:0;
+  const sceneHtml='<div class="rom-modal">'+
+   '<div class="rom-date-stage">'+
+    '<div class="rom-date-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+    '<div class="rom-date-copy"><h4>'+v.name+'</h4><p>'+v.scene+'</p></div>'+
+   '</div>'+
+   '<div class="city-npc-choices">'+v.choices.map((ch,idx)=>
+    '<button type="button" class="secondary npc-reply-btn" data-dch="'+idx+'">▸ '+ch.label+' <small>(+'+(ch.rel+favBonus)+' thân thiết · +'+ch.mood+' TT)</small></button>'
+   ).join('')+'</div>'+
+  '</div>';
+  modal('Buổi hẹn cùng '+npc.name,sceneHtml);
+  document.querySelectorAll('[data-dch]').forEach(cb=>cb.onclick=()=>{
+   const ch=v.choices[Number(cb.dataset.dch)];
+   const relGain=ch.rel+favBonus+(R.partnerId===npc.id?2:0);
+   state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+relGain);
+   L.mood=Math.min(100,(L.mood||75)+ch.mood);
+   addSkillXp(10);
+   bumpQuest('social',1);
+   sfx('heart');save();render();
+   const canConfNow=canConfessNpc(npc.id);
+   modal('Kỷ niệm hẹn hò · '+npc.name,'<div class="rom-modal"><div class="rom-mini-hero"><div class="rom-mini-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div><div><h3>'+npc.name+'</h3><small>+'+relGain+' thân thiết · +'+ch.mood+' tâm trạng · +10 XP</small></div></div><div class="npc-story-quote">"'+ch.reply+'"</div>'+(canConfNow?'<div class="rom-confess-tip">Tình cảm giữa bạn và '+npc.name+' đã chín muồi! Bạn đã có thể mở sự kiện <b>Tỏ tình</b>.</div>':'')+'<button type="button" class="primary" id="romDateDone">Hoàn tất buổi hẹn</button></div>');
+   if($('romDateDone'))$('romDateDone').onclick=()=>closeModal();
+  });
+ });
+}
+
+function openConfessionModal(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return;
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ if(R.partnerId===npc.id){toast('Bạn và '+npc.name+' đã là Người yêu rồi!');return;}
+ if(R.partnerId){toast('Bạn hiện đang hẹn hò chính thức cùng một nhân vật khác.');return;}
+ if(!canConfessNpc(npc.id)){
+  toast('Cần đạt mốc Cảm mến (60 điểm thân thiết) và ít nhất 1 buổi hẹn hò để tỏ tình với '+npc.name+'!');
+  return;
+ }
+ const sc=CONFESSION_SCENES[npc.id]||{
+  setup:'Giữa ánh đèn chiều dịu nhẹ, '+npc.name+' nhìn bạn bằng ánh mắt chân thành.',
+  speech:'Từ ngày quen bạn, mọi khoảnh khắc của mình đều trở nên đặc biệt hơn. Làm người yêu của mình nhé?',
+  acceptReply:'Cảm ơn bạn đã đồng ý. Mình sẽ luôn trân trọng và ở bên cạnh bạn!'
+ };
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
+ const bodyHtml='<div class="rom-modal">'+
+  '<div class="rom-date-stage confess">'+
+   '<div class="rom-date-photo" style="border-color:#d66588"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+   '<div class="rom-date-copy"><span class="rom-eyebrow">SỰ KIỆN TỎ TÌNH</span><h4>Khoảnh khắc đặc biệt cùng '+npc.name+'</h4><p>'+sc.setup+'</p></div>'+
+  '</div>'+
+  '<div class="npc-story-quote">"'+sc.speech+'"</div>'+
+  '<div class="city-npc-choices">'+
+   '<button type="button" class="primary" id="romAcceptConfess">Đồng ý làm người yêu của '+npc.name+'</button>'+
+   '<button type="button" class="soft" id="romDelayConfess">Mỉm cười bảo muốn thêm thời gian suy nghĩ</button>'+
+  '</div>'+
+ '</div>';
+ modal('Tỏ tình · '+npc.name,bodyHtml);
+ if($('romDelayConfess'))$('romDelayConfess').onclick=()=>{sfx('tap');closeModal();toast('Bạn có thể mở lại sự kiện Tỏ tình bất cứ lúc nào trong Hồ sơ hoặc Danh bạ.');};
+ if($('romAcceptConfess'))$('romAcceptConfess').onclick=()=>{
+  if(R.partnerId||R.spouseId)return;
+  const L=ensureLifeState(state);
+  R.partnerId=npc.id;
+  R.statusByNpc[npc.id]='dating';
+  R.confessedDay=state.day;
+  markNpcMet(npc.id);
+  state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+10);
+  L.mood=Math.min(100,(L.mood||75)+25);
+  sfx('levelUp');save();render();
+  modal('Chính thức hẹn hò · '+npc.name,'<div class="rom-modal"><div class="rom-mini-hero"><div class="rom-mini-photo" style="border-color:#d66588"><img src="'+realImg+'" alt="'+npc.name+'"></div><div><h3>'+npc.name+' <em class="npc-romance-badge is-partner">Người yêu</em></h3><small>Ngày kỷ niệm bắt đầu: Ngày '+state.day+' · +10 thân thiết · +25 TT</small></div></div><div class="npc-story-quote">"'+sc.acceptReply+'"</div><button type="button" class="primary" id="romConfDone">Tuyệt vời</button></div>');
+  if($('romConfDone'))$('romConfDone').onclick=()=>closeModal();
+ };
+}
+
+
+function canProposeNpc(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return false;
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ if(R.spouseId)return false;
+ if(R.partnerId!==npc.id)return false;
+ const pts=state.cityNpcRel[npc.id]||0;
+ const dCnt=R.datesCount[npc.id]||0;
+ return pts>=85&&(dCnt>=2||pts>=90);
+}
+
+function openProposalModal(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc||!npc.romanceable)return;
+ ensureCityNpcState(state);
+ const R=ensureRomanceState(state);
+ if(R.spouseId===npc.id){toast('Bạn và '+npc.name+' đã là Bạn đời của nhau rồi!');return;}
+ if(R.spouseId){toast('Bạn đã kết hôn rồi.');return;}
+ if(!canProposeNpc(npc.id)){
+  toast('Cần là Người yêu của '+npc.name+', đạt ít nhất 85 điểm thân thiết (và 2 buổi hẹn) để cầu hôn!');
+  return;
+ }
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
+ const bodyHtml='<div class="rom-modal">'+
+  '<div class="rom-date-stage wedding">'+
+   '<div class="rom-date-photo" style="border-color:#d49a3a"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+   '<div class="rom-date-copy"><span class="rom-eyebrow wedding">CẦU HÔN &amp; ĐÁM CƯỚI</span><h4>Về chung một nhà cùng '+npc.name+'</h4><p>Tình cảm giữa hai bạn đã trọn vẹn. Hãy chọn phong cách lễ cưới để chính thức nên duyên vợ chồng — sau lễ cưới, '+npc.name+' sẽ dọn về sống chung trong Nhà riêng 2.5D của bạn!</p></div>'+
+  '</div>'+
+  '<div class="rom-venue-list">'+WEDDING_VENUES.map(w=>
+   '<button type="button" class="rom-venue-card is-wedding" data-wvenue="'+w.id+'">'+
+    '<div class="rg-top"><b>'+w.name+'</b><span>'+fmt(w.cost)+'</span></div>'+
+    '<small>'+w.desc+'</small>'+
+    '<div class="rg-foot"><em>+'+w.rep+' Danh tiếng · Kỷ niệm ngày cưới trên Lịch</em></div>'+
+   '</button>'
+  ).join('')+'</div>'+
+ '</div>';
+ modal('Cầu hôn · '+npc.name,bodyHtml);
+ document.querySelectorAll('[data-wvenue]').forEach(btn=>btn.onclick=()=>{
+  const wv=WEDDING_VENUES.find(x=>x.id===btn.dataset.wvenue);
+  if(!wv)return;
+  const reserve=shopRent();
+  if(wv.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền tổ chức lễ cưới (cần giữ '+fmt(reserve)+' phí mặt bằng).');return;}
+  const vow=WEDDING_VOWS[npc.id]||'Anh hứa sẽ luôn trân trọng, yêu thương và đồng hành cùng em suốt chặng đường phía trước.';
+  const cerHtml='<div class="rom-modal">'+
+   '<div class="rom-date-stage wedding">'+
+    '<div class="rom-date-photo" style="border-color:#d49a3a"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+    '<div class="rom-date-copy"><span class="rom-eyebrow wedding">NGHI THỨC THÀNH HÔN</span><h4>'+wv.name+'</h4><p>Giữa tiếng vỗ tay chúc phúc của bạn bè và khách mời, '+npc.name+' khẽ đeo chiếc nhẫn cưới lấp lánh vào tay bạn.</p></div>'+
+   '</div>'+
+   '<div class="npc-story-quote">"'+vow+'"</div>'+
+   '<div class="city-npc-choices">'+
+    '<button type="button" class="primary rom-wedding-btn" id="romConfirmWedding">Đồng ý kết hôn cùng '+npc.name+' ('+fmt(wv.cost)+')</button>'+
+    '<button type="button" class="soft" id="romCancelWedding">Quay lại chọn lễ cưới</button>'+
+   '</div>'+
+  '</div>';
+  modal('Lễ cưới · '+npc.name,cerHtml);
+  if($('romCancelWedding'))$('romCancelWedding').onclick=()=>{sfx('tap');openProposalModal(npc.id);};
+  if($('romConfirmWedding'))$('romConfirmWedding').onclick=()=>{
+   if(R.spouseId)return;
+   const rev=shopRent();
+   if(wv.cost>state.cash-rev){sfx('error');toast('Không đủ tiền tổ chức lễ cưới (cần giữ '+fmt(rev)+' phí mặt bằng).');return;}
+   const L=ensureLifeState(state);
+   state.cash-=wv.cost;state.spent+=wv.cost;
+   R.spouseId=npc.id;
+   R.partnerId=npc.id;
+   R.statusByNpc[npc.id]='married';
+   R.weddingDay=state.day;
+   R.weddingStyle=wv.name;
+   state.cityNpcRel[npc.id]=100;
+   state.rep=(state.rep||0)+wv.rep;
+   L.mood=100;
+   L.energy=Math.min(100,(L.energy||80)+20);
+   sfx('levelUp');save();render();
+   modal('Chúc mừng Tân hôn!',
+    '<div class="rom-modal">'+
+     '<div class="rom-mini-hero">'+
+      '<div class="rom-mini-photo" style="border-color:#d49a3a"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+      '<div><h3>'+npc.name+' <em class="npc-romance-badge is-spouse">Bạn đời</em></h3><small>Ngày cưới: Ngày '+state.day+' · +'+wv.rep+' Danh tiếng · Tâm trạng 100%</small></div>'+
+     '</div>'+
+     '<div class="rom-confess-tip wedding">'+npc.name+' đã chính thức dọn về sống chung trong <b>Nhà riêng 2.5D</b> cùng bạn, và <b>Kỷ niệm ngày cưới</b> đã được ghi chú trên Lịch sự kiện (chu kỳ mỗi 28 ngày)!</div>'+
+     '<div class="city-npc-choices">'+
+      '<button type="button" class="primary" id="romGoHomeSpouse">Về Nhà riêng 2.5D gặp '+npc.name+'</button>'+
+      '<button type="button" class="soft" id="romWedClose">Đóng</button>'+
+     '</div>'+
+    '</div>'
+   );
+   if($('romWedClose'))$('romWedClose').onclick=()=>closeModal();
+   if($('romGoHomeSpouse'))$('romGoHomeSpouse').onclick=()=>{closeModal();setTab('home');};
+  };
+ });
+}
+
+function openNpcProfileModal(npcId){
+ const npc=CITY_NPCS.find(x=>x.id===npcId);
+ if(!npc)return;
+ ensureCityNpcState(state);
+ const pts=state.cityNpcRel[npc.id]||0;
+ const hearts=Math.min(5,Math.floor(pts/20));
+ const hStr='♥'.repeat(hearts)+'♡'.repeat(5-hearts);
+ const mem=state.npcMemory[npc.name];
+ const curLocId=getNpcCurrentLocation(npc,state.shopMinutes);
+ const locNames={park:'Công viên',cafe:'Quán cà phê',salon:'Salon',market:'Chợ đầu mối',mall:'Trung tâm thương mại',studio:'Studio',gala:'Hội trường thời trang',resort:'Khu nghỉ dưỡng ven sông',home:'Nhà riêng'};
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
+ const schedRows=[['Sáng','morning'],['Trưa','noon'],['Chiều','afternoon'],['Tối','evening'],['Đêm','night']]
+  .map(([lbl,k])=>'<span><b>'+lbl+':</b> '+(locNames[npc.schedule&&npc.schedule[k]]||'Thành phố')+'</span>').join('');
+ const bodyHtml='<div class="npc-profile-modal">'+
+  '<div class="npc-profile-hero">'+
+   '<div class="npc-profile-photo" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
+   '<div class="npc-profile-summary">'+
+    '<h3>'+npc.name+(npc.romanceable?' <em class="npc-romance-badge">Có thể hẹn hò</em>':'')+'</h3>'+
+    '<div class="npc-profile-sub">'+(npc.gender==='male'?'Nam':'Nữ')+' · '+(npc.age||26)+' tuổi · '+npc.job+'</div>'+
+    '<div class="npc-hearts">'+hStr+' <small>('+pts+'/100 thân thiết)</small></div>'+
+    '<p class="npc-profile-bio">'+npc.bio+'</p>'+
+   '</div>'+
+  '</div>'+
+  '<div class="npc-profile-grid">'+
+   '<div class="npc-pf-box"><small>Tính cách</small><b>'+(npc.personality||'Thân thiện')+'</b></div>'+
+   '<div class="npc-pf-box"><small>Gu thời trang</small><b>'+npc.favStyle+'</b></div>'+
+   '<div class="npc-pf-box"><small>Địa điểm yêu thích</small><b>'+(npc.favPlace||locNames[curLocId]||'Thành phố')+'</b></div>'+
+   '<div class="npc-pf-box"><small>Hiện đang ở</small><b>'+(locNames[curLocId]||'Thành phố')+'</b></div>'+
+  '</div>'+
+  '<div class="npc-profile-row"><small>Sở thích</small><div class="npc-profile-tags">'+(npc.hobbies||[]).map(h=>'<span class="npc-ptag">'+h+'</span>').join('')+'</div></div>'+
+  '<div class="npc-profile-row"><small>Quà tặng yêu thích</small><div class="npc-profile-tags">'+(npc.favGifts||[]).map(gf=>'<span class="npc-ptag gift">'+gf+'</span>').join('')+'</div></div>'+
+  '<div class="npc-profile-row"><small>Lịch trình thường ngày</small><div class="npc-sched-strip">'+schedRows+'</div></div>'+
+  '<div class="npc-profile-perk '+(pts>=40?'unlocked':'')+'"><b>Đặc quyền (40đ):</b> '+npc.perk+'</div>'+
+  (mem&&mem.lastItemName?'<div class="city-npc-mem"><b>Ký ức mua sắm:</b> Từng mua <b>'+mem.lastItemName+'</b> (Ngày '+mem.lastDay+').</div>':'')+
+  (function(){
+   const st=getRomanceStage(npc.id);
+   const R=ensureRomanceState(state);
+   const canD=canDateNpc(npc.id),canC=canConfessNpc(npc.id),gDone=R.giftedToday.includes(npc.id);
+   return '<div class="rom-stage-strip"><span>Quan hệ hiện tại: <b style="color:'+st.color+'">'+st.label+'</b>'+(npc.romanceable?' (Cấp '+st.tier+'/6)':'')+'</span>'+(npc.romanceable?'<small>Đã hẹn hò: '+(R.datesCount[npc.id]||0)+' lần</small>':'')+'</div>'+
+    '<div class="rom-action-bar">'+
+     '<button type="button" class="soft" data-pf-gift="'+npc.id+'" '+(gDone?'disabled':'')+'>'+(gDone?'Đã tặng quà hôm nay':'Tặng quà')+'</button>'+
+     (npc.romanceable?'<button type="button" class="primary" data-pf-date="'+npc.id+'" '+(canD&&!R.datedToday?'':'disabled')+'>'+(R.datedToday?'Đã hẹn hôm nay':canD?'Rủ hẹn hò':'Hẹn hò (cần 40đ)')+'</button>':'')+
+     (canC?'<button type="button" class="primary rom-confess-btn" data-pf-confess="'+npc.id+'">Tỏ tình</button>':'')+
+     (canProposeNpc(npc.id)?'<button type="button" class="primary rom-wedding-btn" data-pf-propose="'+npc.id+'">Cầu hôn</button>':'')+
+    '</div>';
+  })()+
+ '</div>';
+ modal('Hồ sơ cá nhân · '+npc.name,bodyHtml);
+ const gb=document.querySelector('[data-pf-gift]');
+ if(gb)gb.onclick=()=>{sfx('tap');openNpcGiftModal(npc.id);};
+ const db=document.querySelector('[data-pf-date]');
+ if(db)db.onclick=()=>{sfx('tap');openRomanceDateModal(npc.id);};
+ const cb=document.querySelector('[data-pf-confess]');
+ if(cb)cb.onclick=()=>{sfx('tap');openConfessionModal(npc.id);};
+ const pb=document.querySelector('[data-pf-propose]');
+ if(pb)pb.onclick=()=>{sfx('tap');openProposalModal(npc.id);};
 }
 function openCityNpcDialogue(npcId){
  const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -4404,14 +5074,17 @@ function openCityNpcDialogue(npcId){
   outfitHtml='<div class="city-npc-outfit"><b>Khen trang phục:</b> "Hôm nay bạn mặc phong cách <b>'+wornStyle+'</b> hợp gu mình cực kỳ! (+3 thân thiết)"</div>';
  }
 
+ const realImg=(npc.portraitReal||npc.portrait)+V_IMG;
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.6.7" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+realImg+'" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
-    '<h3>'+npc.name+' <span>'+npc.job+'</span></h3>'+
+    '<h3>'+npc.name+' <span>'+npc.job+'</span>'+(npc.romanceable?'<em class="npc-romance-badge">Có thể hẹn hò</em>':'')+'</h3>'+
     '<div class="npc-hearts">'+hStr+' <small>('+pts+'/100 thân thiết)</small></div>'+
-    '<small>Gu thích: <b>'+npc.favStyle+'</b> · Đang ở: '+lp.label+'</small>'+
+    '<small>'+(npc.age?npc.age+' tuổi · ':'')+'Gu thích: <b>'+npc.favStyle+'</b> · '+lp.label+'</small>'+
+    (npc.personality?'<small class="city-npc-trait">Tính cách: '+npc.personality+'</small>':'')+
     '<small class="city-npc-perk">'+(pts>=40?'[Đã kích hoạt] ':'')+npc.perk+'</small>'+
+    '<div class="npc-dlg-quick-acts"><button type="button" class="soft npc-open-profile-btn" data-open-npc-profile="'+npc.id+'">Hồ sơ</button><button type="button" class="soft npc-open-profile-btn" data-open-npc-gift="'+npc.id+'">Tặng quà</button>'+(canDateNpc(npc.id)?'<button type="button" class="soft npc-open-profile-btn" data-open-npc-date="'+npc.id+'">Hẹn hò</button>':'')+(canConfessNpc(npc.id)?'<button type="button" class="primary npc-open-profile-btn rom-confess-btn" data-open-npc-confess="'+npc.id+'">Tỏ tình</button>':'')+(canProposeNpc(npc.id)?'<button type="button" class="primary npc-open-profile-btn rom-wedding-btn" data-open-npc-propose="'+npc.id+'">Cầu hôn</button>':'')+'</div>'+
    '</div>'+
   '</div>'+
   '<div class="npc-story-quote">"'+((npc.lines&&npc.lines[lp.id])||npc.bio)+'"</div>'+
@@ -4433,12 +5106,23 @@ function openCityNpcDialogue(npcId){
  '</div>';
 
  modal('Gặp gỡ '+npc.name,bodyHtml);
+ const profBtn=document.querySelector('[data-open-npc-profile]');
+ if(profBtn)profBtn.onclick=()=>{sfx('tap');openNpcProfileModal(npc.id);};
+ const giftBtn=document.querySelector('[data-open-npc-gift]');
+ if(giftBtn)giftBtn.onclick=()=>{sfx('tap');openNpcGiftModal(npc.id);};
+ const dateBtn=document.querySelector('[data-open-npc-date]');
+ if(dateBtn)dateBtn.onclick=()=>{sfx('tap');openRomanceDateModal(npc.id);};
+ const confBtn=document.querySelector('[data-open-npc-confess]');
+ if(confBtn)confBtn.onclick=()=>{sfx('tap');openConfessionModal(npc.id);};
+ const propBtn=document.querySelector('[data-open-npc-propose]');
+ if(propBtn)propBtn.onclick=()=>{sfx('tap');openProposalModal(npc.id);};
  document.querySelectorAll('[data-cnpc-ch]').forEach(btn=>btn.onclick=()=>{
   const ch=npc.choices[Number(btn.dataset.cnpcCh)];
   if(!ch||L.cityNpcTalked.includes(npc.id))return;
   const relGain=(ch.rel||0)+(outfitLiked?3:0)+(mem&&mem.lastItemName?2:0);
   state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+relGain);
   L.cityNpcTalked.push(npc.id);
+ markNpcMet(npc.id);
   if(ch.mood)L.mood=Math.min(100,L.mood+ch.mood);
   if(ch.energy)L.energy=Math.min(100,L.energy+ch.energy);
   if(ch.rep)state.rep+=ch.rep;
@@ -4520,7 +5204,7 @@ function maybeTriggerCityEvent(contextLocId){
 
  const bodyHtml='<div class="city-npc-modal">'+
   '<div class="city-npc-hero">'+
-   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+'?v=4.6.7" alt="'+npc.name+'"></div>'+
+   '<div class="city-npc-portrait" style="border-color:'+npc.accent+'"><img src="'+npc.portrait+''+V_IMG+'" alt="'+npc.name+'"></div>'+
    '<div class="city-npc-meta">'+
     '<small style="color:#f2c99d;letter-spacing:.06em;text-transform:uppercase">Sự kiện thành phố</small>'+
     '<h3>'+ev.title+'</h3>'+
@@ -4692,7 +5376,7 @@ function openWorldEnterModal(locId){
  m.innerHTML=
   '<div class="we-modal-box">'+
    '<div class="we-banner tint-'+lp.id+'">'+
-    '<img src="'+sceneSrc+'?v=4.6.7" alt="'+loc.name+'" draggable="false">'+
+    '<img src="'+sceneSrc+''+V_IMG+'" alt="'+loc.name+'" draggable="false">'+
     '<div class="we-banner-ov"></div>'+
     '<div class="we-banner-head"><div><small>'+distObj.name.toUpperCase()+'</small><h3>'+loc.name+'</h3></div><span class="decor-tag '+(unlocked?'on':'')+'">'+(unlocked?'Đang mở':'Cần '+distObj.unlockText)+'</span></div>'+
    '</div>'+
@@ -4758,7 +5442,7 @@ function renderWorldMap(panel){
   const act=loc.id===curLoc.id;
   const done=!!L.cityUsedToday[loc.id];
   const hereNpcs=ok?getNpcsAtLocation(loc.id,m):[];
-  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+'?v=4.6.7" alt="'+n.name+'">').join('')+'</span>':'';
+  const npcAvatars=hereNpcs.length?'<span class="wp-npc-avas" title="'+hereNpcs.map(n=>n.name).join(', ')+'">'+hereNpcs.slice(0,3).map(n=>'<img class="wp-npc-ava" src="'+n.portrait+''+V_IMG+'" alt="'+n.name+'">').join('')+'</span>':'';
   return '<button type="button" class="world-pin '+(act?'active':'')+' '+(ok?'':'locked')+' '+(done?'done':'')+'" data-wloc="'+loc.id+'" style="left:'+loc.x+'%;top:'+loc.y+'%">'+
    '<span class="wp-dot"></span><span class="wp-label">'+loc.short+(ok?'':' (Khóa)')+'</span>'+npcAvatars+
   '</button>';
@@ -4791,6 +5475,7 @@ function renderWorldMap(panel){
  }else if(curLoc.id==='park'){
   const used=!!L.cityUsedToday.park,ft=ensureDailyActivities(state).fortune;
   actionsHtml='<div class="world-actions-grid">'+
+   '<button class="primary" data-wact="enter_park_25d">Vào Công viên 2.5D</button>'+
    '<button class="primary" data-wact="park_walk" '+(used||!canSpendCity||tooLate?'disabled':'')+'>'+(used?'Đã dạo công viên hôm nay':!canSpendCity?'Đang mở tiệm (đóng tiệm để đi)':tooLate?'Đã 24:00 · Về nhà nghỉ':'Dạo công viên (+'+(fitEval.matched?'18':'12')+' TT, +1 DT · 30 phút)')+'</button>'+
    '<button class="soft" data-wact="open_daily_fortune">'+(ft.done?'Quẻ hôm nay: '+ft.title:'Gặp Thầy Minh Gieo Quẻ (Miễn phí)')+'</button>'+
   '</div>';
@@ -4799,7 +5484,7 @@ function renderWorldMap(panel){
   const nextTr=curTrend(state.day+1);
   actionsHtml=(L.trendPeekDone?'<div class="world-tip-banner">Tin thời trang ngày mai: Khách sẽ chuộng phong cách <b>'+nextTr.style+'</b>'+(nextTr.tag?' ('+nextTr.tag+')':'')+'!</div>':'')+
    '<div class="world-actions-grid">'+
-   '<button class="primary" data-wact="cafe_visit" '+(used||!canSpendCity||tooLate?'disabled':'')+'>'+(used?'Đã ghé quán hôm nay':!canSpendCity?'Đang mở tiệm (đóng tiệm để đi)':tooLate?'Đã 24:00 · Về nhà nghỉ':'Uống cà phê & hóng xu hướng (45.000đ · +18 NL, +'+(fitEval.matched?'20':'12')+' TT · 45 phút)')+'</button>'+
+   '<button class="primary" data-wact="enter_cafe_25d">Vào Quán cà phê 2.5D</button>'+'<button class="primary" data-wact="cafe_visit" '+(used||!canSpendCity||tooLate?'disabled':'')+'>'+(used?'Đã ghé quán hôm nay':!canSpendCity?'Đang mở tiệm (đóng tiệm để đi)':tooLate?'Đã 24:00 · Về nhà nghỉ':'Uống cà phê & hóng xu hướng (45.000đ · +18 NL, +'+(fitEval.matched?'20':'12')+' TT · 45 phút)')+'</button>'+
    '<button class="soft" data-wact="open_daily_lottery">Gặp Cô Ba Vé Số ('+ensureDailyActivities(state).lottery.tickets.length+'/3 tờ · 16:30)</button>'+
    '<button class="soft" data-wact="go_social_tab">Gặp gỡ & Trò chuyện NPC</button>'+
   '</div>';
@@ -4807,6 +5492,7 @@ function renderWorldMap(panel){
   const scouted=!!L.cityUsedToday.market;
   actionsHtml=(L.wholesaleOutfitBuff?'<div class="world-tip-banner">Đã kích hoạt ưu đãi đồ năng động: <b>Giảm thêm 5%</b> toàn bộ giá nhập tại Chợ đầu mối hôm nay!</div>':'')+
    '<div class="world-actions-grid">'+
+   '<button class="primary" data-wact="enter_nightmarket_25d">Vào Chợ đêm Phố cổ 2.5D</button>'+
    '<button class="primary" data-wact="go_market_import">Vào Chợ đầu mối nhập hàng ngay</button>'+
    '<button class="soft" data-wact="market_scout" '+(scouted||!canSpendCity||tooLate?'disabled':'')+'>'+(scouted?'Đã khảo giá sỉ hôm nay':!canSpendCity?'Đang mở tiệm':tooLate?'Đã 24:00 · Về nhà nghỉ':'Khảo giá & mặc cả chủ sạp ('+(fitEval.matched?'5':'10')+' NL · 45 phút)')+'</button>'+
    '<button class="soft" data-wact="open_daily_thrift">'+(ensureDailyActivities(state).thrift.done?'Chị Lan Hàng Si (Đã săn hôm nay)':'Săn hàng Si cùng Chị Lan (50k · 10 NL)')+'</button>'+
@@ -4814,13 +5500,15 @@ function renderWorldMap(panel){
  }else if(curLoc.id==='mall'){
   const used=!!L.cityUsedToday.mall;
   actionsHtml='<div class="world-actions-grid">'+
+   '<button class="primary" data-wact="enter_mall_25d">Vào Trung tâm thương mại 2.5D</button>'+
    '<button class="primary" data-wact="mall_study" '+(used||!canSpendCity||tooLate?'disabled':'')+'>'+(used?'Đã khảo sát TTTM hôm nay':!canSpendCity?'Đang mở tiệm':tooLate?'Đã 24:00 · Về nhà nghỉ':'Khảo sát thương hiệu (+'+(fitEval.matched?'3':'2')+' DT, +'+(fitEval.matched?'20':'15')+' XP · 15 NL · 60 phút)')+'</button>'+
    '<button class="soft" data-wact="open_daily_blindbox">'+(ensureDailyActivities(state).blindBox.done?'Quầy Túi mù Bé My (Đã mở)':'Bóc Túi mù phụ kiện cùng Bé My (90k)')+'</button>'+
    '<button class="soft" data-wact="go_shop_tab">Mua sắm đồ dùng cá nhân</button>'+
   '</div>';
  }else if(curLoc.id==='salon'){
   actionsHtml='<div class="world-actions-grid">'+
-   '<button class="primary" data-wact="open_salon">Vào Tiệm Tóc & Làm Đẹp (22 kiểu tóc · 15 trang điểm)</button>'+
+   '<button class="primary" data-wact="enter_salon_25d">Vào Salon Làm đẹp 2.5D</button>'+
+   '<button class="soft" data-wact="open_salon">Chọn nhanh 22 kiểu tóc & 15 trang điểm</button>'+
   '</div>';
  }else if(curLoc.id==='studio'){
   actionsHtml='<div class="world-actions-grid">'+
@@ -4835,6 +5523,8 @@ function renderWorldMap(panel){
  }else if(curLoc.id==='resort'){
   const used=!!L.cityUsedToday.resort;
   actionsHtml='<div class="world-actions-grid">'+
+   '<button class="primary" data-wact="enter_resort_25d">Vào Khu nghỉ dưỡng 2.5D</button>'+
+   '<button class="primary" data-wact="enter_restaurant_25d">Vào Nhà hàng Minh Khôi 2.5D</button>'+
    '<button class="primary" data-wact="resort_relax" '+(used||!canSpendCity||tooLate?'disabled':'')+'>'+(used?'Đã nghỉ dưỡng hôm nay':!canSpendCity?'Đang mở tiệm':tooLate?'Đã 24:00 · Về nhà nghỉ':'Nghỉ dưỡng ven sông (300.000đ · hồi '+(fitEval.matched?'+75 NL & đầy TT':'+60 NL, +40 TT')+', +3 DT · 90 phút)')+'</button>'+
   '</div>';
  }
@@ -4848,10 +5538,10 @@ function renderWorldMap(panel){
  const startPos=lastWorldLocCoords||{x:curLoc.x,y:curLoc.y};
  panel.innerHTML=clockBar+distBar+
   '<div class="world-map-stage tint-'+lp.id+'">'+
-   '<img class="world-map-img" src="Assets/iso/world_map.webp?v=4.6.7" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
+   '<img class="world-map-img" src="Assets/iso/world_map.webp'+V_IMG+'" alt="Bản đồ thành phố An Nhiên" draggable="false">'+
    '<div class="world-map-tint"></div>'+
    pinsHtml+
-   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp?v=4.6.7" alt="An Nhiên" draggable="false"></div>'+
+   '<div class="world-player-marker" id="worldPlayerMarker" style="left:'+startPos.x+'%;top:'+startPos.y+'%" title="Vị trí của An Nhiên"><img src="Assets/iso/chibi_owner.webp'+V_IMG+'" alt="An Nhiên" draggable="false"></div>'+
   '</div>'+
   quickStrip;
 
@@ -4867,9 +5557,17 @@ function renderWorldMap(panel){
  }
  panel.querySelectorAll('[data-wloc]').forEach(b=>b.onclick=()=>{
   const lid=b.dataset.wloc;
+  if(!lid)return;
   worldLocId=lid;
   sfx('tap');
-  renderWorldMap(panel);
+  const nextLoc=WORLD_LOCATIONS.find(x=>x.id===lid);
+  panel.querySelectorAll('[data-wloc]').forEach(el=>el.classList.toggle('active',el.dataset.wloc===lid));
+  const marker=$('worldPlayerMarker');
+  if(marker&&nextLoc){
+   marker.style.left=nextLoc.x+'%';
+   marker.style.top=nextLoc.y+'%';
+   lastWorldLocCoords={x:nextLoc.x,y:nextLoc.y};
+  }
   openWorldEnterModal(lid);
  });
  panel.querySelectorAll('[data-cnpc]').forEach(b=>b.onclick=()=>{
@@ -4930,6 +5628,13 @@ function runWorldLocationAction(act,locId){
    setTimeout(()=>maybeTriggerCityEvent(curLoc.id),120);
    return;
   }
+  if(act==='enter_cafe_25d'){sfx('tap');if(window.Cafe25D&&window.Cafe25D.open){window.Cafe25D.open();}else{toast('Không gian Quán cà phê 2.5D đang tải...');}return;}
+ if(act==='enter_park_25d'){sfx('tap');if(window.Park25D&&window.Park25D.open){window.Park25D.open();}else{toast('Không gian Công viên 2.5D đang tải...');}return;}
+ if(act==='enter_restaurant_25d'){sfx('tap');if(window.Restaurant25D&&window.Restaurant25D.open){window.Restaurant25D.open();}else{toast('Không gian Nhà hàng 2.5D đang tải...');}return;}
+ if(act==='enter_mall_25d'){sfx('tap');if(window.Mall25D&&window.Mall25D.open){window.Mall25D.open();}else{toast('Không gian TTTM 2.5D đang tải...');}return;}
+ if(act==='enter_salon_25d'){sfx('tap');if(window.Salon25D&&window.Salon25D.open){window.Salon25D.open();}else{toast('Không gian Salon 2.5D đang tải...');}return;}
+ if(act==='enter_resort_25d'){sfx('tap');if(window.Resort25D&&window.Resort25D.open){window.Resort25D.open();}else{toast('Không gian Khu nghỉ dưỡng 2.5D đang tải...');}return;}
+ if(act==='enter_nightmarket_25d'){sfx('tap');if(window.NightMarket25D&&window.NightMarket25D.open){window.NightMarket25D.open();}else{toast('Không gian Chợ đêm 2.5D đang tải...');}return;}
   if(act==='cafe_visit'){
    if(blockCityReason(L.cityUsedToday.cafe))return;
    if(45>state.cash-reserve){sfx('error');toast('Cần giữ đủ '+fmt(reserve)+' phí mặt bằng.');return;}
@@ -5092,12 +5797,12 @@ function renderJourneyTab(panel){
     '<div><small>Hiệu ứng Đời sống</small><b>+'+Math.round(lb.budget*100)+'% giá · +'+lb.visitors+' khách</b></div>'+
    '</div>'+
   '</div>'+
-  '<div class="journey-section"><h4>6 Nhân vật thành phố & Mốc đặc quyền (40đ)</h4><div class="journey-npc-grid">'+
+  '<div class="journey-section"><h4>'+CITY_NPCS.length+' Nhân vật thành phố & Mốc đặc quyền (40đ)</h4><div class="journey-npc-grid">'+
    CITY_NPCS.map(n=>{
     const p=state.cityNpcRel[n.id]||0;
     const mem=state.npcMemory[n.name];
-    return '<div class="jnpc-card '+(p>=40?'active':'')+'">'+
-     '<img src="'+n.portrait+'?v=4.6.7" alt="'+n.name+'">'+
+    return '<div class="jnpc-card '+(p>=40?'active':'')+'" data-jnpc-prof="'+n.id+'" style="cursor:pointer">'+
+     '<img src="'+(n.portraitReal||n.portrait)+''+V_IMG+'" alt="'+n.name+'">'+
      '<div class="jnpc-body"><b>'+n.name+' <span>'+n.job+'</span></b><div class="jnpc-bar"><i style="width:'+Math.min(100,p)+'%"></i></div><small>♥ '+p+'/100'+(p>=40?' · Đã mở đặc quyền':'')+(mem&&mem.lastItemName?' · Nhớ: '+mem.lastItemName:'')+'</small></div>'+
     '</div>';
    }).join('')+
@@ -5106,6 +5811,7 @@ function renderJourneyTab(panel){
    '<div class="hsh-assets">'+(ownItems.length?ownItems.map(a=>'<span class="hsh-chip">'+a.name+'</span>').join(''):'<span class="hsh-chip muted">Chưa sở hữu xe cộ, đồ hiệu hay nội thất cá nhân nào</span>')+'</div>'+
   '</div>';
  if($('journeyOpenAlbum'))$('journeyOpenAlbum').onclick=()=>{sfx('tap');openStudioModal('album');};
+ panel.querySelectorAll('[data-jnpc-prof]').forEach(el=>el.onclick=()=>{sfx('tap');openNpcProfileModal(el.dataset.jnpcProf);});
 }
 
 function renderLife(){
@@ -5147,7 +5853,7 @@ function renderLife(){
   const ls=lifestyleScore();
   const ownedAssets=personalItems.filter(it=>it.kind==='own'&&L.ownedItems.includes(it.id));
   const homeHero='<div class="home-showcase-hero">'+
-   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+'?v=4.6.7" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
+   '<div class="hsh-art"><img src="'+(h.img||'Assets/iso/home_room.webp')+''+V_IMG+'" alt="'+h.name+'" draggable="false"><span class="hsh-badge">'+(h.tier||'Chỗ ở hiện tại')+'</span></div>'+
    '<div class="hsh-info">'+
     '<small>KHÔNG GIAN SỐNG HIỆN TẠI · ĐẲNG CẤP: '+ls.rank.toUpperCase()+'</small>'+
     '<h3>'+h.name+'</h3>'+
@@ -5164,7 +5870,7 @@ function renderLife(){
    const cur=L.homeId===hm.id,owned=L.homesOwned.includes(hm.id);
    const perks='<span>Thuê '+fmt(hm.rent)+'/ngày</span><span>Hồi '+hm.energy+' NL</span><span>Hồi '+hm.mood+' TT</span>'+(hm.budget?'<span>+'+Math.round(hm.budget*100)+'% ngân sách</span>':'')+(hm.rep?'<span>+'+hm.rep+' DT</span>':'')+(hm.visitors?'<span>+'+hm.visitors+' khách</span>':'');
    return '<article class="life-card home-tier-card '+(cur?'active':'')+'">'+
-    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+'?v=4.6.7" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
+    '<div class="home-card-thumb"><img src="'+(hm.img||'Assets/iso/home_room.webp')+''+V_IMG+'" alt="'+hm.name+'" loading="lazy" draggable="false"><span class="hct-tier">'+(hm.tier||'')+'</span></div>'+
     '<div class="life-card-head"><h3>'+hm.name+'</h3><span class="decor-tag '+(cur?'on':'')+'">'+(cur?'Đang ở':owned?'Đã đặt cọc':'Cọc '+fmt(hm.deposit))+'</span></div>'+
     '<p>'+hm.desc+'</p><div class="life-perks">'+perks+'</div>'+
     '<button class="'+(cur?'secondary':owned?'soft':'primary')+'" data-home="'+hm.id+'" '+(cur?'disabled':'')+'>'+(cur?'Đang sinh sống':owned?'Chuyển về đây':'Nâng cấp nhà · Cọc '+fmt(hm.deposit))+'</button>'+
@@ -5235,12 +5941,35 @@ function renderLife(){
   });
   return;
  }
- // social tab: Mối quan hệ
- panel.innerHTML='<div class="life-grid">'+relationships.map(npc=>{
+ // social tab: Mối quan hệ (Hồ sơ 8 Cư dân thành phố + Đối tác kinh doanh)
+ ensureCityNpcState(state);
+ const locLabelMap={park:'Công viên',cafe:'Quán cà phê',salon:'Salon',market:'Chợ đầu mối',mall:'TTTM',studio:'Studio',gala:'Hội trường',resort:'Ven sông',home:'Nhà riêng'};
+ const cityCastHtml='<div class="social-section-head"><h4>Cư dân thành phố ('+CITY_NPCS.length+' nhân vật)</h4><small>Chạm vào từng nhân vật để xem hồ sơ cá nhân, sở thích và lịch trình</small></div><div class="city-cast-grid">'+
+  CITY_NPCS.map(n=>{
+   const p=state.cityNpcRel[n.id]||0;
+   const hCnt=Math.min(5,Math.floor(p/20));
+   const hStr='♥'.repeat(hCnt)+'♡'.repeat(5-hCnt);
+   const curLoc=locLabelMap[getNpcCurrentLocation(n,state.shopMinutes)]||'Thành phố';
+   return '<article class="npc-profile-card '+(n.romanceable?'romanceable':'')+'">'+
+    '<div class="npc-pc-top">'+
+     '<div class="npc-pc-avatar" style="border-color:'+n.accent+'"><img src="'+(n.portraitReal||n.portrait)+V_IMG+'" alt="'+n.name+'"></div>'+
+     '<div class="npc-pc-info">'+
+      (function(){const st=getRomanceStage(n.id);const cls=st.code==='married'?'is-spouse':(st.code==='dating'?'is-partner':'');return '<h3>'+n.name+(cls?' <em class="npc-romance-badge '+cls+'">'+st.label+'</em>':(n.romanceable?' <em class="npc-romance-badge">'+st.label+'</em>':''))+'</h3>';})()+
+      '<small class="npc-pc-job">'+(n.gender==='male'?'Nam':'Nữ')+' · '+(n.age||26)+'t · '+n.job+'</small>'+
+      '<div class="npc-hearts">'+hStr+' <small>('+p+'/100)</small></div>'+
+      '<small class="npc-pc-loc">Đang ở: <b>'+curLoc+'</b> · Gu: '+n.favStyle+'</small>'+
+     '</div>'+
+    '</div>'+
+    '<p class="npc-pc-trait">'+(n.personality||n.bio)+'</p>'+
+    '<div class="npc-pc-actions"><button type="button" class="soft" data-view-profile="'+n.id+'">Xem hồ sơ</button></div>'+
+   '</article>';
+  }).join('')+'</div><div class="social-section-head" style="margin-top:16px"><h4>Đối tác kinh doanh</h4><small>Tăng độ thân thiết để mở ưu đãi nhập hàng và vận hành tiệm</small></div>';
+ panel.innerHTML=cityCastHtml+'<div class="life-grid">'+relationships.map(npc=>{
   const pts=L.rel[npc.id]||0,hearts=Math.min(5,Math.floor(pts/20)),talked=L.talkedToday.includes(npc.id);
   const hStr='♥'.repeat(hearts)+'♡'.repeat(5-hearts);
   return '<article class="life-card"><div class="npc-head"><div class="npc-avatar" style="background:'+npc.color+'">'+npc.avatar+'</div><div><h3>'+npc.name+'</h3><small style="color:var(--muted)">'+npc.role+'</small><div class="npc-hearts">'+hStr+' <small style="color:var(--muted);letter-spacing:0">('+pts+'/100)</small></div></div></div><p>'+npc.bio+'</p><div class="npc-perk-row '+(pts>=35?'unlocked':'')+'">♥2 (35đ): '+npc.perk1+'</div><div class="npc-perk-row '+(pts>=75?'unlocked':'')+'">♥4 (75đ): '+npc.perk2+'</div><div class="npc-actions"><button class="soft" data-talk="'+npc.id+'" '+(talked?'disabled':'')+'>'+(talked?'Đã trò chuyện':'Trò chuyện (+8đ)')+'</button><button class="primary" data-gift="'+npc.id+'">'+npc.giftName+' · '+fmt(npc.giftCost)+'</button></div></article>';
  }).join('')+'</div>';
+ panel.querySelectorAll('[data-view-profile]').forEach(b=>b.onclick=()=>{sfx('tap');openNpcProfileModal(b.dataset.viewProfile);});
  panel.querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{
   const npc=relationships.find(x=>x.id===b.dataset.talk);if(!npc||L.talkedToday.includes(npc.id))return;
   if(L.energy<10){sfx('error');toast('Hơi mệt rồi, hãy nghỉ ngơi hoặc uống cà phê trước.');return}
@@ -5343,7 +6072,7 @@ function exportSaveFile(){
   const now=new Date(),stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
   state.lastBackupAt=now.toISOString();
   save();
-  const expObj={...state,appVersion:window.APP_VERSION||'4.6.7'};if(window.IsoShop&&typeof window.IsoShop.exportData==='function')expObj.isoBackup=window.IsoShop.exportData();
+  const expObj={...state,appVersion:window.APP_VERSION||'6.0.7'};if(window.IsoShop&&typeof window.IsoShop.exportData==='function')expObj.isoBackup=window.IsoShop.exportData();
   const payload=JSON.stringify(expObj,null,2);
   const blob=new Blob([payload],{type:'application/json'});
   const a=document.createElement('a');
@@ -5516,6 +6245,17 @@ function getCalendarDayEvents(d){
    kind:'vip',short:'Hạn đơn VIP',tag:'Hạn chót đơn VIP',title:'Đơn VIP: '+state.vipOrder.occasionName,
    desc:'Khách '+state.vipOrder.clientName+' · Phong cách '+state.vipOrder.style+' · Ngân sách '+fmt(state.vipOrder.budget)+' (+'+fmt(state.vipOrder.bonusCash)+' thưởng).'
   });
+ }
+ const R=ensureRomanceState(state);
+ if(R.spouseId&&R.weddingDay){
+  const sp=CITY_NPCS.find(x=>x.id===R.spouseId);
+  const spName=sp?sp.name:'Bạn đời';
+  if(d===R.weddingDay){
+   list.unshift({kind:'wedding',short:'Ngày cưới',tag:'Hạnh phúc lứa đôi',title:'Lễ cưới cùng '+spName,desc:(R.weddingStyle||'Lễ cưới ấm cúng')+' — Khởi đầu cuộc sống chung mái nhà.'});
+  }else if(d>R.weddingDay&&((d-R.weddingDay)%28===0)){
+   const nth=Math.floor((d-R.weddingDay)/28);
+   list.unshift({kind:'wedding',short:'Kỷ niệm cưới',tag:'Kỷ niệm ngày cưới',title:'Kỷ niệm mùa thứ '+nth+' bên '+spName,desc:'Ngày đặc biệt đánh dấu hành trình vợ chồng hạnh phúc. Thưởng +20 Tâm trạng, +20 Năng lượng & +5 Danh tiếng khi sang ngày này!'});
+  }
  }
  return list;
 }
@@ -5748,6 +6488,155 @@ window.LivestreamBridge={
  }
 };
 
+
+const NPC_PHONE_NUMBERS={
+ minh_anh:'0908 · 412 · 688',
+ khanh_vy:'0912 · 735 · 204',
+ bao_ngoc:'0938 · 519 · 802',
+ tu_linh:'0909 · 624 · 315',
+ thanh_phong:'0974 · 815 · 903',
+ hoang_nam:'0988 · 200 · 779',
+ gia_huy:'0903 · 547 · 618',
+ minh_khoi:'0916 · 882 · 450'
+};
+const NPC_PHONE_REPLIES={
+ minh_anh:[
+  'Nhắn đúng lúc mình vừa nghỉ giữa buổi chụp luôn! Hôm nào rảnh mình ghé tiệm bạn thử mẫu đầm mới nha.',
+  'Cảm ơn bạn hỏi thăm! Hôm nay ánh sáng đẹp lắm, chúc An Nhiên Boutique bán thật đắt hàng nhé.'
+ ],
+ khanh_vy:[
+  'Đang giải lao giữa giờ họp thì nhận được tin nhắn của bạn, thấy đỡ căng thẳng hẳn luôn đó.',
+  'Chiều tan làm mình định ghé phố dạo một vòng. Có mẫu công sở nào mới về nhắn mình biết với nha!'
+ ],
+ bao_ngoc:[
+  'Quán mình hôm nay vừa rang mẻ hạt mới thơm lắm! Khi nào rảnh ghé qua mình pha tặng một ly nhé.',
+  'Nhớ ăn uống giữ sức nha cô chủ tiệm. Khách bên quán mình dạo này hay nhắc tới An Nhiên Boutique lắm.'
+ ],
+ tu_linh:[
+  'Mình đang phác thảo vài mẫu váy mới thì thấy tin nhắn của bạn. Hôm nào gặp mình cho xem bản vẽ thử nhé!',
+  'Cảm ơn bạn đã nhớ tới mình! Mùa này chất liệu lụa và linen đang lên ngôi, tiệm bạn nhập thêm sẽ chạy lắm.'
+ ],
+ thanh_phong:[
+  'Vừa đi săn ảnh phố về xong. Khi nào bạn muốn chụp lookbook cho tiệm cứ nhắn mình một tiếng nha!',
+  'Nhắn tin thế này làm mình có thêm cảm hứng rồi đó. Hẹn gặp bạn ở Studio hoặc Công viên nhé.'
+ ],
+ hoang_nam:[
+  'Cảm ơn lời hỏi thăm tinh tế của bạn. Hôm nay công việc khá bận nhưng nghe tin từ bạn thấy rất dễ chịu.',
+  'Chúc An Nhiên Boutique một ngày kinh doanh thuận lợi. Tối rảnh nếu tiện mình cùng thưởng trà nói chuyện thêm nhé.'
+ ],
+ gia_huy:[
+  'Mình đang vẽ bản phối cảnh thì thấy tin nhắn của bạn. Nếu cần góp ý ánh sáng hay góc trưng bày tiệm cứ bảo mình nhé.',
+  'Cảm ơn bạn đã hỏi thăm! Hôm nào rảnh mình rất muốn mời bạn ghé quán cà phê trò chuyện về gu thẩm mỹ.'
+ ],
+ minh_khoi:[
+  'Vừa chuẩn bị xong nguyên liệu cho bếp tối thì nhận tin của bạn! Nhớ đừng bỏ bữa khi tiệm đông khách nha.',
+  'Nghe bạn hỏi thăm là thấy vui rồi. Hôm nào tan ca mệt cứ ghé nhà hàng ven sông mình làm món ngon đãi bạn!'
+ ]
+};
+const CITY_LOC_LABELS={
+ park:'Công viên',
+ cafe:'Quán cà phê',
+ salon:'Salon',
+ market:'Chợ đầu mối',
+ mall:'Trung tâm thương mại',
+ studio:'Studio chụp ảnh',
+ gala:'Hội trường thời trang',
+ resort:'Khu nghỉ dưỡng ven sông',
+ home:'Nhà riêng'
+};
+window.PhoneContactsBridge={
+ getContacts:()=>{
+  const L=ensureCityNpcState(state);
+  return CITY_NPCS.map(n=>{
+   const rel=state.cityNpcRel[n.id]||0;
+   const met=state.npcMet.includes(n.id)||rel>0;
+   const curLocId=getNpcCurrentLocation(n,state.shopMinutes);
+   const mem=state.npcMemory[n.name]||null;
+   return {
+    id:n.id,name:n.name,gender:n.gender,age:n.age,job:n.job,favStyle:n.favStyle,
+    personality:n.personality,hobbies:n.hobbies||[],favGifts:n.favGifts||[],
+    favPlace:n.favPlace||'',bio:n.bio,perk:n.perk,accent:n.accent,
+    portrait:n.portrait,portraitReal:n.portraitReal||n.portrait,
+    romanceable:!!n.romanceable,schedule:n.schedule||{},
+    phoneNumber:NPC_PHONE_NUMBERS[n.id]||'0909 · 123 · 456',
+    rel,hearts:Math.min(5,Math.floor(rel/20)),met,
+    talkedToday:(L.cityNpcTalked||[]).includes(n.id),
+    textedToday:(L.npcTextedToday||[]).includes(n.id),
+    giftedToday:ensureRomanceState(state).giftedToday.includes(n.id),
+    datedToday:!!ensureRomanceState(state).datedToday,
+    datesCount:ensureRomanceState(state).datesCount[n.id]||0,
+    stage:getRomanceStage(n.id),
+    canDate:canDateNpc(n.id),
+    canConfess:canConfessNpc(n.id),
+    canPropose:canProposeNpc(n.id),
+    isPartner:ensureRomanceState(state).partnerId===n.id,
+    isSpouse:ensureRomanceState(state).spouseId===n.id,
+    weddingDay:ensureRomanceState(state).spouseId===n.id?ensureRomanceState(state).weddingDay:null,
+    curLocId,curLocName:CITY_LOC_LABELS[curLocId]||'Thành phố',
+    memory:mem
+   };
+  });
+ },
+ sendQuickMessage:(npcId)=>{
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false,msg:'Không tìm thấy liên hệ.'};
+  const L=ensureCityNpcState(state);
+  if(!state.npcMet.includes(npc.id)&&(state.cityNpcRel[npc.id]||0)<=0){
+   return {ok:false,msg:'Hãy gặp trực tiếp '+npc.name+' trước để lưu số điện thoại nhé.'};
+  }
+  if(L.npcTextedToday.includes(npc.id)){
+   return {ok:false,already:true,msg:'Hôm nay bạn đã nhắn tin hỏi thăm '+npc.name+' rồi.'};
+  }
+  L.npcTextedToday.push(npc.id);
+  markNpcMet(npc.id);
+  state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+3);
+  L.mood=Math.min(100,(L.mood||75)+2);
+  const pool=NPC_PHONE_REPLIES[npc.id]||['Cảm ơn bạn đã nhắn tin hỏi thăm! Hẹn sớm gặp lại nhé.'];
+  const Rnow=ensureRomanceState(state);
+  const reply=(Rnow.spouseId===npc.id&&SPOUSE_DAILY_REPLIES[npc.id])?SPOUSE_DAILY_REPLIES[npc.id]:((Rnow.partnerId===npc.id&&PARTNER_DAILY_REPLIES[npc.id])?PARTNER_DAILY_REPLIES[npc.id]:pool[(state.day+npc.id.length)%pool.length]);
+  sfx('heart');save();renderTop();
+  return {ok:true,reply,rel:state.cityNpcRel[npc.id],hearts:Math.min(5,Math.floor(state.cityNpcRel[npc.id]/20))};
+ },
+ goMeetContact:(npcId)=>{
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return false;
+  const locId=getNpcCurrentLocation(npc,state.shopMinutes);
+  if(locId==='home'){
+   toast(npc.name+' hiện đang nghỉ ngơi tại nhà riêng. Hãy quay lại vào khung giờ khác nhé!');
+   return false;
+  }
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  lifeTab='map';
+  setTab('life');
+  setTimeout(()=>{
+   if(window.IsoCityScene&&typeof window.IsoCityScene.open==='function'){
+    window.IsoCityScene.open(locId);
+   }
+  },80);
+  return true;
+ },
+ openFullProfile:(npcId)=>{
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  openNpcProfileModal(npcId);
+ },
+ openGift:(npcId)=>{
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  openNpcGiftModal(npcId);
+ },
+ openDate:(npcId)=>{
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  openRomanceDateModal(npcId);
+ },
+ openConfess:(npcId)=>{
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  openConfessionModal(npcId);
+ },
+ openPropose:(npcId)=>{
+  if(window.AnPhone&&typeof window.AnPhone.close==='function')window.AnPhone.close();
+  openProposalModal(npcId);
+ }
+};
+
 window.HomeBridge={
  getState:()=>state,
  getLife:()=>ensureLifeState(state),
@@ -5787,11 +6676,27 @@ window.HomeBridge={
  },
  getCityNpcs:()=>{
   ensureCityNpcState(state);
-  return CITY_NPCS.map(n=>({id:n.id,name:n.name,job:n.job,favStyle:n.favStyle,accent:n.accent,bio:n.bio,rel:state.cityNpcRel[n.id]||0}));
+  return CITY_NPCS.map(n=>({id:n.id,name:n.name,gender:n.gender,age:n.age,job:n.job,favStyle:n.favStyle,personality:n.personality,hobbies:n.hobbies,favGifts:n.favGifts,favPlace:n.favPlace,portrait:n.portrait,portraitReal:n.portraitReal,romanceable:!!n.romanceable,accent:n.accent,bio:n.bio,schedule:n.schedule,rel:state.cityNpcRel[n.id]||0}));
  },
  getCityNpcRel:id=>{
   ensureCityNpcState(state);
   return state.cityNpcRel[id]||0;
+ },
+ getSpouseId:()=>{
+  const R=ensureRomanceState(state);
+  return R.spouseId||null;
+ },
+ getRomanceInfo:()=>{
+  return ensureRomanceState(state);
+ },
+ grantSpouseShopBonus:()=>{
+  const R=ensureRomanceState(state);
+  if(R.spouseHelpDay===state.day)return false;
+  R.spouseHelpDay=state.day;
+  state.nextDayBonusVisitors=(state.nextDayBonusVisitors||0)+1;
+  state.rep=(state.rep||0)+3;
+  save();renderTop();
+  return true;
  },
  addCityNpcRel:(id,delta)=>{
   ensureCityNpcState(state);
@@ -5822,6 +6727,803 @@ window.HomeBridge={
  }
 };
 window.anNhien={get state(){return JSON.parse(JSON.stringify(state))},get phase(){return state.phase}};render();ensurePatienceLoop();save();Fitting.preloadIds(['base_body','default_bob',...Fitting.wearing(state.outfit),...state.display]).catch(()=>{});if(!state.nameSet)openNameModal(true);else if(!state.storySeen)openStoryOverlay('intro');else checkDailyStoryTrigger();
+window.CafeBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ getTomorrowTrend:()=>curTrend(state.day+1),
+ hasTrendPeekedToday:()=>!!ensureLifeState(state).trendPeekDone,
+ hasRestedAtCafeToday:()=>ensureLifeState(state).cafeRestDay===state.day,
+ hasSatWithNpcToday:id=>{
+  const L=ensureLifeState(state);
+  return Array.isArray(L.cafeSatToday)&&L.cafeSatToday.includes(id);
+ },
+ getCafeNpcs:()=>{
+  ensureCityNpcState(state);
+  const R=ensureRomanceState(state);
+  ensureShopClockState(state);
+  const slot=getLifePeriod(state.shopMinutes||DAY_START_MIN).id;
+  const present=[];
+  const bao=CITY_NPCS.find(x=>x.id==='bao_ngoc');
+  if(bao)present.push(bao);
+  CITY_NPCS.forEach(n=>{
+   if(n.id==='bao_ngoc')return;
+   if(n.schedule&&n.schedule[slot]==='cafe')present.push(n);
+  });
+  if(present.length<3){
+   const rot=CITY_NPCS.filter(n=>!present.some(p=>p.id===n.id));
+   const start=(state.day+(slot==='morning'?0:slot==='noon'?1:slot==='afternoon'?2:3))%rot.length;
+   for(let i=0;i<rot.length&&present.length<3;i++){
+    present.push(rot[(start+i)%rot.length]);
+   }
+  }
+  return present.map(n=>{
+   const st=getRomanceStage(n.id);
+   return {
+    id:n.id,name:n.name,job:n.job,portrait:n.portrait,portraitReal:n.portraitReal,
+    rel:state.cityNpcRel[n.id]||0,stageLabel:st.label,
+    canDate:canDateNpc(n.id),isSpouse:R.spouseId===n.id
+   };
+  });
+ },
+ orderCafeItem:item=>{
+  const L=ensureLifeState(state);
+  const reserve=shopRent();
+  if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=item.cost;state.spent+=item.cost;
+  L.energy=Math.min(100,(L.energy||70)+item.energy);
+  L.mood=Math.min(100,(L.mood||70)+item.mood);
+  advanceCityClock(item.mins||15);
+  markNpcMet('bao_ngoc');
+  state.cityNpcRel.bao_ngoc=Math.min(100,(state.cityNpcRel.bao_ngoc||0)+2);
+  sfx('buy');save();renderTop();
+  toast('Thưởng thức '+item.name+' (+'+item.energy+' NL, +'+item.mood+' TT).');
+  return {ok:true};
+ },
+ restAtCafeTable:()=>{
+  const L=ensureLifeState(state);
+  if(L.cafeRestDay===state.day){toast('Hôm nay bạn đã ngồi nghỉ tại quán rồi.');return {ok:false};}
+  L.cafeRestDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+8);
+  L.mood=Math.min(100,(L.mood||70)+6);
+  advanceCityClock(15);
+  sfx('tap');save();renderTop();
+  toast('Ngồi nghỉ tại bàn cà phê (+8 NL, +6 TT).');
+  return {ok:true};
+ },
+ readCafeMagazine:()=>{
+  const L=ensureLifeState(state);
+  if(L.trendPeekDone){toast('Hôm nay bạn đã xem tin xu hướng ngày mai rồi.');return {ok:false};}
+  L.trendPeekDone=true;
+  advanceCityClock(15);
+  addSkillXp(10);
+  const nextTr=curTrend(state.day+1);
+  sfx('heart');save();renderTop();
+  toast('Đọc tạp chí (+10 XP)! Ngày mai khách sẽ chuộng '+nextTr.style+'.');
+  return {ok:true};
+ },
+ sitWithNpcInCafe:npcId=>{
+  const L=ensureLifeState(state);
+  if(!Array.isArray(L.cafeSatToday))L.cafeSatToday=[];
+  if(L.cafeSatToday.includes(npcId)){toast('Hôm nay bạn đã ngồi uống cà phê cùng người này rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false};
+  L.cafeSatToday.push(npcId);
+  markNpcMet(npcId);
+  state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
+  L.mood=Math.min(100,(L.mood||70)+8);
+  advanceCityClock(20);
+  bumpQuest('social',1);
+  sfx('heart');save();renderTop();
+  toast('Ngồi trò chuyện uống cà phê cùng '+npc.name+' (+6 thân thiết, +8 TT).');
+  return {ok:true};
+ },
+ openProfile:id=>{if(window.Cafe25D)window.Cafe25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Cafe25D)window.Cafe25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Cafe25D)window.Cafe25D.close(true);openRomanceDateModal(id);},
+ openHome:()=>{if(window.Home25D&&window.Home25D.open)window.Home25D.open();},
+ render:()=>render()
+};
+
+window.ParkBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasParkWalkedToday:()=>!!ensureLifeState(state).cityUsedToday.park,
+ hasRestedAtParkToday:()=>ensureLifeState(state).parkRestDay===state.day,
+ hasFortuneDoneToday:()=>!!ensureDailyActivities(state).fortune.done,
+ hasWalkedWithNpcToday:id=>{
+  const L=ensureLifeState(state);
+  return Array.isArray(L.parkWalkedNpcsToday)&&L.parkWalkedNpcsToday.includes(id);
+ },
+ getParkNpcs:()=>{
+  ensureCityNpcState(state);
+  const R=ensureRomanceState(state);
+  ensureShopClockState(state);
+  const slot=getLifePeriod(state.shopMinutes||DAY_START_MIN).id;
+  const present=[];
+  CITY_NPCS.forEach(n=>{
+   if(n.schedule&&n.schedule[slot]==='park')present.push(n);
+  });
+  if(present.length<3){
+   const rot=CITY_NPCS.filter(n=>!present.some(p=>p.id===n.id));
+   const start=(state.day+2+(slot==='morning'?0:slot==='noon'?1:slot==='afternoon'?2:3))%rot.length;
+   for(let i=0;i<rot.length&&present.length<3;i++){
+    present.push(rot[(start+i)%rot.length]);
+   }
+  }
+  return present.map(n=>{
+   const st=getRomanceStage(n.id);
+   return {
+    id:n.id,name:n.name,job:n.job,portrait:n.portrait,portraitReal:n.portraitReal,
+    rel:state.cityNpcRel[n.id]||0,stageLabel:st.label,
+    canDate:canDateNpc(n.id),isSpouse:R.spouseId===n.id
+   };
+  });
+ },
+ doParkWalk:()=>{
+  const L=ensureLifeState(state);
+  if(L.cityUsedToday.park){toast('Hôm nay bạn đã dạo công viên rồi.');return {ok:false};}
+  L.cityUsedToday.park=true;
+  L.mood=Math.min(100,(L.mood||70)+14);
+  state.rep=(state.rep||0)+1;
+  advanceCityClock(25);
+  bumpQuest('relax',1);
+  sfx('heart');save();renderTop();
+  toast('Dạo bộ quanh đài phun nước công viên (+14 TT, +1 Danh tiếng).');
+  return {ok:true};
+ },
+ restAtParkBench:()=>{
+  const L=ensureLifeState(state);
+  if(L.parkRestDay===state.day){toast('Hôm nay bạn đã ngồi nghỉ tại công viên rồi.');return {ok:false};}
+  L.parkRestDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+10);
+  L.mood=Math.min(100,(L.mood||70)+8);
+  advanceCityClock(15);
+  sfx('tap');save();renderTop();
+  toast('Ngồi nghỉ hóng gió dưới tán cây (+10 NL, +8 TT).');
+  return {ok:true};
+ },
+ openFortune:()=>{
+  if(window.Park25D)window.Park25D.close(true);
+  openDailyActivityModal('fortune');
+ },
+ walkWithNpcInPark:npcId=>{
+  const L=ensureLifeState(state);
+  if(!Array.isArray(L.parkWalkedNpcsToday))L.parkWalkedNpcsToday=[];
+  if(L.parkWalkedNpcsToday.includes(npcId)){toast('Hôm nay bạn đã tản bộ cùng người này rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false};
+  L.parkWalkedNpcsToday.push(npcId);
+  markNpcMet(npcId);
+  state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
+  L.mood=Math.min(100,(L.mood||70)+8);
+  advanceCityClock(20);
+  bumpQuest('social',1);
+  sfx('heart');save();renderTop();
+  toast('Tản bộ trò chuyện cùng '+npc.name+' (+6 thân thiết, +8 TT).');
+  return {ok:true};
+ },
+ openProfile:id=>{if(window.Park25D)window.Park25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Park25D)window.Park25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Park25D)window.Park25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+window.RestaurantBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasWineTastedToday:()=>ensureLifeState(state).restWineDay===state.day,
+ hasPianoListenedToday:()=>ensureLifeState(state).restPianoDay===state.day,
+ hasRestedAtRestToday:()=>ensureLifeState(state).restTableDay===state.day,
+ hasDinedWithNpcToday:id=>{
+  const L=ensureLifeState(state);
+  return Array.isArray(L.restDinedToday)&&L.restDinedToday.includes(id);
+ },
+ getRestaurantNpcs:()=>{
+  ensureCityNpcState(state);
+  const R=ensureRomanceState(state);
+  ensureShopClockState(state);
+  const slot=getLifePeriod(state.shopMinutes||DAY_START_MIN).id;
+  const present=[];
+  const mk=CITY_NPCS.find(x=>x.id==='minh_khoi');
+  if(mk)present.push(mk);
+  CITY_NPCS.forEach(n=>{
+   if(n.id==='minh_khoi')return;
+   if(n.schedule&&n.schedule[slot]==='resort')present.push(n);
+  });
+  if(present.length<3){
+   const rot=CITY_NPCS.filter(n=>!present.some(p=>p.id===n.id));
+   const start=(state.day+4+(slot==='morning'?0:slot==='noon'?1:slot==='afternoon'?2:3))%rot.length;
+   for(let i=0;i<rot.length&&present.length<3;i++){
+    present.push(rot[(start+i)%rot.length]);
+   }
+  }
+  return present.map(n=>{
+   const st=getRomanceStage(n.id);
+   return {
+    id:n.id,name:n.name,job:n.job,portrait:n.portrait,portraitReal:n.portraitReal,
+    rel:state.cityNpcRel[n.id]||0,stageLabel:st.label,
+    canDate:canDateNpc(n.id),isSpouse:R.spouseId===n.id
+   };
+  });
+ },
+ orderRestaurantDish:item=>{
+  const L=ensureLifeState(state);
+  const reserve=shopRent();
+  if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=item.cost;state.spent+=item.cost;
+  L.energy=Math.min(100,(L.energy||70)+item.energy);
+  L.mood=Math.min(100,(L.mood||70)+item.mood);
+  advanceCityClock(item.mins||20);
+  markNpcMet('minh_khoi');
+  state.cityNpcRel.minh_khoi=Math.min(100,(state.cityNpcRel.minh_khoi||0)+3);
+  sfx('buy');save();renderTop();
+  toast('Thưởng thức '+item.name+' (+'+item.energy+' NL, +'+item.mood+' TT, +3 thân thiết Minh Khôi).');
+  return {ok:true};
+ },
+ tasteWineAtRest:()=>{
+  const L=ensureLifeState(state);
+  if(L.restWineDay===state.day){toast('Hôm nay bạn đã nếm rượu kết giao rồi.');return {ok:false};}
+  const reserve=shopRent();
+  if(60>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=60;state.spent+=60;
+  L.restWineDay=state.day;
+  state.rep=(state.rep||0)+2;
+  L.mood=Math.min(100,(L.mood||70)+10);
+  advanceCityClock(20);
+  sfx('buy');save();renderTop();
+  toast('Nếm rượu kết giao đối tác tại Nhà hàng (+2 Danh tiếng, +10 TT).');
+  return {ok:true};
+ },
+ listenPianoAtRest:()=>{
+  const L=ensureLifeState(state);
+  if(L.restPianoDay===state.day){toast('Hôm nay bạn đã thưởng thức nhạc dương cầm rồi.');return {ok:false};}
+  L.restPianoDay=state.day;
+  L.mood=Math.min(100,(L.mood||70)+12);
+  addSkillXp(8);
+  advanceCityClock(15);
+  sfx('heart');save();renderTop();
+  toast('Thưởng thức giai điệu dương cầm cổ điển (+12 TT, +8 XP kỹ năng).');
+  return {ok:true};
+ },
+ restAtRestTable:()=>{
+  const L=ensureLifeState(state);
+  if(L.restTableDay===state.day){toast('Hôm nay bạn đã nghỉ chân tại bàn nến rồi.');return {ok:false};}
+  L.restTableDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+10);
+  L.mood=Math.min(100,(L.mood||70)+10);
+  advanceCityClock(15);
+  sfx('tap');save();renderTop();
+  toast('Thư giãn bên ánh nến tại Nhà hàng Minh Khôi (+10 NL, +10 TT).');
+  return {ok:true};
+ },
+ dineWithNpcInRest:npcId=>{
+  const L=ensureLifeState(state);
+  if(!Array.isArray(L.restDinedToday))L.restDinedToday=[];
+  if(L.restDinedToday.includes(npcId)){toast('Hôm nay bạn đã dùng bữa cùng người này rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false};
+  L.restDinedToday.push(npcId);
+  markNpcMet(npcId);
+  state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+8);
+  L.mood=Math.min(100,(L.mood||70)+10);
+  advanceCityClock(25);
+  bumpQuest('social',1);
+  sfx('heart');save();renderTop();
+  toast('Dùng bữa trò chuyện cùng '+npc.name+' (+8 thân thiết, +10 TT).');
+  return {ok:true};
+ },
+ openProfile:id=>{if(window.Restaurant25D)window.Restaurant25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Restaurant25D)window.Restaurant25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Restaurant25D)window.Restaurant25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+window.MallBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasMallStudiedToday:()=>!!ensureLifeState(state).cityUsedToday.mall,
+ hasBlindBoxDoneToday:()=>!!ensureDailyActivities(state).blindBox.done,
+ hasRestedAtMallToday:()=>ensureLifeState(state).mallRestDay===state.day,
+ hasShoppedWithNpcToday:id=>{
+  const L=ensureLifeState(state);
+  return Array.isArray(L.mallShoppedToday)&&L.mallShoppedToday.includes(id);
+ },
+ getMallNpcs:()=>{
+  ensureCityNpcState(state);
+  const R=ensureRomanceState(state);
+  ensureShopClockState(state);
+  const slot=getLifePeriod(state.shopMinutes||DAY_START_MIN).id;
+  const present=[];
+  CITY_NPCS.forEach(n=>{
+   if(n.schedule&&n.schedule[slot]==='mall')present.push(n);
+  });
+  if(present.length<3){
+   const rot=CITY_NPCS.filter(n=>!present.some(p=>p.id===n.id));
+   const start=(state.day+1+(slot==='morning'?0:slot==='noon'?1:slot==='afternoon'?2:3))%rot.length;
+   for(let i=0;i<rot.length&&present.length<3;i++)present.push(rot[(start+i)%rot.length]);
+  }
+  return present.map(n=>{
+   const st=getRomanceStage(n.id);
+   return {
+    id:n.id,name:n.name,job:n.job,portrait:n.portrait,portraitReal:n.portraitReal,
+    rel:state.cityNpcRel[n.id]||0,stageLabel:st.label,
+    canDate:canDateNpc(n.id),isSpouse:R.spouseId===n.id
+   };
+  });
+ },
+ doMallStudy:()=>{
+  const L=ensureLifeState(state);
+  if(L.cityUsedToday.mall){toast('Hôm nay bạn đã khảo sát thương hiệu tại TTTM rồi.');return {ok:false};}
+  if((L.energy||0)<15){sfx('error');toast('Cần ít nhất 15 năng lượng để khảo sát TTTM.');return {ok:false};}
+  L.cityUsedToday.mall=true;
+  L.energy=Math.max(0,(L.energy||70)-15);
+  state.rep=(state.rep||0)+2;
+  addSkillXp(18);
+  advanceCityClock(45);
+  bumpQuest('study',1);
+  sfx('heart');save();renderTop();
+  toast('Khảo sát các gian hàng thời trang tại TTTM (+2 Danh tiếng, +18 XP).');
+  return {ok:true};
+ },
+ buyMallGood:item=>{
+  const L=ensureLifeState(state);
+  const reserve=shopRent();
+  if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=item.cost;state.spent+=item.cost;
+  L.mood=Math.min(100,(L.mood||70)+(item.mood||10));
+  if(item.rep)state.rep=(state.rep||0)+item.rep;
+  if(item.xp)addSkillXp(item.xp);
+  advanceCityClock(item.mins||15);
+  sfx('buy');save();renderTop();
+  toast('Mua sắm '+item.name+' tại TTTM (+'+item.mood+' TT'+(item.rep?', +'+item.rep+' DT':'')+(item.xp?', +'+item.xp+' XP':'')+').');
+  return {ok:true};
+ },
+ restAtMallLounge:()=>{
+  const L=ensureLifeState(state);
+  if(L.mallRestDay===state.day){toast('Hôm nay bạn đã nghỉ chân tại sảnh TTTM rồi.');return {ok:false};}
+  L.mallRestDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+10);
+  L.mood=Math.min(100,(L.mood||70)+6);
+  advanceCityClock(15);
+  sfx('tap');save();renderTop();
+  toast('Nghỉ chân tại sảnh điều hòa TTTM (+10 NL, +6 TT).');
+  return {ok:true};
+ },
+ shopWithNpcInMall:npcId=>{
+  const L=ensureLifeState(state);
+  if(!Array.isArray(L.mallShoppedToday))L.mallShoppedToday=[];
+  if(L.mallShoppedToday.includes(npcId)){toast('Hôm nay bạn đã đi mua sắm cùng người này rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false};
+  L.mallShoppedToday.push(npcId);
+  markNpcMet(npcId);
+  state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
+  L.mood=Math.min(100,(L.mood||70)+8);
+  advanceCityClock(20);
+  bumpQuest('social',1);
+  sfx('heart');save();renderTop();
+  toast('Dạo mua sắm trò chuyện cùng '+npc.name+' (+6 thân thiết, +8 TT).');
+  return {ok:true};
+ },
+ openBlindBox:()=>{if(window.Mall25D)window.Mall25D.close(true);openDailyActivityModal('blindbox');},
+ openPersonalShop:()=>{if(window.Mall25D)window.Mall25D.close(true);lifeTab='shop';setTab('life');},
+ openProfile:id=>{if(window.Mall25D)window.Mall25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Mall25D)window.Mall25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Mall25D)window.Mall25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+window.SalonBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasSalonGlowToday:()=>!!ensureLifeState(state).salonGlowToday,
+ hasShampooedToday:()=>ensureLifeState(state).salonShampooDay===state.day,
+ hasSkincaredToday:()=>ensureLifeState(state).salonSkinDay===state.day,
+ hasReadSalonMagToday:()=>ensureLifeState(state).salonMagDay===state.day,
+ hasChattedAtSalonToday:id=>{
+  const L=ensureLifeState(state);
+  return Array.isArray(L.salonChattedToday)&&L.salonChattedToday.includes(id);
+ },
+ getSalonNpcs:()=>{
+  ensureCityNpcState(state);
+  const R=ensureRomanceState(state);
+  ensureShopClockState(state);
+  const slot=getLifePeriod(state.shopMinutes||DAY_START_MIN).id;
+  const present=[];
+  CITY_NPCS.forEach(n=>{
+   if(n.schedule&&n.schedule[slot]==='salon')present.push(n);
+  });
+  if(present.length<3){
+   const rot=CITY_NPCS.filter(n=>!present.some(p=>p.id===n.id));
+   const start=(state.day+3+(slot==='morning'?0:slot==='noon'?1:slot==='afternoon'?2:3))%rot.length;
+   for(let i=0;i<rot.length&&present.length<3;i++)present.push(rot[(start+i)%rot.length]);
+  }
+  return present.map(n=>{
+   const st=getRomanceStage(n.id);
+   return {
+    id:n.id,name:n.name,job:n.job,portrait:n.portrait,portraitReal:n.portraitReal,
+    rel:state.cityNpcRel[n.id]||0,stageLabel:st.label,
+    canDate:canDateNpc(n.id),isSpouse:R.spouseId===n.id
+   };
+  });
+ },
+ doQuickStyling:()=>{
+  const L=ensureLifeState(state);
+  if(L.salonGlowToday){toast('Hôm nay bạn đã kích hoạt hiệu ứng Diện mạo rạng rỡ rồi.');return {ok:false};}
+  const reserve=shopRent();
+  if(60>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=60;state.spent+=60;
+  L.salonGlowToday=true;
+  L.mood=Math.min(100,(L.mood||70)+15);
+  state.rep=(state.rep||0)+2;
+  advanceCityClock(30);
+  sfx('heart');save();renderTop();
+  toast('Tạo kiểu tóc & trang điểm hoàn tất! +15 TT, +2 DT & +8% ngân sách khách hôm nay.');
+  return {ok:true};
+ },
+ doShampoo:()=>{
+  const L=ensureLifeState(state);
+  if(L.salonShampooDay===state.day){toast('Hôm nay bạn đã gội đầu dưỡng sinh rồi.');return {ok:false};}
+  const reserve=shopRent();
+  if(45>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=45;state.spent+=45;
+  L.salonShampooDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+18);
+  L.mood=Math.min(100,(L.mood||70)+14);
+  advanceCityClock(25);
+  sfx('buy');save();renderTop();
+  toast('Gội đầu dưỡng sinh thư giãn (+18 NL, +14 TT).');
+  return {ok:true};
+ },
+ doSkincare:()=>{
+  const L=ensureLifeState(state);
+  if(L.salonSkinDay===state.day){toast('Hôm nay bạn đã chăm sóc da tại Salon rồi.');return {ok:false};}
+  const reserve=shopRent();
+  if(55>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
+  state.cash-=55;state.spent+=55;
+  L.salonSkinDay=state.day;
+  L.mood=Math.min(100,(L.mood||70)+12);
+  state.rep=(state.rep||0)+1;
+  advanceCityClock(20);
+  sfx('buy');save();renderTop();
+  toast('Đắp mặt nạ tinh chất dưỡng ẩm (+12 TT, +1 Danh tiếng).');
+  return {ok:true};
+ },
+ readSalonCatalogue:()=>{
+  const L=ensureLifeState(state);
+  if(L.salonMagDay===state.day){toast('Hôm nay bạn đã xem catalogue tóc rồi.');return {ok:false};}
+  L.salonMagDay=state.day;
+  L.energy=Math.min(100,(L.energy||70)+8);
+  addSkillXp(8);
+  advanceCityClock(15);
+  sfx('tap');save();renderTop();
+  toast('Đọc catalogue kiểu tóc mới (+8 NL, +8 XP kỹ năng).');
+  return {ok:true};
+ },
+ chatWithNpcInSalon:npcId=>{
+  const L=ensureLifeState(state);
+  if(!Array.isArray(L.salonChattedToday))L.salonChattedToday=[];
+  if(L.salonChattedToday.includes(npcId)){toast('Hôm nay bạn đã trò chuyện cùng người này tại Salon rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return {ok:false};
+  L.salonChattedToday.push(npcId);
+  markNpcMet(npcId);
+  state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
+  L.mood=Math.min(100,(L.mood||70)+8);
+  advanceCityClock(20);
+  bumpQuest('social',1);
+  sfx('heart');save();renderTop();
+  toast('Trò chuyện làm đẹp cùng '+npc.name+' (+6 thân thiết, +8 TT).');
+  return {ok:true};
+ },
+ openFullSalonModal:()=>{if(window.Salon25D)window.Salon25D.close(true);openBeautySalonModal();},
+ openProfile:id=>{if(window.Salon25D)window.Salon25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Salon25D)window.Salon25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Salon25D)window.Salon25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+window.ResortBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasCheckedInToday:()=>!!ensureLifeState(state).cityUsedToday.resort,
+ hasSwamToday:()=>ensureLifeState(state).resortSwimDay===state.day,
+ hasPhotographedToday:()=>ensureLifeState(state).resortPhotoDay===state.day,
+ hasChattedAtResortToday:id=>{
+  const L=ensureLifeState(state);
+  if(L.resortChatDay!==state.day){L.resortChatDay=state.day;L.resortChattedIds=[];}
+  return (L.resortChattedIds||[]).includes(id);
+ },
+ getPresentNpcs:()=>{
+  ensureCityNpcState(state);
+  ensureShopClockState(state);
+  const lp=getLifePeriod(state.shopMinutes||DAY_START_MIN);
+  const slot=lp.id;
+  const matched=CITY_NPCS.filter(n=>n.schedule&&['resort','restaurant','plaza'].includes(n.schedule[slot]));
+  const pool=matched.length?matched:CITY_NPCS.slice(0,3);
+  return pool.slice(0,4).map(n=>{
+   const rel=state.cityNpcRel[n.id]||0;
+   const st=getRomanceStage(n.id);
+   return {id:n.id,name:n.name,role:n.job||'',portrait:n.portrait,rel,stageLabel:st?st.label:'Quen biết',canDate:canDateNpc(n.id)};
+  });
+ },
+ checkInResort:()=>{
+  const L=ensureLifeState(state);
+  if(L.cityUsedToday.resort){toast('Bạn đã nhận phòng nghỉ dưỡng VIP hôm nay rồi.');return {ok:false};}
+  if(state.cash<300){sfx('error');toast('Cần '+fmt(300)+' để nhận phòng nghỉ dưỡng VIP.');return {ok:false};}
+  state.cash-=300;state.spent+=300;
+  L.cityUsedToday.resort=true;
+  L.energy=Math.min(100,L.energy+70);
+  L.mood=Math.min(100,L.mood+45);
+  state.rep=Math.min(100,(state.rep||0)+3);
+  advanceCityClock(90);
+  sfx('heart');save();render();
+  toast('Nhận phòng nghỉ dưỡng ven sông VIP thành công (+70 NL, +45 TT, +3 DT).');
+  return {ok:true};
+ },
+ swimPool:()=>{
+  const L=ensureLifeState(state);
+  if(L.resortSwimDay===state.day){toast('Bạn đã bơi thư giãn hôm nay rồi.');return {ok:false};}
+  const cost=L.cityUsedToday.resort?0:80;
+  if(cost>0&&state.cash<cost){sfx('error');toast('Cần '+fmt(cost)+' cho vé hồ bơi vô cực.');return {ok:false};}
+  if(cost>0){state.cash-=cost;state.spent+=cost;}
+  L.resortSwimDay=state.day;
+  L.energy=Math.min(100,L.energy+35);
+  L.mood=Math.min(100,L.mood+24);
+  advanceCityClock(45);
+  sfx('heart');save();render();
+  toast('Bơi lội bên hồ bơi vô cực thật sảng khoái (+35 NL, +24 TT).');
+  return {ok:true};
+ },
+ takeResortPhoto:()=>{
+  const L=ensureLifeState(state);
+  if(L.resortPhotoDay===state.day){toast('Bạn đã chụp ảnh check-in nghỉ dưỡng hôm nay rồi.');return {ok:false};}
+  if(state.cash<25){sfx('error');toast('Cần '+fmt(25)+' cho gói chụp ảnh check-in.');return {ok:false};}
+  state.cash-=25;state.spent+=25;
+  L.resortPhotoDay=state.day;
+  L.mood=Math.min(100,L.mood+14);
+  state.rep=Math.min(100,(state.rep||0)+2);
+  addSkillXp('style',15);
+  advanceCityClock(30);
+  sfx('level');save();render();
+  toast('Bộ ảnh check-in ven sông tuyệt đẹp (+2 DT, +15 XP Phong cách, +14 TT).');
+  return {ok:true};
+ },
+ orderDrink:item=>{
+  const L=ensureLifeState(state);
+  if(state.cash<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để gọi '+item.name+'.');return {ok:false};}
+  state.cash-=item.price;state.spent+=item.price;
+  L.energy=Math.min(100,L.energy+item.energy);
+  L.mood=Math.min(100,L.mood+item.mood);
+  advanceCityClock(20);
+  sfx('buy');save();render();
+  toast('Thưởng thức '+item.name+' bên bờ sông (+'+item.energy+' NL, +'+item.mood+' TT).');
+  return {ok:true};
+ },
+ chatWithNpc:id=>{
+  const L=ensureLifeState(state);
+  if(L.resortChatDay!==state.day){L.resortChatDay=state.day;L.resortChattedIds=[];}
+  if(L.resortChattedIds.includes(id)){toast('Bạn đã trò chuyện cùng người này tại khu nghỉ dưỡng hôm nay.');return {ok:false};}
+  const npc=CITY_NPCS.find(n=>n.id===id);
+  if(!npc)return {ok:false};
+  ensureCityNpcState(state);
+  L.resortChattedIds.push(id);
+  markNpcMet(id);
+  state.cityNpcRel[id]=Math.min(100,(state.cityNpcRel[id]||0)+8);
+  L.mood=Math.min(100,L.mood+10);
+  bumpQuest('social',1);
+  advanceCityClock(25);
+  sfx('heart');save();render();
+  toast('Trò chuyện thư giãn bên hồ bơi cùng '+npc.name+' (+8 thân thiết, +10 TT).');
+  return {ok:true};
+ },
+ openProfile:id=>{if(window.Resort25D)window.Resort25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.Resort25D)window.Resort25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.Resort25D)window.Resort25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+window.NightMarketBridge={
+ getCash:()=>state.cash,
+ fmt,
+ getLife:()=>ensureLifeState(state),
+ getClock:()=>{
+  ensureShopClockState(state);
+  const mins=state.shopMinutes||DAY_START_MIN;
+  const lp=getLifePeriod(mins);
+  return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
+ },
+ hasHaggledFabricToday:()=>ensureLifeState(state).nmFabricDay===state.day,
+ hasHaggledCraftToday:()=>ensureLifeState(state).nmCraftDay===state.day,
+ hasStrolledLanternsToday:()=>ensureLifeState(state).nmLanternDay===state.day,
+ hasChattedAtMarketToday:id=>{
+  const L=ensureLifeState(state);
+  if(L.nmChatDay!==state.day){L.nmChatDay=state.day;L.nmChattedIds=[];}
+  return (L.nmChattedIds||[]).includes(id);
+ },
+ getPresentNpcs:()=>{
+  ensureCityNpcState(state);
+  ensureShopClockState(state);
+  const lp=getLifePeriod(state.shopMinutes||DAY_START_MIN);
+  const slot=lp.id;
+  const matched=CITY_NPCS.filter(n=>n.schedule&&['market','cafe','park'].includes(n.schedule[slot]));
+  const pool=matched.length?matched:CITY_NPCS.slice(1,4);
+  return pool.slice(0,4).map(n=>{
+   const rel=state.cityNpcRel[n.id]||0;
+   const st=getRomanceStage(n.id);
+   return {id:n.id,name:n.name,role:n.job||'',portrait:n.portrait,rel,stageLabel:st?st.label:'Quen biết',canDate:canDateNpc(n.id)};
+  });
+ },
+ haggleFabric:mode=>{
+  const L=ensureLifeState(state);
+  if(L.nmFabricDay===state.day){toast('Bạn đã thương lượng tại sạp vải hôm nay rồi.');return {ok:false};}
+  if(mode==='fair'&&state.cash<60){sfx('error');toast('Cần '+fmt(60)+' để mua mẫu vải đúng giá.');return {ok:false};}
+  L.nmFabricDay=state.day;
+  L.cityUsedToday.market=true;
+  advanceCityClock(30);
+  if(mode==='fair'){
+   state.cash-=60;state.spent+=60;
+   L.wholesaleOutfitBuff=true;
+   L.mood=Math.min(100,L.mood+12);
+   state.rep=Math.min(100,(state.rep||0)+2);
+   addSkillXp('sales',15);
+   sfx('buy');save();render();
+   toast('Chủ sạp vải rất quý cách mua sòng phẳng! Kích hoạt ưu đãi nhập sỉ -5% (+2 DT, +12 TT).');
+   return {ok:true,won:true,pop:'Chốt đơn! Ưu đãi sỉ -5%',note:'Chủ sạp tặng thẻ khách quen giảm thêm 5% giá nhập hôm nay.'};
+  }
+  const chance=mode==='gentle'?0.86:(state.level>=3?0.80:0.65);
+  const won=Math.random()<chance;
+  if(won){
+   L.wholesaleOutfitBuff=true;
+   const bonusCash=mode==='bold'?45:0;
+   if(bonusCash>0){state.cash+=bonusCash;state.earned=(state.earned||0)+bonusCash;}
+   const xp=mode==='bold'?20:15;
+   const repAdd=mode==='bold'?2:1;
+   state.rep=Math.min(100,(state.rep||0)+repAdd);
+   addSkillXp('sales',xp);
+   sfx('level');save();render();
+   const msg=mode==='bold'
+    ?'Mặc cả thành công mỹ mãn! Kích hoạt ưu đãi sỉ -5%, tiết kiệm '+fmt(45)+' (+20 XP, +2 DT).'
+    :'Trả giá duyên dáng thành công! Kích hoạt ưu đãi sỉ -5% (+15 XP, +1 DT).';
+   toast(msg);
+   return {ok:true,won:true,pop:mode==='bold'?'Chốt hời! +'+fmt(45):'Thành công! Sỉ -5%',note:msg};
+  }else{
+   addSkillXp('sales',8);
+   sfx('tap');save();render();
+   const msg='Chủ sạp lắc đầu vì giá sát vốn, nhưng bạn vẫn rút ra kinh nghiệm thương lượng (+8 XP).';
+   toast(msg);
+   return {ok:true,won:false,pop:'Chưa chốt · +8 XP',note:msg};
+  }
+ },
+ haggleCraft:mode=>{
+  const L=ensureLifeState(state);
+  if(L.nmCraftDay===state.day){toast('Bạn đã mặc cả tại gian hàng thủ công hôm nay rồi.');return {ok:false};}
+  const cost=mode==='vip'?75:(mode==='mid'?45:30);
+  if(state.cash<cost){sfx('error');toast('Cần '+fmt(cost)+' để giao dịch tại gian hàng thủ công.');return {ok:false};}
+  L.nmCraftDay=state.day;
+  advanceCityClock(25);
+  if(mode==='vip'){
+   state.cash-=cost;state.spent+=cost;
+   L.mood=Math.min(100,L.mood+25);
+   state.rep=Math.min(100,(state.rep||0)+3);
+   addSkillXp('style',15);
+   sfx('level');save();render();
+   const msg='Mua gói quà thủ công cao cấp thành công (+25 TT, +3 DT, +15 XP).';
+   toast(msg);
+   return {ok:true,won:true,pop:'+25 TT · +3 DT',note:msg};
+  }
+  const chance=mode==='mid'?0.82:0.58;
+  const won=Math.random()<chance;
+  if(won){
+   state.cash-=cost;state.spent+=cost;
+   const addM=mode==='hard'?22:18;
+   const addR=mode==='hard'?3:2;
+   L.mood=Math.min(100,L.mood+addM);
+   state.rep=Math.min(100,(state.rep||0)+addR);
+   addSkillXp('style',mode==='hard'?15:12);
+   sfx('heart');save();render();
+   const msg='Mặc cả thành công món đồ thủ công tinh xảo với giá '+fmt(cost)+' (+'+addM+' TT, +'+addR+' DT).';
+   toast(msg);
+   return {ok:true,won:true,pop:'Chốt giá '+fmt(cost)+'!',note:msg};
+  }else{
+   addSkillXp('sales',6);
+   sfx('tap');save();render();
+   const msg='Nghệ nhân giữ nguyên giá gốc vì làm thủ công tỉ mỉ. Bạn học thêm kinh nghiệm (+6 XP).';
+   toast(msg);
+   return {ok:true,won:false,pop:'Chưa chốt · +6 XP',note:msg};
+  }
+ },
+ buyStreetFood:item=>{
+  const L=ensureLifeState(state);
+  if(state.cash<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để mua '+item.name+'.');return {ok:false};}
+  state.cash-=item.price;state.spent+=item.price;
+  L.energy=Math.min(100,L.energy+item.energy);
+  L.mood=Math.min(100,L.mood+item.mood);
+  advanceCityClock(20);
+  sfx('buy');save();render();
+  toast('Ăn '+item.name+' nóng hổi giữa chợ đêm (+'+item.energy+' NL, +'+item.mood+' TT).');
+  return {ok:true};
+ },
+ strollLanterns:()=>{
+  const L=ensureLifeState(state);
+  if(L.nmLanternDay===state.day){toast('Bạn đã dạo ngắm đèn lồng hôm nay rồi.');return {ok:false};}
+  if(state.cash<20){sfx('error');toast('Cần '+fmt(20)+' để mua đèn hoa đăng.');return {ok:false};}
+  state.cash-=20;state.spent+=20;
+  L.nmLanternDay=state.day;
+  L.mood=Math.min(100,L.mood+16);
+  state.rep=Math.min(100,(state.rep||0)+2);
+  addSkillXp('style',12);
+  advanceCityClock(25);
+  sfx('heart');save();render();
+  toast('Dạo bước dưới cổng đèn lồng phố cổ thật lung linh (+16 TT, +2 DT, +12 XP).');
+  return {ok:true};
+ },
+ chatWithNpc:id=>{
+  const L=ensureLifeState(state);
+  if(L.nmChatDay!==state.day){L.nmChatDay=state.day;L.nmChattedIds=[];}
+  if(L.nmChattedIds.includes(id)){toast('Bạn đã dạo chợ đêm cùng người này hôm nay rồi.');return {ok:false};}
+  const npc=CITY_NPCS.find(n=>n.id===id);
+  if(!npc)return {ok:false};
+  ensureCityNpcState(state);
+  L.nmChattedIds.push(id);
+  markNpcMet(id);
+  state.cityNpcRel[id]=Math.min(100,(state.cityNpcRel[id]||0)+7);
+  L.mood=Math.min(100,L.mood+10);
+  bumpQuest('social',1);
+  advanceCityClock(25);
+  sfx('heart');save();render();
+  toast('Dạo chợ đêm ăn vặt vui vẻ cùng '+npc.name+' (+7 thân thiết, +10 TT).');
+  return {ok:true};
+ },
+ openProfile:id=>{if(window.NightMarket25D)window.NightMarket25D.close(true);openNpcProfileModal(id);},
+ openGift:id=>{if(window.NightMarket25D)window.NightMarket25D.close(true);openNpcGiftModal(id);},
+ openDate:id=>{if(window.NightMarket25D)window.NightMarket25D.close(true);openRomanceDateModal(id);},
+ render:()=>render()
+};
+
+
 })();
 
 // === v4.6.7: Full-Body Lightbox Viewer (Mobile & Desktop) ===

@@ -2,7 +2,7 @@
 // Stack order: hair_back -> base_body (hairless) -> bottom -> top/dress -> outer -> shoes -> bag -> accessory -> hair_front.
 (()=>{
 'use strict';
-const W=768,H=2048,S=2,VER='5.4.8';
+const W=768,H=2048,S=2,VER=(typeof window!=='undefined'&&window.APP_VERSION)||'6.0.3';
 function baseOf(id){
  if(!id)return '';
  const k=String(id).replace(/-(under|back)$/,'').split('_')[0];
@@ -10,13 +10,13 @@ function baseOf(id){
 }
 const groups={
  top:['tee','pink','linen','polo','blouse','stripe','knit','croptop','vest','tee_mint','pink_sky','linen_ivory','polo_forest','blouse_dots','knit_charcoal','crop_black','vest_navy','stripe_marine','sk_somi_theu','offshoulder_cream','offshoulder_berry'],
- bottom:['jeans','trousers','skirt','cargo','widejeans','denimskirt','midiskirt','cargopants','plaidskirt','shorts','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','shorts_black','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown','satinskirt_champagne','satinskirt_sage'],
+ bottom:['jeans','trousers','skirt','cargo','denimskirt','midiskirt','cargopants','plaidskirt','jeans_black','widejeans_dark','trousers_black','cargopants_black','cargo_olive','skirt_plaidred','denimskirt_black','midiskirt_lilac','plaidskirt_brown','satinskirt_champagne','satinskirt_sage'],
  outer:['hoodie','denim','cardigan','blazer','bomber','tweed','trench','hoodie_cream','denim_black','cardigan_pink','blazer_navy','bomber_black','tweed_pink','trench_camel','sk_blazer_kem','sk_aokhoac_gam'],
- dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden','swim_onepiece_coral','swim_onepiece_navy','swim_sarong_ivory','swim_sarong_rose','swim_dress_mint','swim_dress_black','sleep_pajama_long_ivory','sleep_pajama_long_sky','sleep_pajama_short_rose','sleep_pajama_short_navy','sleep_robe_cream','sleep_robe_wine','sport_tennis_white','sport_tennis_navy','sport_yoga_sage','sport_yoga_mauve','sport_track_cream','sport_track_black','office_suit_beige','office_suit_charcoal','office_tweed_ivory','office_tweed_blush','office_dress_navy','office_dress_mocha','viet_aodai_white','viet_aodai_crimson','viet_aodai_jade','viet_baba_emerald','viet_yem_lotus','viet_nguthan_indigo'],
+ dress:['floral','satin','blackdress','denimdress','yellowdress','redress','floral_blue','satin_champagne','blackdress_wine','denimdress_black','yellowdress_mint','redress_emerald','set_spring_sakura','set_spring_mint','set_spring_butter','set_summer_beach','set_summer_sky','set_summer_coral','set_autumn_camel','set_autumn_plaid','set_autumn_olive','set_winter_velvet','set_winter_knit','set_winter_navy','aodai_sen','offshoulder_rose','princess_tulle','overalls_denim','jumpsuit_ivory','boho_tiered','trench_set_camel','qipao_jade','velvet_gown_emerald','furcoat_winter','fest_tet','fest_noel','fest_halloween','fest_trungthu','fest_valentine','fest_summerfest','sk_aodai_sen','sk_dam_nhung','sk_dam_xoe_kem','nat_nhat_binh','nat_kimono_sakura','nat_hanbok_peach','nat_chut_thai','nat_sari_ruby','fest_newyear_gala','fest_dirndl','fest_spring_garden','swim_onepiece_coral','swim_onepiece_navy','swim_sarong_ivory','swim_sarong_rose','swim_dress_mint','swim_dress_black','swim_bikini_wine','swim_bikini_black','swim_bikini_butter','swim_bikini_sky','sleep_pajama_long_ivory','sleep_pajama_long_sky','sleep_pajama_short_rose','sleep_pajama_short_navy','sleep_robe_cream','sleep_robe_wine','sport_tennis_white','sport_tennis_navy','sport_yoga_sage','sport_yoga_mauve','sport_track_cream','sport_track_black','office_suit_beige','office_suit_charcoal','office_tweed_ivory','office_tweed_blush','office_dress_navy','office_dress_mocha','viet_aodai_white','viet_aodai_crimson','viet_aodai_jade','viet_baba_emerald','viet_yem_lotus','viet_nguthan_indigo'],
  shoes:['sneakers','loafers','boots','heels','sneakers_black','loafers_brown','boots_black','heels_black','maryjane_ivory','maryjane_mocha'],
  bag:['tote','crossbody','strawbag','minibag','tote_black','crossbody_cream','strawbag_cream','minibag_black'],
  accessory:['pearl','pearl_gold','choker_velvet','choker_ruby','pendant_moon','pendant_star','scarf_silk','scarf_rose'],
- hair:['longwave','ponytail','twintails','ashbob','longwave_honey','ponytail_chestnut','ashbob_platinum','twintails_peach','longwave_burgundy','ashbob_milktea','ponytail_jet','twintails_mist','hair_hime','hair_wolf','hair_bun_high','hair_twinbuns','hair_halfup','hair_pixie','hair_sidebraid','hair_curls_short','hair_lowbun','hair_straight_long'],
+ hair:['longwave','ponytail','twintails','ashbob','longwave_honey','ponytail_chestnut','twintails_peach','longwave_burgundy','ashbob_milktea','ponytail_jet','twintails_mist','hair_hime','hair_wolf','hair_bun_high','hair_twinbuns','hair_halfup','hair_pixie','hair_sidebraid','hair_curls_short','hair_lowbun','hair_straight_long'],
  face:['face_sweet','face_chic','face_wink','face_glam','face_cool','face_shy','face_laugh','face_pout','face_surprised','face_sleepy','face_smirk','face_starry','face_gentle','face_kitten','face_vintage']
 };
 const optional=['outer','dress','shoes','bag','accessory','hair','face'];
@@ -145,7 +145,7 @@ function plan(o){
  }else if(baseOf(o.outer)==='hoodie'){
   layers.push({id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }else{
-  layers.push({id:o.top,clip:[160,165,86,205],role:'garment'},{id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
+  layers.push({id:o.top,clip:[145,165,114,210],role:'garment'},{id:o.bottom,role:'garment'},{id:o.outer,role:'garment'});
  }
  if(o.shoes)layers.push({id:o.shoes,role:'shoes'});
  if(o.bag)layers.push({id:o.bag,role:'bag'});
@@ -175,7 +175,7 @@ function repairJacket(id,img){
  });
  repaired.set(id,b);return b;
 }
-const hems={jeans:908,widejeans:910,trousers:941,cargopants:909};
+const hems={jeans:908,trousers:941,cargopants:909};
 const dressHems={aodai_sen:912,fest_tet:912,jumpsuit_ivory:914,trench_set_camel:914,overalls_denim:912,velvet_gown_emerald:938,set_spring_mint:941,set_autumn_camel:941,set_autumn_olive:909,set_winter_knit:941,nat_nhat_binh:912,nat_kimono_sakura:920,nat_hanbok_peach:900,nat_chut_thai:910,nat_sari_ruby:942,fest_newyear_gala:942,set_summer_sky:942,qipao_jade:942,fest_dirndl:942,offshoulder_rose:942,boho_tiered:942,furcoat_winter:942,princess_tulle:942};
 function replaceShoes(c,img,body,o){
  const base=cloneCanvas(body);
@@ -188,10 +188,18 @@ function replaceShoes(c,img,body,o){
 function drawBag(c,img,body,id){
  const bkid=baseOf(id);if(bkid==='crossbody'){
   const cbCol={crossbody:['#302a28','#ad9671'],crossbody_cream:['#dfd6c7','#b8ad99'],crossbody_brown:['#784828','#c79a6b'],crossbody_wine:['#6e1e2b','#c98992'],crossbody_camel:['#8a5e34','#d4aa72'],crossbody_navy:['#1f2d47','#7f95b8']}[id]||['#302a28','#ad9671'];
-  c.save();c.lineCap='round';c.strokeStyle=cbCol[0];c.lineWidth=5*S;
-  c.beginPath();c.moveTo(146*S,188*S);c.quadraticCurveTo(206*S,286*S,284*S,410*S);c.stroke();
-  c.strokeStyle=cbCol[1];c.lineWidth=1*S;c.beginPath();c.moveTo(147*S,189*S);c.quadraticCurveTo(207*S,286*S,285*S,410*S);c.stroke();c.restore();
-  c.drawImage(img,254*S,553*S,96*S,64*S,207*S,404*S,96*S,64*S);
+  const sc=document.createElement('canvas');sc.width=W;sc.height=H;const sctx=sc.getContext('2d');
+  sctx.save();sctx.lineCap='round';sctx.shadowColor='rgba(40,24,12,0.22)';sctx.shadowBlur=3.5*S;sctx.shadowOffsetX=1.5*S;sctx.shadowOffsetY=2*S;
+  sctx.strokeStyle=cbCol[1];sctx.lineWidth=5.6*S;
+  sctx.beginPath();sctx.moveTo(138*S,162*S);sctx.quadraticCurveTo(204*S,282*S,284*S,412*S);sctx.stroke();
+  sctx.shadowColor='transparent';sctx.strokeStyle=cbCol[0];sctx.lineWidth=4.2*S;
+  sctx.beginPath();sctx.moveTo(138*S,162*S);sctx.quadraticCurveTo(204*S,282*S,284*S,412*S);sctx.stroke();
+  sctx.strokeStyle=cbCol[1];sctx.lineWidth=1*S;
+  sctx.beginPath();sctx.moveTo(139*S,163*S);sctx.quadraticCurveTo(205*S,282*S,285*S,412*S);sctx.stroke();
+  sctx.globalCompositeOperation='destination-in';sctx.drawImage(body,0,0);sctx.restore();
+  c.drawImage(sc,0,0);
+  c.save();c.shadowColor='rgba(40,24,12,0.18)';c.shadowBlur=4*S;c.shadowOffsetY=2*S;
+  c.drawImage(img,254*S,553*S,96*S,64*S,207*S,404*S,96*S,64*S);c.restore();
   c.save();c.fillStyle=cbCol[1];c.strokeStyle=cbCol[0];c.lineWidth=1.2*S;c.beginPath();c.arc(285*S,411*S,3*S,0,Math.PI*2);c.fill();c.stroke();c.restore();
   return;
  }
@@ -365,6 +373,7 @@ async function draw(canvas,outfit,opts={}){
  c.save();c.translate(0,978*S);c.scale(1,.16);c.translate(0,-978*S);c.fillStyle=sh;c.fillRect(106*S,885*S,188*S,186*S);c.restore();
  c.save();c.translate(200*S,978*S);c.scale(sc[0],sc[1]);c.translate(-200*S,-978*S);c.drawImage(b,0,0);c.restore();
  canvas.dataset.layers=layers.map(l=>l.id).join(',');
+ if(window.LiveRig&&canvas&&canvas.id==='model')window.LiveRig.updateSource(canvas);
  return true;
 }
 function preloadIds(ids){

@@ -37,6 +37,7 @@ html,body{
 
 footer{display:none !important}
 .modal{z-index:95 !important}
+.modal.we-modal{z-index:1190 !important}
 .toast{z-index:120 !important}
 
 /* 1. Top Floating Luxury Champagne-Gold HUD Bar */
@@ -1841,8 +1842,8 @@ main > .screen:not(#shop):not([hidden]){
 .wsb-loc{display:block;font-size:10.5px;color:#f2cb8a;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .city-npc-modal{display:flex;flex-direction:column;gap:10px}
 .city-npc-hero{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(235,196,130,.22)}
-.city-npc-portrait{width:76px;height:76px;border-radius:14px;border:2px solid #e6ba71;background:radial-gradient(circle at 50% 35%,rgba(255,236,205,.18),rgba(32,20,18,.9));overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
-.city-npc-portrait img{width:70px;height:70px;object-fit:contain}
+.city-npc-portrait{width:88px;height:116px;border-radius:14px;border:2px solid #e6ba71;background:radial-gradient(circle at 50% 35%,rgba(255,236,205,.18),rgba(32,20,18,.9));overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.city-npc-portrait img{width:100%;height:100%;object-fit:cover;object-position:top center}
 .city-npc-meta{min-width:0;flex:1}
 .city-npc-meta h3{margin:0 0 3px;font-size:17px;color:#fff3dc}
 .city-npc-meta h3 span{font-size:12px;font-weight:500;color:#e4c490;margin-left:6px}
@@ -1963,7 +1964,7 @@ main > .screen:not(#shop):not([hidden]){
 .journey-npc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .jnpc-card{display:flex;align-items:center;gap:9px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 .jnpc-card.active{border-color:rgba(122,216,153,.45);background:rgba(122,216,153,.07)}
-.jnpc-card img{width:38px;height:38px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.06);flex:none}
+.jnpc-card img{width:44px;height:44px;object-fit:cover;object-position:top center;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px solid rgba(230,186,113,.45);flex:none}
 .jnpc-body{min-width:0;flex:1}
 .jnpc-body b{display:block;font-size:12.5px;color:#fff3dc}
 .jnpc-body b span{font-size:10.5px;font-weight:500;color:#cbb8a6;margin-left:4px}
@@ -2052,7 +2053,7 @@ main > .screen:not(#shop):not([hidden]){
 .iso-city-canvas-box {
   position: relative;
   width: 100%;
-  height: clamp(270px, 48dvh, 520px);
+  height: clamp(380px, 66dvh, 720px);
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(235, 196, 126, 0.24);
@@ -3539,5 +3540,615 @@ body main > section#wardrobe.screen:not(#shop):not([hidden]){
   }
   #wardrobe .wardrobe-free #outfitItems.fitting-items > .fitting-item .fitting-item-text b{
     font-size:10.5px !important;
+  }
+}
+
+
+/* ==========================================================================
+   v5.5.7 — 2D Bone Rig Live Canvas (#modelLive) & Motion Toggle Pill
+   ========================================================================== */
+#wardrobe .wardrobe-free .fitting-mirror #model.is-rig-hidden{
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+#wardrobe .wardrobe-free .fitting-mirror #modelLive.model-live-canvas{
+  position:absolute !important;
+  inset:0 !important;
+  margin:auto !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:93dvh !important;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+  filter:drop-shadow(0 12px 24px rgba(64, 38, 18, 0.14));
+  cursor:pointer;
+}
+#wardrobe .wardrobe-free .fitting-mirror #modelLiveFx.model-live-fx{
+  position:absolute !important;
+  inset:0 !important;
+  margin:auto !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:93dvh !important;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+  pointer-events:none !important;
+  z-index:2;
+}
+#wardrobe #wardLiveRigBtn.is-on{
+  border-color:rgba(244, 206, 134, 0.88) !important;
+  color:#ffebc2 !important;
+  box-shadow:0 0 0 1px rgba(244, 206, 134, 0.35), 0 3px 12px rgba(32, 18, 10, 0.24) !important;
+}
+@media (max-width:859px){
+  #wardrobe .wardrobe-free .fitting-mirror #modelLive.model-live-canvas,
+  #wardrobe .wardrobe-free .fitting-mirror #modelLiveFx.model-live-fx{
+    max-height:90dvh !important;
+  }
+}
+
+/* v5.5.8 — Force clean warm luminous boutique backdrop edge-to-edge in #wardrobe */
+body main > section#wardrobe .wardrobe-layout.wardrobe-free .fitting,
+body main > section#wardrobe .wardrobe-layout.wardrobe-free .fitting-stage,
+body main > section#wardrobe .wardrobe-layout.wardrobe-free .fitting-mirror{
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+
+/* === v5.8.7 Full-Size Interactive Wardrobe Rail === */
+#wardrobe .ward-drawer-head-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+}
+#wardrobe .ward-view-toggle{
+  display:inline-flex;
+  align-items:center;
+  padding:2px;
+  border-radius:999px;
+  background:rgba(196, 152, 92, 0.16);
+  border:1px solid rgba(182, 136, 78, 0.44);
+}
+#wardrobe .ward-view-toggle[hidden]{
+  display:none !important;
+}
+#wardrobe .ward-view-toggle button{
+  height:25px;
+  padding:0 10px;
+  border:none;
+  border-radius:999px;
+  background:transparent;
+  color:#6c462b;
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+#wardrobe .ward-view-toggle button.active{
+  background:#5c3720;
+  color:#fff6e6;
+  box-shadow:0 2px 6px rgba(45, 24, 12, 0.22);
+}
+
+#wardrobe #outfitItems.fitting-items.is-rail-mode{
+  display:flex !important;
+  flex-direction:column !important;
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  padding:2px 0 0 !important;
+  gap:8px !important;
+  overflow:hidden !important;
+}
+#wardrobe .wrail-empty{
+  padding:18px 12px;
+  text-align:center;
+}
+#wardrobe .wrail-stage{
+  position:relative;
+  flex:1 1 auto;
+  min-height:290px;
+  display:flex;
+  flex-direction:column;
+  border-radius:14px;
+  background:linear-gradient(180deg, #f8f1e4 0%, #f1e6d2 62%, #e8d9bf 100%);
+  border:1px solid rgba(196, 152, 96, 0.42);
+  box-shadow:inset 0 2px 10px rgba(72, 44, 20, 0.06);
+  overflow:hidden;
+}
+#wardrobe .wrail-scroller{
+  position:relative;
+  flex:1 1 auto;
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(166, 124, 72, 0.5) transparent;
+  cursor:grab;
+  user-select:none;
+}
+#wardrobe .wrail-scroller:active{
+  cursor:grabbing;
+}
+#wardrobe .wrail-track{
+  position:relative;
+  height:100%;
+  min-height:268px;
+}
+#wardrobe .wrail-bar{
+  position:absolute;
+  top:22px;
+  left:18px;
+  right:18px;
+  height:6px;
+  border-radius:999px;
+  background:linear-gradient(180deg, #d7bc8d 0%, #9b7748 48%, #6d4f2b 100%);
+  box-shadow:0 3px 6px rgba(46, 26, 12, 0.22);
+  z-index:2;
+}
+#wardrobe .wrail-bracket{
+  position:absolute;
+  top:-5px;
+  width:10px;
+  height:16px;
+  border-radius:3px;
+  background:linear-gradient(180deg, #bfa06e 0%, #6f512c 100%);
+  box-shadow:0 2px 4px rgba(40, 22, 10, 0.28);
+}
+#wardrobe .wrail-bracket.left{ left:-4px; }
+#wardrobe .wrail-bracket.right{ right:-4px; }
+
+#wardrobe .wrail-item{
+  position:absolute;
+  top:20px;
+  left:0;
+  width:144px;
+  height:252px;
+  margin-left:-72px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  transform-origin:50% 4px;
+  will-change:transform;
+  cursor:pointer;
+  outline:none;
+}
+#wardrobe .wrail-item.is-out .wrail-front-garment img{
+  filter:saturate(0.45) contrast(0.92) opacity(0.72);
+}
+#wardrobe .wrail-hanger-svg{
+  width:100px;
+  height:36px;
+  margin-top:0;
+  flex:0 0 auto;
+  filter:drop-shadow(0 2px 3px rgba(52, 30, 12, 0.18));
+}
+#wardrobe .wrail-tag{
+  position:absolute;
+  top:14px;
+  right:10px;
+  z-index:4;
+  padding:2px 7px;
+  border-radius:5px;
+  background:#fffaf0;
+  border:1px solid rgba(176, 134, 82, 0.56);
+  color:#4c2d1a;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.15;
+  box-shadow:0 2px 6px rgba(42, 22, 10, 0.14);
+  transform:rotate(5deg);
+  white-space:nowrap;
+  pointer-events:none;
+}
+#wardrobe .wrail-tag.is-worn{
+  background:#5c3720;
+  color:#fff6e6;
+  border-color:#5c3720;
+  transform:rotate(0deg);
+}
+#wardrobe .wrail-tag.is-out{
+  background:#efe4d4;
+  color:#8f735b;
+}
+#wardrobe .wrail-front-garment{
+  position:relative;
+  width:142px;
+  height:220px;
+  margin-top:-9px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+#wardrobe .wrail-front-garment img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center top;
+  filter:drop-shadow(0 9px 13px rgba(52, 28, 10, 0.18));
+  transition:filter 0.18s ease;
+}
+#wardrobe .wrail-item.is-active .wrail-front-garment img{
+  filter:drop-shadow(0 14px 18px rgba(52, 28, 10, 0.28));
+}
+#wardrobe .wrail-fav-dot{
+  position:absolute;
+  top:6px;
+  left:12px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:rgba(255, 248, 232, 0.94);
+  border:1px solid rgba(206, 160, 86, 0.62);
+  color:#c8861d;
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+#wardrobe .wrail-fest-chip{
+  position:absolute;
+  bottom:6px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(168, 52, 52, 0.92);
+  color:#fff5ea;
+  font-size:9.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+#wardrobe .wrail-tip{
+  padding:4px 10px 6px;
+  text-align:center;
+  font-size:11px;
+  color:#7e5c3e;
+  border-top:1px solid rgba(196, 152, 96, 0.22);
+  background:rgba(255, 250, 242, 0.55);
+}
+
+#wardrobe .wrail-inspector{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:9px 11px;
+  border-radius:13px;
+  background:#fffaf2;
+  border:1px solid rgba(196, 152, 96, 0.52);
+  box-shadow:0 4px 12px rgba(48, 28, 14, 0.08);
+}
+#wardrobe .wrail-insp-main{
+  min-width:0;
+  flex:1 1 auto;
+}
+#wardrobe .wrail-insp-title-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+#wardrobe .wrail-insp-title-row b{
+  font-size:13.5px;
+  font-weight:800;
+  color:#382014;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#wardrobe .wrail-pill{
+  flex:0 0 auto;
+  padding:1.5px 7px;
+  border-radius:999px;
+  font-size:10.5px;
+  font-weight:700;
+  background:rgba(196, 152, 92, 0.2);
+  color:#6c4527;
+}
+#wardrobe .wrail-pill.is-worn{
+  background:#5c3720;
+  color:#fff6e6;
+}
+#wardrobe .wrail-pill.is-empty{
+  background:#eee4d6;
+  color:#8f7259;
+}
+#wardrobe .wrail-insp-sub{
+  margin-top:2px;
+  font-size:11.5px;
+  color:#7c5b40;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#wardrobe .wrail-insp-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+}
+#wardrobe .wrail-insp-price{
+  font-size:12.5px;
+  font-weight:800;
+  color:#6d3f1d;
+  margin-right:2px;
+}
+#wardrobe .wrail-insp-fav{
+  width:30px;
+  height:30px;
+  border-radius:999px;
+  border:1px solid rgba(186, 142, 84, 0.52);
+  background:#f7ecd9;
+  color:#a88662;
+  font-size:14px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+#wardrobe .wrail-insp-fav.active{
+  color:#d08814;
+  background:#fff4d4;
+  border-color:#d08814;
+}
+#wardrobe .wrail-insp-wear{
+  height:32px;
+  padding:0 12px;
+  border-radius:999px;
+  border:none;
+  background:#5c3720;
+  color:#fff6e6;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background 0.16s ease, transform 0.12s ease;
+}
+#wardrobe .wrail-insp-wear:hover{
+  background:#724529;
+}
+#wardrobe .wrail-insp-wear.is-worn{
+  background:#efe0c8;
+  color:#4a2b18;
+  border:1px solid rgba(176, 130, 74, 0.62);
+}
+#wardrobe .wrail-insp-wear.is-out{
+  background:#dfd5c7;
+  color:#7d6754;
+}
+
+@media (max-width:859px){
+  #wardrobe .wrail-stage{
+    min-height:230px;
+  }
+  #wardrobe .wrail-track{
+    min-height:212px;
+  }
+  #wardrobe .wrail-item{
+    width:120px;
+    height:200px;
+    margin-left:-60px;
+  }
+  #wardrobe .wrail-hanger-svg{
+    width:86px;
+    height:32px;
+  }
+  #wardrobe .wrail-front-garment{
+    width:118px;
+    height:172px;
+  }
+  #wardrobe .wrail-inspector{
+    flex-direction:column;
+    align-items:stretch;
+    gap:6px;
+  }
+  #wardrobe .wrail-insp-actions{
+    justify-content:space-between;
+  }
+}
+
+/* === v6.4.0: 8-Character Realistic Bust Portraits & Personal Profile UI === */
+.npc-romance-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.2px;background:#fce8ef;color:#a8335b;border:1px solid #e4a3b9;vertical-align:middle}
+.city-npc-trait{display:block;color:#5a4332;font-size:12px;margin-top:2px}
+.npc-open-profile-btn{margin-top:6px;padding:4px 11px !important;font-size:12px !important;align-self:flex-start}
+.social-section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;margin:6px 0 11px;padding-bottom:7px;border-bottom:1px solid rgba(122,86,52,.22)}
+.social-section-head h4{margin:0;font-size:15px;font-weight:800;color:#352116;letter-spacing:.15px}
+.social-section-head small{color:#6d5442;font-size:12px}
+.city-cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:11px}
+.npc-profile-card{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#fffaf0;border:1px solid rgba(154,116,74,.28);box-shadow:0 3px 10px rgba(74,46,24,.06);transition:border-color .2s,transform .15s,box-shadow .2s}
+.npc-profile-card:hover{border-color:#c99652;transform:translateY(-1px);box-shadow:0 6px 16px rgba(74,46,24,.11)}
+.npc-profile-card.romanceable{background:linear-gradient(155deg,#fffaf2,#fdf2f5);border-color:rgba(196,118,142,.34)}
+.npc-pc-top{display:flex;gap:11px;align-items:flex-start}
+.npc-pc-avatar{width:68px;height:90px;border-radius:11px;border:2px solid #c99652;overflow:hidden;flex:none;background:#efe2ce;box-shadow:0 4px 10px rgba(62,38,20,.16)}
+.npc-pc-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.npc-pc-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.npc-pc-info h3{margin:0;font-size:15px;font-weight:800;color:#2b1a10;line-height:1.25}
+.npc-pc-job{color:#5e4635;font-size:12px;font-weight:600}
+.npc-pc-loc{color:#6c5340;font-size:11.5px}
+.npc-pc-loc b{color:#352116}
+.npc-pc-trait{margin:0;font-size:12px;color:#513c2d;line-height:1.45}
+.npc-pc-actions{display:flex;justify-content:flex-end;margin-top:auto}
+.npc-pc-actions button{padding:5px 13px;font-size:12px}
+.npc-profile-modal{display:flex;flex-direction:column;gap:12px;color:#2d1c12}
+.npc-profile-hero{display:flex;gap:16px;align-items:flex-start}
+.npc-profile-photo{width:124px;height:164px;border-radius:14px;border:2.5px solid #c99652;overflow:hidden;flex:none;background:#efe2ce;box-shadow:0 8px 20px rgba(58,34,16,.2)}
+.npc-profile-photo img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.npc-profile-summary{flex:1;min-width:0}
+.npc-profile-summary h3{margin:0 0 4px;font-size:18px;font-weight:800;color:#2a190f}
+.npc-profile-sub{font-size:13px;font-weight:600;color:#624836;margin-bottom:5px}
+.npc-profile-bio{margin:8px 0 0;font-size:13px;line-height:1.55;color:#3d291c}
+.npc-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.npc-pf-box{padding:9px 11px;border-radius:10px;background:#f7efe0;border:1px solid rgba(154,116,74,.26)}
+.npc-pf-box small{display:block;font-size:10.5px;font-weight:700;color:#7c6049;text-transform:uppercase;letter-spacing:.35px;margin-bottom:3px}
+.npc-pf-box b{font-size:13px;color:#2a190f}
+.npc-profile-row{display:flex;flex-direction:column;gap:5px}
+.npc-profile-row small{font-size:11px;font-weight:700;color:#7c6049;text-transform:uppercase;letter-spacing:.35px}
+.npc-profile-tags{display:flex;flex-wrap:wrap;gap:6px}
+.npc-ptag{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#f5ead8;border:1px solid rgba(154,116,74,.32);color:#3a2618}
+.npc-ptag.gift{background:#fdf0d5;border-color:#d8ad64;color:#6d4511}
+.npc-sched-strip{display:flex;flex-wrap:wrap;gap:6px 14px;padding:9px 11px;border-radius:10px;background:#f7efe0;border:1px solid rgba(154,116,74,.24);font-size:12px;color:#3d291c}
+.npc-sched-strip b{color:#2a190f}
+.npc-profile-perk{padding:10px 12px;border-radius:10px;background:#f7efe0;border:1px solid rgba(154,116,74,.28);font-size:12.5px;color:#3d291c}
+.npc-profile-perk.unlocked{background:#e7f6ec;border-color:#6cb886;color:#1d5432}
+@media (max-width:520px){
+  .npc-profile-hero{flex-direction:column;align-items:center;text-align:center}
+  .npc-profile-photo{width:132px;height:176px}
+  .npc-profile-grid{grid-template-columns:1fr}
+}
+/* === v6.6.0: Phase 3 Romance, Gifts, Dating & Confession UI (Warm Ivory Theme) === */
+.npc-romance-badge.is-partner{background:linear-gradient(135deg,#c94b74,#9e3156);color:#fff;border-color:#9e3156}
+.npc-dlg-quick-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rom-stage-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:#fdf3f6;border:1px solid #e6b8c7;font-size:12.5px;color:#3d242a}
+.rom-stage-strip small{color:#78535d;font-weight:600}
+.rom-action-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.rom-action-bar button{flex:1;min-width:110px}
+.rom-confess-btn{background:linear-gradient(135deg,#cf4f7a,#a33359) !important;color:#fff !important;border-color:#a33359 !important}
+.rom-modal{display:flex;flex-direction:column;gap:12px;color:#2d1c12}
+.rom-mini-hero{display:flex;gap:13px;align-items:center}
+.rom-mini-photo{width:76px;height:102px;border-radius:12px;border:2px solid #c99652;overflow:hidden;flex:none;background:#efe2ce;box-shadow:0 5px 14px rgba(58,34,16,.18)}
+.rom-mini-photo img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.rom-mini-hero h3{margin:0 0 3px;font-size:16px;font-weight:800;color:#2a190f}
+.rom-mini-hero small{display:block;font-size:12px;color:#6c5240;font-weight:600}
+.rom-hint{margin-top:5px;font-size:12px;color:#4a3324;line-height:1.4}
+.rom-gift-grid,.rom-venue-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rom-gift-card,.rom-venue-card{text-align:left;padding:10px 11px;border-radius:12px;background:#fffaf0;border:1px solid rgba(154,116,74,.3);cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,transform .12s,box-shadow .15s}
+.rom-gift-card:hover,.rom-venue-card:hover{border-color:#c99652;transform:translateY(-1px);box-shadow:0 4px 12px rgba(74,46,24,.1)}
+.rom-gift-card.is-fav,.rom-venue-card.is-fav{background:linear-gradient(150deg,#fffaf2,#fdf0f4);border-color:#dba0b4}
+.rg-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.rg-top b{font-size:12.5px;color:#2a190f}
+.rg-top span{font-size:12px;font-weight:800;color:#9a5e18;white-space:nowrap}
+.rom-gift-card small,.rom-venue-card small{font-size:11.5px;color:#5d4635;line-height:1.35}
+.rg-foot em{font-style:normal;font-size:11px;font-weight:700;color:#a8385f}
+.rom-date-stage{display:flex;gap:14px;align-items:center;padding:12px;border-radius:14px;background:linear-gradient(145deg,#fff8ec,#f8ebda);border:1px solid rgba(186,138,76,.35)}
+.rom-date-stage.confess{background:linear-gradient(145deg,#fff5f8,#f9e5ec);border-color:#dfa0b5}
+.rom-date-photo{width:110px;height:146px;border-radius:14px;border:2.5px solid #c99652;overflow:hidden;flex:none;box-shadow:0 8px 20px rgba(58,34,16,.22)}
+.rom-date-photo img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.rom-date-copy h4{margin:0 0 6px;font-size:16px;font-weight:800;color:#2a190f}
+.rom-date-copy p{margin:0;font-size:12.5px;line-height:1.55;color:#452f21}
+.rom-eyebrow{display:inline-block;margin-bottom:4px;font-size:10px;font-weight:800;letter-spacing:.6px;color:#a8335b;background:#fce4ec;padding:2px 8px;border-radius:999px;border:1px solid #e4a3b9}
+.rom-confess-tip{padding:9px 11px;border-radius:10px;background:#fcecf1;border:1px solid #e0a3b7;font-size:12px;color:#7a2140}
+@media (max-width:560px){
+  .rom-gift-grid,.rom-venue-list{grid-template-columns:1fr}
+  .rom-date-stage{flex-direction:column;text-align:center}
+}
+/* === v6.7.0: Phase 4 Wedding, Spouse & Calendar Anniversary === */
+.npc-romance-badge.is-spouse{background:linear-gradient(135deg,#d9a441,#a6721a);color:#fff;border-color:#a6721a}
+.rom-wedding-btn{background:linear-gradient(135deg,#dba644,#ad761d) !important;color:#fff !important;border-color:#9e6a17 !important}
+.rom-date-stage.wedding{background:linear-gradient(145deg,#fffbf0,#f7e8c8);border-color:#d8ad60}
+.rom-eyebrow.wedding{color:#8c580f;background:#fdf0d0;border-color:#dfb567}
+.rom-venue-card.is-wedding{background:linear-gradient(150deg,#fffcf5,#faf0db);border-color:#dab064}
+.rom-confess-tip.wedding{background:#fdf3dc;border-color:#dab064;color:#6e460d}
+.cal-tag.wedding{background:linear-gradient(135deg,#e2ae4c,#b87d22);color:#fff;font-weight:800}
+.cal-ev-card.wedding{background:linear-gradient(145deg,#fffbf0,#f8ebd0);border-color:#d8ad60}
+.cal-ev-card.wedding small{color:#8c580f !important;font-weight:800}
+.cal-ev-card.wedding b{color:#2a190f !important}
+.cal-ev-card.wedding p{color:#5a4332 !important}
+
+/* === v6.8.0: Diverse Fitting Room Backgrounds & Picker === */
+#wardrobe .ward-bg-backdrop{
+  position:fixed !important;
+  inset:0 !important;
+  z-index:0 !important;
+  background-size:cover !important;
+  background-position:center 72% !important;
+  background-repeat:no-repeat !important;
+  pointer-events:none !important;
+  opacity:0;
+  transition:opacity 0.28s ease !important;
+}
+#wardrobe .ward-bg-backdrop.is-active{
+  opacity:1;
+}
+#wardrobe .ward-bg-backdrop::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at 50% 52%, rgba(255,250,242,0.04) 0%, rgba(26,15,8,0.18) 100%);
+  pointer-events:none;
+}
+#wardrobe .ward-bg-popover{
+  position:fixed !important;
+  left:12px !important;
+  bottom:calc(56px + env(safe-area-inset-bottom)) !important;
+  width:min(520px, calc(100vw - 92px)) !important;
+  max-height:46dvh !important;
+  z-index:34 !important;
+  display:flex !important;
+  flex-direction:column !important;
+  gap:8px !important;
+  padding:10px 12px !important;
+  border-radius:14px !important;
+  background:rgba(255, 250, 242, 0.95) !important;
+  border:1.5px solid rgba(202, 156, 92, 0.68) !important;
+  backdrop-filter:blur(12px) !important;
+  -webkit-backdrop-filter:blur(12px) !important;
+  box-shadow:0 12px 30px rgba(42, 24, 12, 0.28) !important;
+  opacity:0;
+  transform:translateY(10px);
+  pointer-events:none;
+  transition:opacity 0.2s ease, transform 0.2s ease;
+}
+#wardrobe.is-bg-open .ward-bg-popover{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+#wardrobe .ward-bg-grid{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:8px;
+  overflow-y:auto;
+  padding:2px;
+}
+#wardrobe .ward-bg-item{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:4px;
+  border-radius:10px;
+  border:1.5px solid rgba(176, 136, 84, 0.35);
+  background:#fffaf0;
+  cursor:pointer;
+  transition:transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  text-align:center;
+}
+#wardrobe .ward-bg-item:hover{
+  transform:translateY(-2px);
+  border-color:#c98a32;
+}
+#wardrobe .ward-bg-item.active{
+  border-color:#b87618;
+  background:#fdf0d5;
+  box-shadow:0 0 0 2px rgba(201, 138, 50, 0.28);
+}
+#wardrobe .ward-bg-thumb{
+  width:100%;
+  aspect-ratio:16/9;
+  border-radius:7px;
+  background-size:cover;
+  background-position:center;
+  background-color:#f3e5cf;
+  border:1px solid rgba(120, 82, 42, 0.16);
+}
+#wardrobe .ward-bg-thumb.is-studio{
+  background:radial-gradient(circle at 50% 42%, #fffaf1 0%, #f1dfc3 100%);
+}
+#wardrobe .ward-bg-item span{
+  font-size:10.5px;
+  font-weight:700;
+  color:#3c2416;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+@media (max-width: 620px){
+  #wardrobe .ward-bg-grid{
+    grid-template-columns:repeat(2, minmax(0, 1fr));
   }
 }

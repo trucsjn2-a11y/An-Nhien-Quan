@@ -1,5 +1,5 @@
 {
-  "v": "5.5.6",
-  "version": "5.5.6",
-  "notes": "Cắt sạch viền nền thừa và chỉnh gọn cổ tay áo Nhật Bình"
+  "v": "7.3.1",
+  "version": "7.3.1",
+  "notes": "Mở rộng mạnh toàn bộ 8 khu vực trong bản đồ Thành phố (JS/iso-scene.js) lên lưới 12x12 đến 14x14, mở rộng chiều cao khung hiển thị và chống chồng lấn bong bóng thoại NPC."
 }

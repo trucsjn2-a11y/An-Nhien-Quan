@@ -1756,3 +1756,26 @@ main > .screen:not(#shop){
   background:#e9d3ad !important;
   color:#261409 !important;
 }
+
+/* === v6.7.1: Full-Game Contrast & Layout Audit Fixes === */
+.cal-tag.trend{background:#fae0ec !important;color:#8c224d !important;border:1px solid #dfa0bc !important}
+.cal-tag.season{background:#dff5ea !important;color:#1b6848 !important;border:1px solid #8fd1b2 !important}
+.cal-tag.vip{background:#e2ecfc !important;color:#234c8f !important;border:1px solid #9dbbf0 !important}
+.cal-tag.story{background:#fde2e6 !important;color:#922435 !important;border:1px solid #e39aa5 !important}
+.cal-tag.battle{background:#ede2fc !important;color:#52288a !important;border:1px solid #bfa1e8 !important}
+.cal-ev-card{background:#fffdf7 !important;border:1px solid rgba(176,136,84,.36) !important;color:#2f1d15 !important}
+.cal-ev-card b{color:#2a190f !important}
+.cal-ev-card p{color:#5a4332 !important}
+
+.trend-banner-main b,.trend-banner b{color:#5c2234 !important}
+.trend-banner-main small{color:#6a3c48 !important}
+.trend-banner .trend-chip{background:#fff8f6 !important;color:#6e243a !important;border:1px solid #dda9b8 !important;font-weight:700 !important}
+.supplier-info-bar{background:#fff6e3 !important;border:1px solid #dfb97a !important;color:#4a2e14 !important}
+.supplier-info-bar b{color:#96530d !important;font-weight:800 !important}
+
+.life-stat b{color:#2f1d15 !important}
+.life-stat small{color:#6e4e38 !important}
+.wd-chip{background:#f5ead6 !important;border:1px solid rgba(176,136,84,.48) !important;color:#5a3b22 !important}
+.wd-chip.active{background:linear-gradient(135deg,#c98a32,#a46a1c) !important;border-color:#8d5913 !important;color:#fff !important;font-weight:700 !important}
+
+.wh-badge{white-space:nowrap !important;width:auto !important;flex:0 0 auto !important;display:inline-flex !important;align-items:center !important}

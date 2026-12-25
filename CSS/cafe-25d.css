@@ -1,0 +1,221 @@
+/* === An Nhiên Boutique v6.9.0: Quán cà phê 2.5D === */
+#cafe25dOverlay, .cafe25d-overlay{
+  position:fixed;
+  inset:0;
+  z-index:940;
+  display:flex;
+  flex-direction:column;
+  background:#1f1511;
+  color:#f8ebd8;
+  font-family:"Be Vietnam Pro",system-ui,sans-serif;
+}
+#cafe25dOverlay[hidden], .cafe25d-overlay[hidden]{display:none !important}
+.c25-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 16px;
+  background:linear-gradient(180deg,#2b1c15,#221610);
+  border-bottom:1px solid rgba(226,184,116,.28);
+  flex-shrink:0;
+}
+.c25-top-left{display:flex;align-items:center;gap:10px;min-width:0}
+.c25-title{font-size:16px;font-weight:800;color:#fae7c8;letter-spacing:.2px}
+.c25-badge{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:rgba(226,184,116,.16);color:#f0ca86;border:1px solid rgba(226,184,116,.38);
+}
+.c25-top-center, .c25-clock-pill{
+  display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#f5dfc0;
+  padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(226,184,116,.22);
+}
+.c25-dot{width:8px;height:8px;border-radius:50%;background:#f0bd62;box-shadow:0 0 8px #f0bd62}
+.c25-top-right, .c25-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.c25-pill{
+  font-size:12px;color:#e5d2ba;padding:5px 11px;border-radius:999px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(226,184,116,.22);
+}
+.c25-pill b{color:#ffe6b5}
+.c25-nav-btn{
+  padding:6px 12px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(226,184,116,.38);background:#33231b;color:#f8e6c8;
+  transition:background .15s ease,transform .12s ease;
+}
+.c25-nav-btn:hover{background:#473125;transform:translateY(-1px)}
+.c25-nav-btn.primary{
+  background:linear-gradient(135deg,#e2ae53,#ba7e24);color:#22130b;border-color:#f4cd80;
+}
+.c25-body{
+  flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;overflow:hidden;
+}
+.c25-stage, .c25-stage-wrap{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:radial-gradient(circle at 50% 44%,#36241b 0%,#1d130e 100%);
+}
+#cafe25dCanvas, .c25-canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
+.c25-hint-bar, .c25-hint{
+  position:absolute;top:12px;left:14px;pointer-events:none;
+  font-size:12px;color:#e8d6bf;padding:6px 12px;border-radius:999px;
+  background:rgba(25,16,12,.76);border:1px solid rgba(226,184,116,.24);
+}
+.c25-zoom-bar, .c25-stage-tools{
+  position:absolute;left:14px;bottom:14px;display:flex;gap:6px;
+}
+.c25-zoom-bar button, .c25-stage-tools button{
+  padding:6px 11px;border-radius:10px;border:1px solid rgba(226,184,116,.32);
+  background:rgba(30,20,15,.86);color:#f5e2c6;font-size:12px;font-weight:700;cursor:pointer;
+}
+.c25-zoom-bar button:hover, .c25-stage-tools button:hover{background:#473125}
+.c25-zoom-bar button.active, .c25-stage-tools button.active{background:linear-gradient(135deg,#e2ae53,#ba7e24);color:#22130b;border-color:#f4cd80}
+
+.c25-side{
+  display:flex;flex-direction:column;gap:12px;padding:14px;overflow-y:auto;
+  background:linear-gradient(180deg,#281b15,#211611);
+  border-left:1px solid rgba(226,184,116,.24);
+}
+.c25-card{
+  background:rgba(255,248,236,.05);border:1px solid rgba(226,184,116,.22);
+  border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;
+}
+.c25-card-head, .c25-card-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.c25-card-head h3, .c25-card-title h3{margin:0;font-size:14px;color:#fae6c5}
+.c25-card-head small, .c25-card-title span{font-size:11px;color:#ccb598}
+.c25-menu-list{display:flex;flex-direction:column;gap:7px}
+.c25-menu-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;border:1px solid rgba(226,184,116,.25);
+  background:rgba(44,30,22,.82);color:#fae9cf;text-align:left;cursor:pointer;
+  transition:border-color .15s ease,background .15s ease;
+}
+.c25-menu-item:hover{border-color:#e4b35d;background:#442f23}
+.c25-menu-item b{display:block;font-size:12.5px;color:#fff2dc}
+.c25-menu-item small{display:block;font-size:11px;color:#d6bfa2;margin-top:2px}
+.c25-menu-price{font-size:12px;font-weight:800;color:#f3c56e;white-space:nowrap}
+
+.c25-npc-hero{display:flex;align-items:center;gap:10px}
+.c25-npc-photo{
+  width:58px;height:72px;border-radius:10px;overflow:hidden;flex:none;
+  border:1.5px solid #dca954;background:#2f2018;
+}
+.c25-npc-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.c25-npc-meta{min-width:0;flex:1}
+.c25-npc-meta h4{margin:0 0 2px;font-size:14px;color:#fff2dc}
+.c25-npc-meta small{display:block;font-size:11px;color:#d8c1a6}
+.c25-quote{
+  font-size:12px;line-height:1.48;color:#f3e3cc;font-style:italic;
+  padding:8px 10px;border-radius:10px;background:rgba(255,244,225,.06);
+  border-left:2.5px solid #dda952;
+}
+.c25-act-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.c25-act-btn{
+  padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(226,184,116,.34);background:#36251c;color:#fae8cb;
+  transition:background .14s ease;
+}
+.c25-act-btn:hover{background:#4b3326}
+.c25-act-btn.primary{background:linear-gradient(135deg,#e2ae53,#ba7e24);color:#22130b;border-color:#f4cd80}
+.c25-act-btn.full{grid-column:1 / -1}
+.c25-act-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.c25-guest-list{display:flex;flex-direction:column;gap:6px}
+.c25-guest-chip{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;
+  border:1px solid rgba(226,184,116,.24);background:rgba(42,28,21,.76);
+  color:#f6e4c9;cursor:pointer;text-align:left;
+}
+.c25-guest-chip:hover,.c25-guest-chip.active{border-color:#e5b459;background:#442f23}
+.c25-guest-chip img{width:32px;height:32px;border-radius:50%;object-fit:cover;object-position:top center;border:1px solid #d9a44a}
+.c25-guest-chip div{min-width:0;flex:1}
+.c25-guest-chip b{display:block;font-size:12px;color:#fff2dc}
+.c25-guest-chip small{display:block;font-size:10.5px;color:#cfb89c}
+
+@media (max-width:860px){
+  .c25-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 260px}
+  .c25-side{border-left:none;border-top:1px solid rgba(226,184,116,.24)}
+}
+
+/* === v7.0.0: Park 2.5D & Restaurant 2.5D Venue Themes === */
+.park25d-theme{background:#121e19;color:#edf7f1}
+.park25d-theme .c25-topbar{background:#172720;border-bottom-color:rgba(134,196,158,.28)}
+.park25d-theme .c25-badge{background:rgba(126,196,155,.16);border-color:rgba(126,196,155,.45);color:#b7f0cc}
+.park25d-theme .c25-pill,.park25d-theme .c25-nav-btn{background:#1e332a;border-color:rgba(134,196,158,.32);color:#e8f7ee}
+.park25d-theme .c25-nav-btn:hover{background:#294639}
+.park25d-theme .c25-nav-btn.primary,.park25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#66b989,#3d8a60);color:#0e1d15;border-color:#9be2b8}
+.park25d-theme .c25-side{background:#15231d;border-left-color:rgba(134,196,158,.24)}
+.park25d-theme .c25-card{background:rgba(28,46,38,.82);border-color:rgba(134,196,158,.24)}
+.park25d-theme .c25-menu-item,.park25d-theme .c25-guest-chip,.park25d-theme .c25-act-btn{background:rgba(26,43,35,.85);border-color:rgba(134,196,158,.26);color:#eaf7ef}
+.park25d-theme .c25-menu-item:hover,.park25d-theme .c25-guest-chip:hover,.park25d-theme .c25-guest-chip.active,.park25d-theme .c25-act-btn:hover{border-color:#7fd4a2;background:#264034}
+.park25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#66b989,#3d8a60);color:#0e1d15;border-color:#9be2b8}
+
+.rest25d-theme{background:#1c1115;color:#faf0e8}
+.rest25d-theme .c25-topbar{background:#26161b;border-bottom-color:rgba(228,176,118,.3)}
+.rest25d-theme .c25-badge{background:rgba(214,108,128,.18);border-color:rgba(228,176,118,.48);color:#f8d4a0}
+.rest25d-theme .c25-pill,.rest25d-theme .c25-nav-btn{background:#341e25;border-color:rgba(228,176,118,.34);color:#fbeee4}
+.rest25d-theme .c25-nav-btn:hover{background:#472933}
+.rest25d-theme .c25-nav-btn.primary,.rest25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#e4b064,#b9762e);color:#1f110c;border-color:#f6d497}
+.rest25d-theme .c25-side{background:#221318;border-left-color:rgba(228,176,118,.24)}
+.rest25d-theme .c25-card{background:rgba(46,26,33,.84);border-color:rgba(228,176,118,.26)}
+.rest25d-theme .c25-menu-item,.rest25d-theme .c25-guest-chip,.rest25d-theme .c25-act-btn{background:rgba(42,24,30,.88);border-color:rgba(228,176,118,.28);color:#faf0e8}
+.rest25d-theme .c25-menu-item:hover,.rest25d-theme .c25-guest-chip:hover,.rest25d-theme .c25-guest-chip.active,.rest25d-theme .c25-act-btn:hover{border-color:#e4b064;background:#442630}
+.rest25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#e4b064,#b9762e);color:#1f110c;border-color:#f6d497}
+
+/* === v7.1.0: Mall 2.5D & Salon 2.5D Venue Themes === */
+.mall25d-theme{background:#131824;color:#f2f5fb}
+.mall25d-theme .c25-topbar{background:#1a2232;border-bottom-color:rgba(218,190,136,.3)}
+.mall25d-theme .c25-badge{background:rgba(218,190,136,.16);border-color:rgba(218,190,136,.48);color:#f4dfa8}
+.mall25d-theme .c25-pill,.mall25d-theme .c25-nav-btn{background:#232e44;border-color:rgba(218,190,136,.32);color:#eef3fc}
+.mall25d-theme .c25-nav-btn:hover{background:#2f3e5a}
+.mall25d-theme .c25-nav-btn.primary,.mall25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#e5c176,#b88c3b);color:#18130a;border-color:#f8dfa5}
+.mall25d-theme .c25-side{background:#171e2d;border-left-color:rgba(218,190,136,.24)}
+.mall25d-theme .c25-card{background:rgba(32,42,62,.84);border-color:rgba(218,190,136,.24)}
+.mall25d-theme .c25-menu-item,.mall25d-theme .c25-guest-chip,.mall25d-theme .c25-act-btn{background:rgba(28,37,55,.88);border-color:rgba(218,190,136,.26);color:#f2f5fb}
+.mall25d-theme .c25-menu-item:hover,.mall25d-theme .c25-guest-chip:hover,.mall25d-theme .c25-guest-chip.active,.mall25d-theme .c25-act-btn:hover{border-color:#e5c176;background:#2a3752}
+.mall25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#e5c176,#b88c3b);color:#18130a;border-color:#f8dfa5}
+
+.salon25d-theme{background:#21141c;color:#fdf2f6}
+.salon25d-theme .c25-topbar{background:#2c1b25;border-bottom-color:rgba(235,172,190,.3)}
+.salon25d-theme .c25-badge{background:rgba(235,172,190,.18);border-color:rgba(235,172,190,.5);color:#ffd5e2}
+.salon25d-theme .c25-pill,.salon25d-theme .c25-nav-btn{background:#3b2432;border-color:rgba(235,172,190,.34);color:#fdeef4}
+.salon25d-theme .c25-nav-btn:hover{background:#4f3143}
+.salon25d-theme .c25-nav-btn.primary,.salon25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#ea9ab3,#c16886);color:#220e16;border-color:#ffc7d8}
+.salon25d-theme .c25-side{background:#261720;border-left-color:rgba(235,172,190,.24)}
+.salon25d-theme .c25-card{background:rgba(52,32,44,.84);border-color:rgba(235,172,190,.26)}
+.salon25d-theme .c25-menu-item,.salon25d-theme .c25-guest-chip,.salon25d-theme .c25-act-btn{background:rgba(46,28,39,.88);border-color:rgba(235,172,190,.28);color:#fdf2f6}
+.salon25d-theme .c25-menu-item:hover,.salon25d-theme .c25-guest-chip:hover,.salon25d-theme .c25-guest-chip.active,.salon25d-theme .c25-act-btn:hover{border-color:#ea9ab3;background:#482c3d}
+.salon25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#ea9ab3,#c16886);color:#220e16;border-color:#ffc7d8}
+
+/* === v7.2.0: Resort 2.5D & Night Market 2.5D Venue Themes === */
+.resort25d-theme{background:#0e252e;color:#eafaf8}
+.resort25d-theme .c25-topbar{background:#12333e;border-bottom-color:rgba(130,228,220,.3)}
+.resort25d-theme .c25-badge{background:rgba(120,228,218,.16);border-color:rgba(120,228,218,.48);color:#a6f7ef}
+.resort25d-theme .c25-pill,.resort25d-theme .c25-nav-btn{background:#19424f;border-color:rgba(130,228,220,.34);color:#e6faf8}
+.resort25d-theme .c25-nav-btn:hover{background:#225565}
+.resort25d-theme .c25-nav-btn.primary,.resort25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#66dfd2,#2d9e96);color:#062124;border-color:#aefbf2}
+.resort25d-theme .c25-side{background:#102b35;border-left-color:rgba(130,228,220,.24)}
+.resort25d-theme .c25-card{background:rgba(22,56,68,.84);border-color:rgba(130,228,220,.26)}
+.resort25d-theme .c25-menu-item,.resort25d-theme .c25-guest-chip,.resort25d-theme .c25-act-btn{background:rgba(19,49,59,.88);border-color:rgba(130,228,220,.28);color:#eafaf8}
+.resort25d-theme .c25-menu-item:hover,.resort25d-theme .c25-guest-chip:hover,.resort25d-theme .c25-guest-chip.active,.resort25d-theme .c25-act-btn:hover{border-color:#66dfd2;background:#1e4d5c}
+.resort25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#66dfd2,#2d9e96);color:#062124;border-color:#aefbf2}
+
+.nightmarket25d-theme{background:#1b1018;color:#fff2e6}
+.nightmarket25d-theme .c25-topbar{background:#28151f;border-bottom-color:rgba(255,186,104,.32)}
+.nightmarket25d-theme .c25-badge{background:rgba(255,134,88,.18);border-color:rgba(255,186,104,.5);color:#ffdca8}
+.nightmarket25d-theme .c25-pill,.nightmarket25d-theme .c25-nav-btn{background:#381d28;border-color:rgba(255,186,104,.34);color:#ffefe0}
+.nightmarket25d-theme .c25-nav-btn:hover{background:#4c2735}
+.nightmarket25d-theme .c25-nav-btn.primary,.nightmarket25d-theme .c25-act-btn.primary{background:linear-gradient(135deg,#f5b158,#c95d36);color:#1f0b07;border-color:#ffe0a8}
+.nightmarket25d-theme .c25-side{background:#22121b;border-left-color:rgba(255,186,104,.24)}
+.nightmarket25d-theme .c25-card{background:rgba(48,24,34,.86);border-color:rgba(255,186,104,.26)}
+.nightmarket25d-theme .c25-menu-item,.nightmarket25d-theme .c25-guest-chip,.nightmarket25d-theme .c25-act-btn{background:rgba(42,21,30,.9);border-color:rgba(255,186,104,.28);color:#fff2e6}
+.nightmarket25d-theme .c25-menu-item:hover,.nightmarket25d-theme .c25-guest-chip:hover,.nightmarket25d-theme .c25-guest-chip.active,.nightmarket25d-theme .c25-act-btn:hover{border-color:#f5b158;background:#472330}
+.nightmarket25d-theme .c25-stage-tools button.active{background:linear-gradient(135deg,#f5b158,#c95d36);color:#1f0b07;border-color:#ffe0a8}
+
+/* === v7.2.0: Shared stat & topbar layout polish === */
+.c25-brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.c25-stats{display:grid;gap:6px;margin-top:6px}
+.c25-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.c25-stat:last-child{border-bottom:none}
+.c25-btn-row{display:grid;gap:8px;margin-top:10px}
+.c25-menu-list{display:grid;gap:8px;margin-top:8px}
+.c25-npc-head{display:flex;align-items:center;gap:10px;margin:8px 0}
+.c25-npc-ava{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35)}

@@ -12,7 +12,7 @@
   const runtime = {
     tierId: 'home_room',
     gridSize: 8,
-    player: { x: 3, y: 2, moving: false, facingLeft: false },
+    player: { x: 3, y: 2, moving: false, running: false, facingLeft: false, pose: 'idle', prop: null, poseHoldSec: 0 },
     path: [],
     pathIdx: 0,
     pendingItem: null,
@@ -607,12 +607,20 @@
         hidePopover();
         const B = getBridge();
         if (B) B.sfx('tap');
+        const resolvedPose = (window.HomeChibiRig && window.HomeChibiRig.resolveActivityPose)
+          ? window.HomeChibiRig.resolveActivityPose(item, action, false)
+          : { state: 'interact', prop: null };
+        runtime.player.pose = resolvedPose.state;
+        runtime.player.prop = resolvedPose.prop;
+        runtime.player.poseHoldSec = 0;
         runtime.activity = {
           item,
           action,
+          pose: resolvedPose.state,
+          prop: resolvedPose.prop,
           verb: window.HomeInteraction.getActivityVerb(action),
           elapsed: 0,
-          duration: 1.25
+          duration: 1.55
         };
       };
     });
@@ -633,8 +641,10 @@
     const rec = guest.history || { count: 1, lastActivityLabel: '', giftsReceived: 0 };
     const hearts = Math.min(5, Math.floor((npc.rel || 0) / 20));
     const hStr = '♥'.repeat(hearts) + '♡'.repeat(5 - hearts);
-    const greet = window.HomeNpc.getGreetingLine(npc, h25);
-    const spUrl = window.HomeNpc.getNpcSpriteUrl(npc.id);
+    const isSpouse = Boolean(guest.isSpouse);
+    const greet = window.HomeNpc.getGreetingLine(npc, h25, isSpouse);
+    const spUrl = (npc.portraitReal ? (npc.portraitReal + '?v=' + (window.APP_VERSION || '6.7.0')) : window.HomeNpc.getNpcSpriteUrl(npc.id));
+    const actList = (isSpouse && window.HomeNpc.SPOUSE_ACTIVITIES) ? window.HomeNpc.SPOUSE_ACTIVITIES : window.HomeNpc.GUEST_ACTIVITIES;
 
     pop.innerHTML =
       '<div class="h25-pop-head">' +
@@ -649,7 +659,7 @@
       '</div>' +
       '<div class="h25-guest-quote">"' + greet + '"</div>' +
       '<div class="h25-pop-actions h25-guest-acts">' +
-        window.HomeNpc.GUEST_ACTIVITIES.map((a, idx) =>
+        actList.map((a, idx) =>
           '<button type="button" class="h25-act-btn" data-h25-gact="' + idx + '">' +
             '<strong>' + a.label + '</strong>' +
             '<span>' + a.meta + '</span>' +
@@ -683,7 +693,7 @@
     if (dismissBtn) {
       dismissBtn.onclick = () => {
         hidePopover();
-        window.HomeNpc.dismissGuest(ensureHome25dState(), getBridge());
+        if (isSpouse) { B.toast(npc.name + ' là bạn đời sống chung nhà với bạn đó!'); } else { window.HomeNpc.dismissGuest(ensureHome25dState(), getBridge()); }
         updateHud();
       };
     }
@@ -691,17 +701,22 @@
     pop.querySelectorAll('[data-h25-gact]').forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.getAttribute('data-h25-gact'));
-        const act = window.HomeNpc.GUEST_ACTIVITIES[idx];
+        const act = actList[idx];
         if (!act) return;
         hidePopover();
         if (B) B.sfx('tap');
+        runtime.player.pose = 'talk';
+        runtime.player.prop = null;
+        runtime.player.poseHoldSec = 0;
         runtime.activity = {
           kind: 'guest',
           npc,
           action: act,
+          pose: 'talk',
+          prop: null,
           verb: act.verb || (act.label + '...'),
           elapsed: 0,
-          duration: 1.25
+          duration: 1.55
         };
       };
     });
@@ -770,20 +785,24 @@
         ? ('Đã ghé ' + rec.count + ' lần' + (rec.lastActivityLabel ? ' · Lần cuối: ' + rec.lastActivityLabel : ''))
         : 'Chưa từng ghé thăm nhà bạn';
 
-      return '<div class="h25-guest-row ' + (isHere ? 'is-here' : '') + '">' +
-        '<img class="h25-guest-row-thumb" src="' + spUrl + '" alt="' + npc.name + '">' +
-        '<div class="h25-guest-row-meta">' +
-          '<div class="h25-guest-row-head"><strong>' + npc.name + '</strong><span>' + npc.job + '</span></div>' +
-          '<div class="h25-guest-hearts">' + hStr + ' <small>(' + (npc.rel || 0) + '/100)</small></div>' +
-          '<p>' + memText + '</p>' +
-        '</div>' +
-        '<div class="h25-guest-row-act">' +
-          (isHere
+      const spouseId = B.getSpouseId ? B.getSpouseId() : null;
+      const isSpouseRow = Boolean(spouseId && npc.id === spouseId);
+      const actHtml = isSpouseRow
+        ? (isHere
+            ? '<button type="button" class="h25-btn h25-btn-primary" data-guest-talk="' + npc.id + '">Trò chuyện</button>'
+            : '<span class="h25-btn h25-btn-soft" style="opacity:.75;cursor:default">Đang ở nhà</span>')
+        : (isHere
             ? '<button type="button" class="h25-btn h25-btn-primary" data-guest-talk="' + npc.id + '">Tiếp đón</button>' +
               '<button type="button" class="h25-btn h25-btn-soft" data-guest-leave="' + npc.id + '">Tiễn về</button>'
-            : '<button type="button" class="h25-btn h25-btn-primary" data-guest-invite="' + npc.id + '">Mời về nhà</button>'
-          ) +
+            : '<button type="button" class="h25-btn h25-btn-primary" data-guest-invite="' + npc.id + '">Mời về nhà</button>');
+      return '<div class="h25-guest-row ' + (isHere ? 'is-here' : '') + (isSpouseRow ? ' is-spouse' : '') + '">' +
+        '<img class="h25-guest-row-thumb" src="' + spUrl + '" alt="' + npc.name + '">' +
+        '<div class="h25-guest-row-meta">' +
+          '<div class="h25-guest-row-head"><strong>' + npc.name + (isSpouseRow ? ' · Bạn đời' : '') + '</strong><span>' + npc.job + '</span></div>' +
+          '<div class="h25-guest-hearts">' + hStr + ' <small>(' + (npc.rel || 0) + '/100)</small></div>' +
+          '<p>' + (isSpouseRow ? 'Đang sống chung nhà cùng bạn.' : memText) + '</p>' +
         '</div>' +
+        '<div class="h25-guest-row-act">' + actHtml + '</div>' +
       '</div>';
     }).join('');
 
@@ -1063,13 +1082,31 @@
   }
 
   function stepPlayer(dtSec) {
-    if (!runtime.player.moving || runtime.pathIdx >= runtime.path.length) return;
+    if (!runtime.player.moving || runtime.pathIdx >= runtime.path.length) {
+      runtime.player.running = false;
+      if (!runtime.activity && runtime.player.poseHoldSec > 0) {
+        runtime.player.poseHoldSec -= dtSec;
+        if (runtime.player.poseHoldSec <= 0) {
+          runtime.player.poseHoldSec = 0;
+          runtime.player.pose = 'idle';
+          runtime.player.prop = null;
+        }
+      }
+      return;
+    }
+    if (runtime.player.pose !== 'idle') {
+      runtime.player.pose = 'idle';
+      runtime.player.prop = null;
+      runtime.player.poseHoldSec = 0;
+    }
+    const remSteps = runtime.path.length - runtime.pathIdx;
+    runtime.player.running = remSteps >= 4 || (runtime.player.running && remSteps >= 2);
     const target = runtime.path[runtime.pathIdx];
     const dx = target.x - runtime.player.x;
     const dy = target.y - runtime.player.y;
     if (Math.abs(dx - dy) > 0.01) runtime.player.facingLeft = (dx - dy) < 0;
     const dist = Math.hypot(dx, dy);
-    const speed = 3.4;
+    const speed = runtime.player.running ? 4.85 : 3.4;
     const step = speed * dtSec;
 
     if (dist <= step) {
@@ -1078,6 +1115,7 @@
       runtime.pathIdx++;
       if (runtime.pathIdx >= runtime.path.length) {
         runtime.player.moving = false;
+        runtime.player.running = false;
         runtime.path = [];
         const h25 = ensureHome25dState();
         if (h25) {
@@ -1109,6 +1147,15 @@
       if (runtime.activity.elapsed >= runtime.activity.duration) {
         const done = runtime.activity;
         runtime.activity = null;
+        if (done.pose && (done.pose === 'sit' || done.pose === 'lie' || done.pose === 'mirror' || done.pose === 'talk')) {
+          runtime.player.pose = done.pose;
+          runtime.player.prop = done.prop || null;
+          runtime.player.poseHoldSec = 5.5;
+        } else {
+          runtime.player.pose = 'idle';
+          runtime.player.prop = null;
+          runtime.player.poseHoldSec = 0;
+        }
         const res = (done.kind === 'guest' && window.HomeNpc)
           ? window.HomeNpc.executeGuestActivity(done.npc, done.action, ensureHome25dState(), getBridge())
           : window.HomeInteraction.executeAction(done.item, done.action, ensureHome25dState(), getBridge());
@@ -1143,6 +1190,7 @@
         tier: window.HomeFurniture.getTier(runtime.tierId),
         items: h25.layout,
         player: runtime.player,
+        outfit: (B && typeof B.getState === 'function' && B.getState()) ? B.getState().outfit : null,
         path: runtime.player.moving ? runtime.path.slice(Math.max(0, runtime.pathIdx - 1)) : [],
         hoverTile: runtime.hoverTile,
         hoverUid: runtime.hoverUid,
@@ -1178,7 +1226,7 @@
           '<span class="h25-pill"><b id="h25CashVal">0đ</b></span>' +
           '<span class="h25-pill is-energy-pill">Năng lượng <b id="h25EnergyVal">85%</b></span>' +
           '<button type="button" class="h25-icon-btn h25-mobile-needs-btn" id="h25MobileNeedsBtn">Sinh hoạt</button>' +
-          '<button type="button" class="h25-icon-btn" id="h25CloseTopBtn">Về tiệm</button>' +
+          '<button type="button" class="h25-icon-btn" id="h25GoParkBtn">Công viên</button><button type="button" class="h25-icon-btn" id="h25GoCafeBtn">Cà phê</button><button type="button" class="h25-icon-btn" id="h25GoRestBtn">Nhà hàng</button><button type="button" class="h25-icon-btn" id="h25GoMallBtn">TTTM</button><button type="button" class="h25-icon-btn" id="h25GoSalonBtn">Salon</button><button type="button" class="h25-icon-btn" id="h25GoResortBtn">Nghỉ dưỡng</button><button type="button" class="h25-icon-btn" id="h25GoMarketBtn">Chợ đêm</button><button type="button" class="h25-icon-btn" id="h25CloseTopBtn">Về tiệm</button>' +
         '</div>' +
       '</header>' +
       '<div class="h25-body">' +
@@ -1258,6 +1306,20 @@
     bindCanvasGestures();
 
     overlayEl.querySelector('#h25CloseTopBtn').onclick = () => close(false);
+    const parkBtn = overlayEl.querySelector('#h25GoParkBtn');
+    if (parkBtn) parkBtn.addEventListener('click', () => { close(true); if (window.Park25D && window.Park25D.open) window.Park25D.open(); });
+    const mallBtn = overlayEl.querySelector('#h25GoMallBtn');
+    if (mallBtn) mallBtn.addEventListener('click', () => { close(true); if (window.Mall25D && window.Mall25D.open) window.Mall25D.open(); });
+    const salonBtn = overlayEl.querySelector('#h25GoSalonBtn');
+    if (salonBtn) salonBtn.addEventListener('click', () => { close(true); if (window.Salon25D && window.Salon25D.open) window.Salon25D.open(); });
+    const resortBtn = overlayEl.querySelector('#h25GoResortBtn');
+    if (resortBtn) resortBtn.addEventListener('click', () => { close(true); if (window.Resort25D && window.Resort25D.open) window.Resort25D.open(); });
+    const marketBtn = overlayEl.querySelector('#h25GoMarketBtn');
+    if (marketBtn) marketBtn.addEventListener('click', () => { close(true); if (window.NightMarket25D && window.NightMarket25D.open) window.NightMarket25D.open(); });
+    const restBtn = overlayEl.querySelector('#h25GoRestBtn');
+    if (restBtn) restBtn.addEventListener('click', () => { close(true); if (window.Restaurant25D && window.Restaurant25D.open) window.Restaurant25D.open(); });
+    const cafeBtn = overlayEl.querySelector('#h25GoCafeBtn');
+    if (cafeBtn) cafeBtn.onclick = () => { close(true); if (window.Cafe25D && window.Cafe25D.open) window.Cafe25D.open(); };
     overlayEl.querySelector('#h25BackShopBtn').onclick = () => {
       const B = getBridge();
       if (B) B.openShop();
@@ -1486,6 +1548,9 @@
 
   function close(silent) {
     if (!opened) return;
+    if (window.HomeNpc && window.HomeNpc.checkAutoLeave) {
+      window.HomeNpc.checkAutoLeave(ensureHome25dState(), getBridge(), 'leave_home');
+    }
     if (runtime.buildMode) setBuildMode(false);
     opened = false;
     cancelAnimationFrame(rafId);
@@ -1497,7 +1562,6 @@
       const gm = overlayEl.querySelector('#h25GuestModal');
       const tm = overlayEl.querySelector('#h25TierModal');
       if (nm) nm.hidden = true;
-      if (pm) pm.hidden = true;
       if (gm) gm.hidden = true;
       if (tm) tm.hidden = true;
     }

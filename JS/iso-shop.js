@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.6.11';
+  const V = '?v=' + (window.APP_VERSION || '6.0.3');
   const STORAGE_KEY = 'an-nhien-iso-layout-v1';
   const PRESET_KEY = 'an-nhien-iso-presets-v1';
 
@@ -1479,24 +1479,49 @@
 
   // Draw walking chibi actor
   function drawActor(a) {
-    const im = loadImg(CHIBI_SRCS[a.sprite || a.kind]);
-    if (!im.complete || !im.naturalWidth) return;
     const pos = gridToScreen(a.x, a.y);
+    const im = loadImg(CHIBI_SRCS[a.sprite || a.kind]);
     const drawH = 130 * cam.zoom;
-    const drawW = drawH * (im.naturalWidth / im.naturalHeight);
-    const bounce = Math.abs(Math.sin(a.bob)) * 5.0 * cam.zoom;
 
-    ctx.save();
-    // Soft shadow
-    ctx.fillStyle = 'rgba(22,11,5,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y + 2 * cam.zoom, 20 * cam.zoom, 9 * cam.zoom, 0, 0, Math.PI * 2);
-    ctx.fill();
+    // Owner + All Boutique NPCs (customers & staff): articulated 2D Chibi skeletal rig!
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function' && (a.kind === 'owner' || (im && im.complete && im.naturalWidth > 0))) {
+      const moving = Boolean(a.path && a.path.length > 0);
+      const isOwner = a.kind === 'owner';
+      const poseState = moving
+        ? (isOwner && a.path.length >= 4 ? 'run' : 'walk')
+        : 'idle';
+      const liveOutfit = (isOwner && window.HomeBridge && typeof window.HomeBridge.getState === 'function' && window.HomeBridge.getState())
+        ? window.HomeBridge.getState().outfit
+        : null;
+      window.HomeChibiRig.draw(ctx, {
+        actorId: isOwner ? 'owner' : (a.id || (a.kind + '_' + (a.sprite || 'npc'))),
+        npcSprite: isOwner ? null : (a.sprite || a.kind),
+        x: pos.x,
+        y: pos.y,
+        zoom: cam.zoom * 1.26,
+        facingLeft: Boolean(a.flip),
+        state: poseState,
+        nowMs: performance.now(),
+        headImg: (im && im.complete && im.naturalWidth > 0) ? im : null,
+        outfit: liveOutfit
+      });
+    } else {
+      if (!im.complete || !im.naturalWidth) return;
+      const drawW = drawH * (im.naturalWidth / im.naturalHeight);
+      const bounce = Math.abs(Math.sin(a.bob)) * 5.0 * cam.zoom;
 
-    ctx.translate(pos.x, pos.y - bounce);
-    if (a.flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
-    ctx.restore();
+      ctx.save();
+      // Soft shadow
+      ctx.fillStyle = 'rgba(22,11,5,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y + 2 * cam.zoom, 20 * cam.zoom, 9 * cam.zoom, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(pos.x, pos.y - bounce);
+      if (a.flip) ctx.scale(-1, 1);
+      ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    }
 
     // Subtle boutique thought bubble when customer pauses at rack/mirror/counter
     if (isCustomerActor(a) && a.bubble && (!a.path || a.path.length === 0)) {

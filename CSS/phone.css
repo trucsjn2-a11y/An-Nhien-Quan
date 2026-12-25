@@ -503,3 +503,244 @@ body main{
 }
 .ip18-sound-btn:hover{background:rgba(255,255,255,.22)}
 .ip18-sound-btn.is-muted{opacity:.65;background:rgba(255,90,90,.2);border-color:rgba(255,120,120,.4)}
+
+/* === v6.5.0: In-Phone Contacts App (Danh bạ) === */
+.ip18-home-view{flex:1;min-height:0;display:flex;flex-direction:column}
+.ip18-home-view[hidden]{display:none !important}
+.ip18-contacts-view{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  background:linear-gradient(180deg,rgba(26,18,22,.94),rgba(18,13,17,.97));
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  color:#fff6ea;
+  overflow:hidden;
+}
+.ip18-contacts-view[hidden]{display:none !important}
+.ipc-head{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding:8px 14px 8px;
+  border-bottom:1px solid rgba(255,235,205,.12);
+}
+.ipc-back{
+  justify-self:start;
+  border:0;
+  background:transparent;
+  color:#f2c98a;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  padding:3px 4px;
+}
+.ipc-back:hover{color:#ffe2b3}
+.ipc-title{
+  font-size:14px;
+  font-weight:800;
+  color:#fff8ee;
+  letter-spacing:.2px;
+}
+.ipc-count{
+  justify-self:end;
+  font-size:11px;
+  font-weight:700;
+  color:#d9c6b0;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+}
+.ipc-search-wrap{padding:8px 12px 6px}
+.ipc-search{
+  width:100%;
+  box-sizing:border-box;
+  padding:7px 11px;
+  border-radius:11px;
+  border:1px solid rgba(255,235,205,.16);
+  background:rgba(255,255,255,.08);
+  color:#fff8ee;
+  font-size:12px;
+  outline:none;
+}
+.ipc-search::placeholder{color:rgba(255,235,205,.52)}
+.ipc-search:focus{border-color:#e6ba71;background:rgba(255,255,255,.12)}
+.ipc-filters{
+  display:flex;
+  gap:5px;
+  padding:0 12px 8px;
+  overflow-x:auto;
+}
+.ipc-pill{
+  border:1px solid rgba(255,235,205,.16);
+  background:rgba(255,255,255,.06);
+  color:#dfd0be;
+  font-size:11px;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:999px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.ipc-pill.active{
+  background:linear-gradient(135deg,#d8a862,#b57d3b);
+  border-color:#f2cc8c;
+  color:#1f130c;
+}
+.ipc-list{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:4px 10px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.ipc-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  text-align:left;
+  padding:8px 10px;
+  border-radius:14px;
+  border:1px solid rgba(255,235,205,.11);
+  background:rgba(255,255,255,.055);
+  color:#fff6ea;
+  cursor:pointer;
+  transition:background .15s,border-color .15s,transform .12s;
+}
+.ipc-row:hover{background:rgba(255,255,255,.10);border-color:rgba(230,186,113,.45);transform:translateY(-1px)}
+.ipc-row.is-unmet{opacity:.78}
+.ipc-avatar{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  border:2px solid #e6ba71;
+  overflow:hidden;
+  flex:none;
+  background:#231814;
+}
+.ipc-avatar img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.ipc-row-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ipc-row-top{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.ipc-row-top b{font-size:13px;color:#fff8ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ipc-row-top span,.ipc-row-top em{flex-shrink:0;white-space:nowrap;font-size:9px !important;padding:1px 6px !important}
+.ipc-rom-tag{
+  font-style:normal;
+  font-size:9.5px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(232,126,158,.22);
+  color:#ffb8cf;
+  border:1px solid rgba(232,126,158,.45);
+}
+.ipc-met-tag{
+  margin-left:auto;
+  font-size:9.5px;
+  font-weight:700;
+  padding:1px 6px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  color:#bbaea0;
+}
+.ipc-met-tag.met{background:rgba(110,208,145,.18);color:#9ce8b6}
+.ipc-row-sub{font-size:11px;color:#d8c7b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipc-row-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px}
+.ipc-hearts{color:#f090a8;letter-spacing:1px}
+.ipc-loc{color:#e6c796;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipc-chev{color:rgba(255,235,205,.45);font-size:18px;line-height:1;flex:none}
+.ipc-empty{padding:28px 16px;text-align:center;font-size:12px;color:#cbbba8;line-height:1.5}
+
+/* Detail Screen */
+.ipc-detail-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:12px 12px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.ipc-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding-bottom:4px}
+.ipc-hero-photo{
+  width:104px;
+  height:138px;
+  border-radius:16px;
+  border:2.5px solid #e6ba71;
+  overflow:hidden;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);
+  margin-bottom:4px;
+  background:#231814;
+}
+.ipc-hero-photo img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.ipc-hero-name{font-size:16px;font-weight:800;color:#fff8ee}
+.ipc-hero-sub{font-size:11.5px;color:#d9c7b2}
+.ipc-hero-phone{font-size:11.5px;font-weight:700;color:#f0c988;letter-spacing:.4px}
+.ipc-hero-hearts{font-size:12.5px;color:#f28fa8;margin-top:2px}
+.ipc-hero-hearts small{color:#cbbba8;font-size:10.5px}
+.ipc-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ipc-act-btn{
+  border:0;
+  border-radius:12px;
+  padding:9px 8px;
+  font-size:11.5px;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .12s,filter .15s;
+}
+.ipc-act-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}
+.ipc-act-btn:disabled{opacity:.48;cursor:not-allowed}
+.ipc-act-btn.primary{background:linear-gradient(135deg,#c95c7c,#9e3d5b);color:#fff}
+.ipc-act-btn.gold{background:linear-gradient(135deg,#e2b66c,#b9843e);color:#20130a}
+.ipc-reply-bubble{
+  padding:9px 11px;
+  border-radius:14px 14px 14px 4px;
+  background:rgba(232,126,158,.18);
+  border:1px solid rgba(232,126,158,.42);
+}
+.ipc-reply-bubble small{display:block;font-size:10px;font-weight:700;color:#ffc4d7;margin-bottom:3px}
+.ipc-reply-bubble p{margin:0;font-size:11.5px;line-height:1.45;color:#fff5f8}
+.ipc-unmet-note{
+  padding:8px 10px;
+  border-radius:11px;
+  background:rgba(230,186,113,.13);
+  border:1px solid rgba(230,186,113,.32);
+  font-size:11px;
+  line-height:1.45;
+  color:#f5deb4;
+}
+.ipc-card{
+  padding:9px 10px;
+  border-radius:12px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,235,205,.1);
+}
+.ipc-card.unlocked{background:rgba(110,208,145,.12);border-color:rgba(110,208,145,.38)}
+.ipc-card small{display:block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.35px;color:#c9b49c;margin-bottom:3px}
+.ipc-card p{margin:0;font-size:11.5px;line-height:1.45;color:#f3e7d8}
+.ipc-card b{font-size:11.5px;color:#fff6ea}
+.ipc-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ipc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.ipc-tag{
+  font-size:10.5px;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,235,205,.14);
+  color:#f5e9da;
+}
+.ipc-tag.gift{background:rgba(230,186,113,.15);border-color:rgba(230,186,113,.38);color:#f8dca6}
+.ipc-sched{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#e8d9c7}
+.ipc-sched b{color:#f2c98a}
+/* === v6.6.0: Phone Romance Action Buttons === */
+.ipc-rom-tag.is-partner{background:linear-gradient(135deg,#cf4f7a,#9e3156);color:#fff;border-color:#ff94b8}
+.ipc-actions.rom-row{margin-top:-2px}
+.ipc-act-btn.soft{background:rgba(255,255,255,.11);color:#f5e9da;border:1px solid rgba(255,235,205,.18)}
+.ipc-act-btn.rose{background:linear-gradient(135deg,#d66588,#a93f62);color:#fff}
+.ipc-act-btn.confess{background:linear-gradient(135deg,#e25884,#b52c58);color:#fff;box-shadow:0 4px 12px rgba(214,88,132,.38)}
+/* === v6.7.0: Phone Spouse Badge & Propose Button === */
+.ipc-rom-tag.is-spouse{background:linear-gradient(135deg,#e0ae4e,#ad771d);color:#fff;border-color:#f6d48b}
+.ipc-act-btn.wedding{background:linear-gradient(135deg,#e2b04e,#b27a1e);color:#fff;box-shadow:0 4px 12px rgba(212,154,58,.4)}
