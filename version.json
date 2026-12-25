@@ -1,6 +1,6 @@
 {
-  "v": "7.13.19",
-  "version": "7.13.19",
+  "v": "7.13.21",
+  "version": "7.13.21",
   "notes": "Nang cap cham diem trang phuc an (xet hai hoa mau sac va tru diem mac lech ngu canh do ngu/do boi/the thao) dong thoi an hoan toan con so diem tren giao dien StyleFeed.",
-  "note": "Fix mobile landscape layout collision (guard desktop min-width:860px sidebar with min-height:541px, clean bottom nav bar + safe-area insets + compact landscape iPhone 18 overlay)"
+  "note": "Mobile portrait Wardrobe Bottom Sheet (44dvh 3-column drawer + top-half unobstructed full-body character view + compact single-row search/filter controls)"
 }
