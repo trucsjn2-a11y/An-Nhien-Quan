@@ -459,48 +459,52 @@
       );
     }
 
-    function drawPlayer(player, nowMs) {
+    function drawPlayer(player, nowMs, outfit) {
       const c = gridToScreen(player.x + 0.5, player.y + 0.5);
-      const bob = player.moving ? Math.abs(Math.sin(nowMs * 0.015)) * 5.5 * cam.zoom : Math.sin(nowMs * 0.0032) * 1.1 * cam.zoom;
       const z = cam.zoom;
-
-      // Ground shadow
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
-      ctx.beginPath();
-      ctx.ellipse(c.x, c.y + 2 * z, 15 * z, 7.5 * z, 0, 0, Math.PI * 2);
-      ctx.fill();
-
       const charSrc = window.HomeFurniture && window.HomeFurniture.CHARACTER_SPRITE;
       const sp = getSprite(charSrc);
-      const baseY = c.y - bob;
+      const activePose = player.moving
+        ? (player.running ? 'run' : 'walk')
+        : (player.pose || 'idle');
 
-      if (sp && sp.loaded && sp.img.naturalWidth > 0) {
-        const targetH = 86 * z;
-        const targetW = targetH * (sp.img.naturalWidth / sp.img.naturalHeight);
-        ctx.save();
-        if (player.facingLeft) {
-          ctx.translate(c.x, 0);
-          ctx.scale(-1, 1);
-          ctx.drawImage(sp.img, -targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
-        } else {
-          ctx.drawImage(sp.img, c.x - targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
-        }
-        ctx.restore();
+      ctx.save();
+      let pillOffsetY = 96 * z;
+
+      if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+        window.HomeChibiRig.draw(ctx, {
+          x: c.x,
+          y: c.y,
+          zoom: z,
+          facingLeft: Boolean(player.facingLeft),
+          state: activePose,
+          prop: player.prop || null,
+          nowMs: nowMs,
+          headImg: (sp && sp.loaded && sp.img.naturalWidth > 0) ? sp.img : null,
+          outfit: outfit || null
+        });
+        pillOffsetY = (activePose === 'lie' ? 56 : (activePose === 'sit' ? 88 : 104)) * z;
       } else {
-        // Fallback silhouette while character sprite loads
+        const bob = player.moving ? Math.abs(Math.sin(nowMs * 0.015)) * 5.5 * z : Math.sin(nowMs * 0.0032) * 1.1 * z;
+        ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
         ctx.beginPath();
-        ctx.moveTo(c.x, baseY - 40 * z);
-        ctx.quadraticCurveTo(c.x + 11 * z, baseY - 22 * z, c.x + 10 * z, baseY - 4 * z);
-        ctx.lineTo(c.x - 10 * z, baseY - 4 * z);
-        ctx.quadraticCurveTo(c.x - 11 * z, baseY - 22 * z, c.x, baseY - 40 * z);
-        ctx.closePath();
-        ctx.fillStyle = '#9e5d6b';
+        ctx.ellipse(c.x, c.y + 2 * z, 15 * z, 7.5 * z, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.beginPath();
-        ctx.arc(c.x, baseY - 48 * z, 9.5 * z, 0, Math.PI * 2);
-        ctx.fillStyle = '#f5d9c3';
-        ctx.fill();
+        const baseY = c.y - bob;
+        if (sp && sp.loaded && sp.img.naturalWidth > 0) {
+          const targetH = 86 * z;
+          const targetW = targetH * (sp.img.naturalWidth / sp.img.naturalHeight);
+          ctx.save();
+          if (player.facingLeft) {
+            ctx.translate(c.x, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(sp.img, -targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
+          } else {
+            ctx.drawImage(sp.img, c.x - targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
+          }
+          ctx.restore();
+        }
+        pillOffsetY = 96 * z + bob;
       }
 
       // Name pill above An Nhiên
@@ -508,7 +512,7 @@
       const label = 'An Nhiên';
       const tw = ctx.measureText(label).width;
       const px = c.x - tw * 0.5 - 7;
-      const py = baseY - 96 * z;
+      const py = c.y - pillOffsetY;
       ctx.fillStyle = 'rgba(30, 21, 16, 0.86)';
       ctx.beginPath();
       ctx.roundRect(px, py, tw + 14, 18, 9);
@@ -646,7 +650,7 @@
 
       for (const r of renderables) {
         if (r.kind === 'player') {
-          drawPlayer(scene.player, nowMs);
+          drawPlayer(scene.player, nowMs, scene.outfit);
         } else if (r.kind === 'visitor') {
           window.HomeNpc.drawVisitor(ctx, gridToScreen, cam.zoom, r.guest, nowMs, Boolean(scene.hoverGuest));
         } else {

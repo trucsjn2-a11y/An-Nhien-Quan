@@ -2,13 +2,29 @@
 (function () {
   'use strict';
 
+  const V = '?v=' + (window.APP_VERSION || '6.0.3');
+
   const NPC_SPRITES = {
-    minh_anh: 'Assets/Home/Characters/npc_minh_anh.webp?v=4.6.6',
-    khanh_vy: 'Assets/Home/Characters/npc_khanh_vy.webp?v=4.6.6',
-    bao_ngoc: 'Assets/Home/Characters/npc_bao_ngoc.webp?v=4.6.6',
-    thanh_phong: 'Assets/Home/Characters/npc_thanh_phong.webp?v=4.6.6',
-    hoang_nam: 'Assets/Home/Characters/npc_hoang_nam.webp?v=4.6.6',
-    tu_linh: 'Assets/Home/Characters/npc_tu_linh.webp?v=4.6.6'
+    minh_anh: 'Assets/Home/Characters/npc_minh_anh.webp' + V,
+    khanh_vy: 'Assets/Home/Characters/npc_khanh_vy.webp' + V,
+    bao_ngoc: 'Assets/Home/Characters/npc_bao_ngoc.webp' + V,
+    thanh_phong: 'Assets/iso/chibi_male_thanh_phong.webp' + V,
+    hoang_nam: 'Assets/iso/chibi_male_hoang_nam.webp' + V,
+    tu_linh: 'Assets/Home/Characters/npc_tu_linh.webp' + V,
+    gia_huy: 'Assets/iso/chibi_male_gia_huy.webp' + V,
+    minh_khoi: 'Assets/iso/chibi_male_minh_khoi.webp' + V
+  };
+  const SPOUSE_ACTIVITIES = [
+    { id: 'spouse_tea', label: 'Pha trà & Trò chuyện vợ chồng', meta: '+15 Tâm trạng · +15 Năng lượng · 20 phút', verb: 'Đang trò chuyện ấm áp bên bạn đời...', rel: 0, mood: 15, energy: 15, mins: 20, cost: 0 },
+    { id: 'spouse_cook', label: 'Cùng nấu bữa cơm tối ấm cúng', meta: '+20 Tâm trạng · +30 No bụng · 35 phút', verb: 'Hai vợ chồng đang nấu bữa tối...', rel: 0, mood: 20, hunger: 30, mins: 35, cost: 0 },
+    { id: 'spouse_movie', label: 'Nằm xem phim thư giãn trên sofa', meta: '+22 Tâm trạng · +10 Năng lượng · 40 phút', verb: 'Đang cùng xem phim trên sofa...', rel: 0, mood: 22, energy: 10, mins: 40, cost: 0 },
+    { id: 'spouse_promo', label: 'Nhờ chồng hỗ trợ quảng bá tiệm', meta: '+3 Danh tiếng · +1 khách VIP ngày mai · 25 phút (1 lần/ngày)', verb: 'Đang bàn kế hoạch quảng bá tiệm...', rel: 0, mood: 10, mins: 25, cost: 0, isSpousePromo: true }
+  ];
+  const SPOUSE_GREETINGS = {
+    thanh_phong: 'Vợ về nhà rồi à! Anh vừa chọn xong vài bức ảnh đẹp của hai đứa để treo góc phòng khách nè.',
+    hoang_nam: 'Mừng em về nhà, bà xã. Hôm nay ở tiệm có mệt không? Ngồi xuống nghỉ chút để anh pha trà cho em nhé.',
+    gia_huy: 'Nhà mình có em về là ấm áp hẳn lên! Em muốn cùng anh pha trà hay nấu bữa tối nào?',
+    minh_khoi: 'Vợ yêu về đúng lúc ghê! Anh vừa chuẩn bị sẵn nguyên liệu tươi, mình cùng vào bếp hay thư giãn trên sofa đây?'
   };
 
   const GUEST_ACTIVITIES = [
@@ -85,7 +101,9 @@
     bao_ngoc: 'Quán cà phê hôm nay có mẻ trà hoa mới thơm lắm, để mình mang sang nhà bạn pha thử nhé!',
     thanh_phong: 'Mình vừa chỉnh xong mấy tấm ảnh phố đẹp cực, ghé nhà bạn xem chung rồi bàn concept mới không?',
     hoang_nam: 'Chiều nay lịch trống sớm, nếu tiện mình ghé nhà bạn uống tách trà và trao đổi thêm chuyện kinh doanh nhé.',
-    tu_linh: 'Mình vừa phác thảo xong vài mẫu đầm mới, muốn mang sang nhà An Nhiên góp ý cùng mình lắm!'
+    tu_linh: 'Mình vừa phác thảo xong vài mẫu đầm mới, muốn mang sang nhà An Nhiên góp ý cùng mình lắm!',
+    gia_huy: 'Mình vừa vẽ xong vài ý tưởng bày trí nội thất ấm cúng, ghé nhà bạn trò chuyện chút được không?',
+    minh_khoi: 'Mình mới nướng mẻ bánh bơ thơm lừng, ghé qua nhà An Nhiên mang bánh sang cùng thưởng trà nha!'
   };
 
   const spriteCache = new Map();
@@ -136,7 +154,7 @@
   }
 
   function getNpcSpriteUrl(npcId) {
-    return NPC_SPRITES[npcId] || 'Assets/Home/Characters/an_nhien_25d.webp?v=4.6.6';
+    return NPC_SPRITES[npcId] || 'Assets/Home/Characters/an_nhien_25d.webp' + V;
   }
 
   function pickGuestTile(gridSize, layout, playerPos, tierId) {
@@ -229,18 +247,29 @@
 
   function getActiveGuest(h25, bridge) {
     const v = ensureNpcHomeState(h25);
-    if (!v.activeGuestId) return null;
     const npcs = bridge && bridge.getCityNpcs ? bridge.getCityNpcs() : [];
-    const npc = npcs.find(n => n.id === v.activeGuestId);
+    const spouseId = (bridge && typeof bridge.getSpouseId === 'function') ? bridge.getSpouseId() : null;
+    const targetId = v.activeGuestId || spouseId;
+    if (!targetId) return null;
+    const npc = npcs.find(n => n.id === targetId);
     if (!npc) return null;
+    const isSpouse = Boolean(spouseId && npc.id === spouseId);
+    if (isSpouse && !v.guestPos) {
+      v.guestPos = { x: 3, y: 4 };
+    }
+    getNpcSprite(npc.id);
     return {
       npc,
+      isSpouse,
       pos: v.guestPos || { x: 3, y: 4 },
       history: v.history[npc.id] || { count: 1, lastActivity: null, lastActivityLabel: '', lastDay: 0, giftsReceived: 0 }
     };
   }
 
-  function getGreetingLine(npc, h25) {
+  function getGreetingLine(npc, h25, isSpouse) {
+    if (isSpouse) {
+      return SPOUSE_GREETINGS[npc.id] || ('Mừng em về nhà! Hôm nay mình cùng thư giãn thật vui nhé.');
+    }
     const v = ensureNpcHomeState(h25);
     const rec = v.history[npc.id];
     if (rec && rec.giftsReceived > 0 && rec.count > 1) {
@@ -257,7 +286,8 @@
     if (v.activeGuestId) return null;
     if (v.proactiveDay === day && v.proactiveDismissed) return null;
     const npcs = bridge && bridge.getCityNpcs ? bridge.getCityNpcs() : [];
-    const eligible = npcs.filter(n => (n.rel || 0) >= 45);
+    const spouseId = bridge && bridge.getSpouseId ? bridge.getSpouseId() : null;
+    const eligible = npcs.filter(n => (n.rel || 0) >= 45 && n.id !== spouseId);
     if (eligible.length === 0) return null;
 
     // Pick least-recently-visited eligible NPC (tie-break by highest rel)
@@ -316,6 +346,13 @@
       bridge.addRep(act.rep);
       statPops.push({ text: '+' + act.rep + ' Danh tiếng', color: '#f5d27a' });
     }
+    if (act.isSpousePromo && bridge.grantSpouseShopBonus) {
+      if (bridge.grantSpouseShopBonus()) {
+        statPops.push({ text: '+3 Danh tiếng · +1 khách VIP', color: '#f5d27a' });
+      } else {
+        bridge.toast('Hôm nay bạn đời đã hỗ trợ quảng bá tiệm rồi!');
+      }
+    }
     if (act.mins > 0) {
       bridge.advanceClock(act.mins);
     }
@@ -359,28 +396,42 @@
       ctx.stroke();
     }
 
-    // Soft ground contact shadow
-    ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
-    ctx.beginPath();
-    ctx.ellipse(c.x, c.y + 2 * z, 15 * z, 7.5 * z, 0, 0, Math.PI * 2);
-    ctx.fill();
-
     const sp = getNpcSprite(npc.id);
     const baseY = c.y - bob;
-    if (sp && sp.loaded && sp.img && sp.img.naturalWidth > 0) {
-      const targetH = 86 * z;
-      const targetW = targetH * (sp.img.naturalWidth / sp.img.naturalHeight);
-      ctx.drawImage(sp.img, c.x - targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function' && sp && sp.loaded && sp.img && sp.img.naturalWidth > 0) {
+      window.HomeChibiRig.draw(ctx, {
+        actorId: 'home_guest_' + npc.id,
+        npcSprite: 'npc_' + npc.id,
+        x: c.x,
+        y: c.y,
+        zoom: z,
+        facingLeft: Boolean(guest.facingLeft),
+        state: guest.pose || 'idle',
+        nowMs: nowMs || performance.now(),
+        headImg: sp.img
+      });
     } else {
+      // Soft ground contact shadow
+      ctx.fillStyle = 'rgba(20, 12, 8, 0.34)';
       ctx.beginPath();
-      ctx.arc(c.x, baseY - 36 * z, 12 * z, 0, Math.PI * 2);
-      ctx.fillStyle = npc.accent || '#d8a878';
+      ctx.ellipse(c.x, c.y + 2 * z, 15 * z, 7.5 * z, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      if (sp && sp.loaded && sp.img && sp.img.naturalWidth > 0) {
+        const targetH = 86 * z;
+        const targetW = targetH * (sp.img.naturalWidth / sp.img.naturalHeight);
+        ctx.drawImage(sp.img, c.x - targetW * 0.5, baseY - targetH + 6 * z, targetW, targetH);
+      } else {
+        ctx.beginPath();
+        ctx.arc(c.x, baseY - 36 * z, 12 * z, 0, Math.PI * 2);
+        ctx.fillStyle = npc.accent || '#d8a878';
+        ctx.fill();
+      }
     }
 
     // Guest name pill
     ctx.font = '600 ' + Math.max(10, Math.round(11 * z)) + 'px "Be Vietnam Pro", sans-serif';
-    const label = npc.name + ' · Khách';
+    const label = npc.name + (guest.isSpouse ? ' · Bạn đời' : ' · Khách');
     const tw = ctx.measureText(label).width;
     const px = c.x - tw * 0.5 - 8;
     const py = baseY - 96 * z;
@@ -388,7 +439,7 @@
     ctx.beginPath();
     ctx.roundRect(px, py, tw + 16, 19, 9.5);
     ctx.fill();
-    ctx.strokeStyle = npc.accent || 'rgba(232, 192, 120, 0.78)';
+    ctx.strokeStyle = guest.isSpouse ? '#e6b44c' : (npc.accent || 'rgba(232, 192, 120, 0.78)');
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.fillStyle = '#fae8c8';
@@ -416,6 +467,7 @@
   window.HomeNpc = {
     NPC_SPRITES,
     GUEST_ACTIVITIES,
+    SPOUSE_ACTIVITIES,
     ensureNpcHomeState,
     getVisitSummary,
     getNpcSpriteUrl,

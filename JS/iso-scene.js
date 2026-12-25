@@ -10,7 +10,7 @@
 (() => {
   'use strict';
 
-  const V = '?v=4.6.6';
+  const V = '?v=' + (window.APP_VERSION || '6.0.3');
   const TILE_W = 86;
   const TILE_H = 43;
 
@@ -95,7 +95,11 @@
     vendor_lottery: 'Assets/iso/chibi_vendor_lottery.webp',
     vendor_fortune: 'Assets/iso/chibi_vendor_fortune.webp',
     vendor_thrift: 'Assets/iso/chibi_vendor_thrift.webp',
-    vendor_blindbox: 'Assets/iso/chibi_vendor_blindbox.webp'
+    vendor_blindbox: 'Assets/iso/chibi_vendor_blindbox.webp',
+    male_thanh_phong: 'Assets/iso/chibi_male_thanh_phong.webp',
+    male_hoang_nam: 'Assets/iso/chibi_male_hoang_nam.webp',
+    male_gia_huy: 'Assets/iso/chibi_male_gia_huy.webp',
+    male_minh_khoi: 'Assets/iso/chibi_male_minh_khoi.webp'
   };
 
   // Contextual speech bubble lines for scheduled City NPCs by venue
@@ -238,23 +242,37 @@
         trim: '#9cc97c',
         spawn: { x: 4, y: 9 },
         waterTiles: [{ gx: 4, gy: 4 }, { gx: 5, gy: 4 }, { gx: 4, gy: 5 }, { gx: 5, gy: 5 }],
+        zones: [
+          { id: 'garden_w', name: 'Vườn hoa Tây', x: 0, y: 0, w: 4, h: 4, floorA: '#84bc70', floorB: '#79b265', border: 'rgba(255,244,196,0.34)' },
+          { id: 'garden_e', name: 'Vườn hoa Đông', x: 6, y: 0, w: 4, h: 4, floorA: '#84bc70', floorB: '#79b265', border: 'rgba(255,244,196,0.34)' },
+          { id: 'fortune_corner', name: 'Góc Gieo Quẻ', x: 0, y: 6, w: 4, h: 4, floorA: '#cfc3a1', floorB: '#c3b693', border: 'rgba(246,214,138,0.52)' },
+          { id: 'relax_lawn', name: 'Góc Thư Giãn', x: 6, y: 6, w: 4, h: 4, floorA: '#74ad62', floorB: '#6aa258', border: 'rgba(220,245,200,0.34)' }
+        ],
         props: [
+          // Trung tâm: Quảng trường đài phun nước
           { kind: 'fountain', gx: 4, gy: 4, w: 2, h: 2 },
+          // Vườn hoa Tây
           { kind: 'park_tree', gx: 0, gy: 0, w: 1, h: 1 },
-          { kind: 'park_tree', gx: 8, gy: 0, w: 1, h: 1 },
-          { kind: 'park_tree', gx: 0, gy: 8, w: 1, h: 1 },
-          { kind: 'park_tree', gx: 9, gy: 7, w: 1, h: 1 },
-          { kind: 'flowerbed', gx: 1, gy: 1, w: 2, h: 1 },
-          { kind: 'flowerbed', gx: 7, gy: 1, w: 2, h: 1 },
-          { kind: 'flowerbed', gx: 1, gy: 7, w: 2, h: 1 },
-          { kind: 'street_lamp', gx: 3, gy: 3, w: 1, h: 1 },
-          { kind: 'street_lamp', gx: 6, gy: 6, w: 1, h: 1 },
-          { type: 'bench', gx: 2, gy: 3, flip: false },
-          { type: 'bench', gx: 7, gy: 6, flip: true },
           { type: 'olive_tree', gx: 3, gy: 0, flip: false },
+          { kind: 'flowerbed', gx: 1, gy: 1, w: 2, h: 1 },
+          { type: 'bench', gx: 0, gy: 2, flip: false },
+          { kind: 'street_lamp', gx: 3, gy: 3, w: 1, h: 1 },
+          // Vườn hoa Đông
           { type: 'olive_tree', gx: 6, gy: 0, flip: true },
-          { type: 'plant', gx: 6, gy: 3, flip: false },
-          { type: 'plant', gx: 3, gy: 6, flip: false }
+          { kind: 'park_tree', gx: 9, gy: 0, w: 1, h: 1 },
+          { kind: 'flowerbed', gx: 7, gy: 1, w: 2, h: 1 },
+          { type: 'bench', gx: 9, gy: 2, flip: false },
+          { kind: 'street_lamp', gx: 6, gy: 3, w: 1, h: 1 },
+          // Góc Gieo Quẻ (dưới trái)
+          { type: 'table', gx: 0, gy: 6, flip: false },
+          { type: 'lamp', gx: 2, gy: 6, flip: false },
+          { type: 'bench', gx: 3, gy: 7, flip: false },
+          { type: 'plant', gx: 0, gy: 9, flip: false },
+          // Góc Thư Giãn (dưới phải)
+          { kind: 'street_lamp', gx: 6, gy: 6, w: 1, h: 1 },
+          { kind: 'flowerbed', gx: 7, gy: 7, w: 2, h: 1 },
+          { type: 'bench', gx: 6, gy: 8, flip: true },
+          { kind: 'park_tree', gx: 9, gy: 8, w: 1, h: 1 }
         ],
         hotspots: [
           { id: 'park_walk', gx: 4.5, gy: 4.5, label: 'Dạo quanh đài phun nước', act: 'park_walk', color: '#78d99a' }
@@ -266,7 +284,7 @@
             shortLabel: 'Gieo quẻ màu may mắn',
             sprite: 'vendor_fortune',
             act: 'open_daily_fortune',
-            gx: 2, gy: 6, flip: false,
+            gx: 1, gy: 7, flip: false,
             lines: [
               'Gieo quẻ màu may mắn miễn phí đầu ngày!',
               'Mặc đúng màu hợp quẻ hôm nay là đắt khách lắm!',
@@ -299,24 +317,36 @@
         slabColor: '#2b1b14',
         spawn: { x: 4, y: 7 },
         waterTiles: [],
+        zones: [
+          { id: 'bar_zone', name: 'Quầy Pha Chế', x: 0, y: 0, w: 4, h: 4, floorA: '#bfa387', floorB: '#b39679', border: 'rgba(240,198,132,0.48)' },
+          { id: 'lounge_zone', name: 'Sofa Lounge', x: 4, y: 0, w: 4, h: 4, floorA: '#d9be9d', floorB: '#ceb18e', border: 'rgba(240,198,132,0.42)' },
+          { id: 'table_zone', name: 'Khu Bàn Đôi', x: 0, y: 4, w: 4, h: 4, floorA: '#e2ccb4', floorB: '#d6bda3', border: 'rgba(240,198,132,0.38)' },
+          { id: 'entry_zone', name: 'Góc Vé Số', x: 5, y: 4, w: 3, h: 4, floorA: '#e9d8c2', floorB: '#decbb3', border: 'rgba(240,198,132,0.38)' }
+        ],
         props: [
+          // Quầy Pha Chế
           { type: 'counter', gx: 0, gy: 0, flip: false },
           { type: 'tea_cart', gx: 2, gy: 0, flip: true },
           { type: 'vinyl', gx: 0, gy: 3, flip: false },
-          { type: 'olive_tree', gx: 7, gy: 0, flip: false },
+          // Sofa Lounge (sofa + bàn trà sát cụm + ghế bành)
+          { type: 'rug', gx: 5, gy: 0, flip: false },
           { type: 'lamp', gx: 4, gy: 0, flip: false },
           { type: 'sofa', gx: 5, gy: 0, flip: false },
-          { type: 'table', gx: 5, gy: 2, flip: false },
+          { type: 'olive_tree', gx: 7, gy: 0, flip: false },
+          { type: 'table', gx: 5, gy: 1, flip: false },
           { type: 'armchair', gx: 7, gy: 2, flip: true },
-          { type: 'round_rug', gx: 2, gy: 4, flip: false },
-          { type: 'table', gx: 2, gy: 4, flip: false },
-          { type: 'armchair', gx: 1, gy: 4, flip: false },
-          { type: 'armchair', gx: 4, gy: 4, flip: true },
+          // Khu Bàn Đôi (thảm + bàn + 2 ghế đối diện)
+          { type: 'round_rug', gx: 1, gy: 5, flip: false },
+          { type: 'armchair', gx: 0, gy: 5, flip: false },
+          { type: 'table', gx: 1, gy: 5, flip: false },
+          { type: 'armchair', gx: 3, gy: 5, flip: true },
           { type: 'plant', gx: 0, gy: 7, flip: false },
-          { type: 'welcome_sign', gx: 6, gy: 7, flip: false }
+          // Góc Vé Số & Lối vào
+          { type: 'orchid_pot', gx: 7, gy: 4, flip: false },
+          { type: 'welcome_sign', gx: 7, gy: 7, flip: false }
         ],
         hotspots: [
-          { id: 'cafe_visit', gx: 1, gy: 1.5, label: 'Gọi cà phê & Hóng xu hướng', act: 'cafe_visit', color: '#e6b267' }
+          { id: 'cafe_visit', gx: 2.5, gy: 2.0, label: 'Gọi cà phê & Hóng xu hướng', act: 'cafe_visit', color: '#e6b267' }
         ],
         vendors: [
           {
@@ -355,24 +385,34 @@
         wallR: '#4d323a',
         trim: '#e8b69b',
         slabColor: '#2d1c22',
-        spawn: { x: 4, y: 6 },
+        spawn: { x: 3, y: 6 },
         waterTiles: [],
+        zones: [
+          { id: 'styling_zone', name: 'Khu Làm Tóc & Trang Điểm', x: 1, y: 0, w: 7, h: 3, floorA: '#f7e9e7', floorB: '#eedcd9', border: 'rgba(232,162,178,0.48)' },
+          { id: 'cosmetic_zone', name: 'Khu Mỹ Phẩm', x: 0, y: 2, w: 2, h: 4, floorA: '#ecd7d4', floorB: '#e2cac6', border: 'rgba(222,158,168,0.45)' },
+          { id: 'vip_wait', name: 'Khu Chờ VIP', x: 4, y: 3, w: 4, h: 4, floorA: '#f5eadc', floorB: '#ebddcd', border: 'rgba(228,186,138,0.48)' }
+        ],
         props: [
-          { type: 'vanity', gx: 1, gy: 0, flip: false },
-          { type: 'vanity', gx: 4, gy: 0, flip: false },
-          { type: 'mirror', gx: 7, gy: 1, flip: true },
-          { type: 'perfume_shelf', gx: 0, gy: 2, flip: true },
-          { type: 'ottoman', gx: 1, gy: 2, flip: false },
-          { type: 'ottoman', gx: 4, gy: 2, flip: false },
-          { type: 'round_rug', gx: 2, gy: 3, flip: false },
-          { type: 'sofa', gx: 5, gy: 4, flip: false },
-          { type: 'table', gx: 5, gy: 5, flip: false },
+          // Khu Làm Tóc & Trang Điểm (vanity thẳng trục ghế ottoman)
           { type: 'orchid_pot', gx: 0, gy: 0, flip: false },
+          { type: 'vanity', gx: 1, gy: 0, flip: false },
+          { type: 'ottoman', gx: 1, gy: 1, flip: false },
+          { type: 'vanity', gx: 4, gy: 0, flip: false },
+          { type: 'ottoman', gx: 4, gy: 1, flip: false },
           { type: 'orchid_pot', gx: 7, gy: 0, flip: false },
-          { type: 'lamp', gx: 7, gy: 4, flip: false }
+          { type: 'mirror', gx: 7, gy: 1, flip: true },
+          // Khu Mỹ Phẩm (sát tường trái)
+          { type: 'perfume_shelf', gx: 0, gy: 2, flip: true },
+          { type: 'vase', gx: 0, gy: 5, flip: false },
+          // Khu Chờ VIP (sofa + bàn trà liền cụm trên thảm)
+          { type: 'round_rug', gx: 5, gy: 4, flip: false },
+          { type: 'sofa', gx: 5, gy: 3, flip: false },
+          { type: 'lamp', gx: 7, gy: 3, flip: false },
+          { type: 'table', gx: 5, gy: 4, flip: false },
+          { type: 'plant', gx: 7, gy: 6, flip: false }
         ],
         hotspots: [
-          { id: 'open_salon', gx: 2.5, gy: 0.8, label: 'Đổi kiểu tóc & Trang điểm', act: 'open_salon', color: '#f08fb3' }
+          { id: 'open_salon', gx: 3.0, gy: 1.5, label: 'Đổi kiểu tóc & Trang điểm', act: 'open_salon', color: '#f08fb3' }
         ],
         ambientCount: 2,
         ambientLines: [
@@ -384,6 +424,9 @@
     }
 
     if (locId === 'market') {
+      const pathTiles = new Set();
+      for (let x = 0; x < 10; x++) pathTiles.add(`${x},3`);
+      for (let y = 3; y < 8; y++) { pathTiles.add(`4,${y}`); pathTiles.add(`5,${y}`); }
       return {
         id: 'market',
         name: 'Chợ đầu mối',
@@ -392,27 +435,41 @@
         rows: 8,
         floorA: '#c9c2b8',
         floorB: '#beb6ab',
+        pathA: '#dcd3c5',
+        pathB: '#d1c7b8',
+        pathTiles,
         slabColor: '#50473f',
         trim: '#d99a5b',
         spawn: { x: 5, y: 7 },
         waterTiles: [],
+        zones: [
+          { id: 'stalls_zone', name: 'Dãy Sạp Vải Sỉ', x: 0, y: 0, w: 10, h: 3, floorA: '#d4c3b0', floorB: '#cab7a2', border: 'rgba(217,154,91,0.48)' },
+          { id: 'trade_zone', name: 'Khu Giao Dịch Sỉ', x: 0, y: 4, w: 4, h: 4, floorA: '#ddd2c3', floorB: '#d3c7b6', border: 'rgba(222,175,112,0.45)' },
+          { id: 'thrift_zone', name: 'Góc Hàng Si', x: 6, y: 4, w: 4, h: 4, floorA: '#d6c6ad', floorB: '#cbb99e', border: 'rgba(222,175,112,0.45)' }
+        ],
         props: [
+          // 3 dãy sạp vải xếp thẳng dưới 3 mái che
           { kind: 'canopy', gx: 0, gy: 0, w: 3, h: 1, colorA: '#d96b4e', colorB: '#f5e6d3' },
-          { kind: 'canopy', gx: 4, gy: 0, w: 3, h: 1, colorA: '#3d828c', colorB: '#f5e6d3' },
+          { kind: 'canopy', gx: 3, gy: 0, w: 3, h: 1, colorA: '#3d828c', colorB: '#f5e6d3' },
           { kind: 'canopy', gx: 7, gy: 0, w: 3, h: 1, colorA: '#c9903e', colorB: '#f5e6d3' },
           { type: 'fold_table', gx: 0, gy: 1, flip: false },
           { type: 'rack', gx: 2, gy: 1, flip: false },
-          { type: 'fold_table', gx: 4, gy: 1, flip: false },
-          { type: 'bag_tree', gx: 6, gy: 1, flip: false },
-          { type: 'rack', gx: 8, gy: 1, flip: true },
-          { type: 'island_display', gx: 2, gy: 4, flip: false },
+          { type: 'fold_table', gx: 3, gy: 1, flip: false },
+          { type: 'bag_tree', gx: 5, gy: 1, flip: false },
+          { type: 'fold_table', gx: 7, gy: 1, flip: false },
+          { type: 'rack', gx: 9, gy: 1, flip: false },
+          // Khu Giao Dịch Sỉ (dưới trái)
+          { type: 'plant', gx: 0, gy: 4, flip: false },
+          { type: 'island_display', gx: 1, gy: 4, flip: false },
+          { type: 'welcome_sign', gx: 0, gy: 7, flip: false },
+          // Góc Hàng Si Chị Lan (dưới phải)
           { type: 'gift_table', gx: 6, gy: 4, flip: false },
-          { type: 'welcome_sign', gx: 0, gy: 6, flip: false },
-          { type: 'plant', gx: 9, gy: 6, flip: false }
+          { type: 'rack', gx: 9, gy: 4, flip: false },
+          { type: 'plant', gx: 9, gy: 7, flip: false }
         ],
         hotspots: [
-          { id: 'go_market_import', gx: 2.5, gy: 4.5, label: 'Nhập hàng sỉ ngay', act: 'go_market_import', color: '#f0b65a' },
-          { id: 'market_scout', gx: 5, gy: 1.5, label: 'Khảo giá & Mặc cả chủ sạp', act: 'market_scout', color: '#78d99a' }
+          { id: 'go_market_import', gx: 2.0, gy: 5.5, label: 'Nhập hàng sỉ ngay', act: 'go_market_import', color: '#f0b65a' },
+          { id: 'market_scout', gx: 4.5, gy: 2.0, label: 'Khảo giá & Mặc cả chủ sạp', act: 'market_scout', color: '#78d99a' }
         ],
         vendors: [
           {
@@ -453,24 +510,34 @@
         slabColor: '#211c24',
         spawn: { x: 5, y: 7 },
         waterTiles: [],
+        zones: [
+          { id: 'couture_wing', name: 'Thời Trang Cao Cấp', x: 0, y: 0, w: 10, h: 2, floorA: '#f7f0e4', floorB: '#eee5d6', border: 'rgba(232,193,116,0.52)' },
+          { id: 'atrium_zone', name: 'Đại Sảnh Luxury', x: 3, y: 2, w: 4, h: 4, floorA: '#faf5ec', floorB: '#f2eadc', border: 'rgba(232,193,116,0.48)' },
+          { id: 'blindbox_wing', name: 'Khu Phụ Kiện & Túi Mù', x: 0, y: 3, w: 3, h: 5, floorA: '#f2e7dc', floorB: '#e8dbd0', border: 'rgba(218,174,132,0.42)' },
+          { id: 'lifestyle_wing', name: 'Khu Đời Sống', x: 7, y: 3, w: 3, h: 5, floorA: '#f0e9df', floorB: '#e6ddd2', border: 'rgba(218,174,132,0.42)' }
+        ],
         props: [
-          { type: 'runner_rug', gx: 4, gy: 3, flip: false },
-          { type: 'gown_wardrobe', gx: 1, gy: 0, flip: false },
-          { type: 'gown_wardrobe', gx: 7, gy: 0, flip: false },
-          { type: 'vitrine', gx: 4, gy: 0, flip: false },
-          { type: 'island_display', gx: 4, gy: 3, flip: false },
-          { type: 'vitrine', gx: 1, gy: 3, flip: false },
-          { type: 'shelf', gx: 7, gy: 3, flip: true },
-          { type: 'bench', gx: 0, gy: 5, flip: false },
-          { type: 'bench', gx: 9, gy: 5, flip: false },
+          // Cánh Thời Trang Cao Cấp đối xứng
           { type: 'olive_tree', gx: 0, gy: 0, flip: false },
+          { type: 'gown_wardrobe', gx: 1, gy: 0, flip: false },
+          { type: 'vitrine', gx: 4, gy: 0, flip: false },
+          { type: 'gown_wardrobe', gx: 7, gy: 0, flip: false },
           { type: 'olive_tree', gx: 9, gy: 0, flip: false },
-          { type: 'orchid_pot', gx: 3, gy: 6, flip: false },
-          { type: 'orchid_pot', gx: 6, gy: 6, flip: false }
+          // Đại Sảnh Luxury
+          { type: 'runner_rug', gx: 4, gy: 2, flip: false },
+          { type: 'island_display', gx: 4, gy: 3, flip: false },
+          // Khu Phụ Kiện & Túi Mù (trái)
+          { type: 'vitrine', gx: 0, gy: 3, flip: false },
+          { type: 'bench', gx: 0, gy: 5, flip: false },
+          { type: 'orchid_pot', gx: 2, gy: 7, flip: false },
+          // Khu Đời Sống (phải)
+          { type: 'shelf', gx: 8, gy: 3, flip: false },
+          { type: 'bench', gx: 9, gy: 5, flip: false },
+          { type: 'orchid_pot', gx: 7, gy: 7, flip: false }
         ],
         hotspots: [
           { id: 'mall_study', gx: 4.5, gy: 3.5, label: 'Khảo sát thương hiệu lớn', act: 'mall_study', color: '#e8c174' },
-          { id: 'go_shop_tab', gx: 7.5, gy: 3.5, label: 'Mua sắm đồ dùng cá nhân', act: 'go_shop_tab', color: '#9ec4f5' }
+          { id: 'go_shop_tab', gx: 8.0, gy: 4.5, label: 'Mua sắm đồ dùng cá nhân', act: 'go_shop_tab', color: '#9ec4f5' }
         ],
         vendors: [
           {
@@ -479,7 +546,7 @@
             shortLabel: 'Túi mù phụ kiện',
             sprite: 'vendor_blindbox',
             act: 'open_daily_blindbox',
-            gx: 2, gy: 6, flip: false,
+            gx: 2, gy: 5, flip: false,
             lines: [
               'Túi mù phụ kiện hot trend 90k đây!',
               'Có phiếu giảm nhập sỉ -15% hôm nay đó nha!',
@@ -511,20 +578,32 @@
         slabColor: '#15131a',
         spawn: { x: 4, y: 7 },
         waterTiles: [],
+        zones: [
+          { id: 'shoot_zone', name: 'Khu Phông Nền', x: 1, y: 0, w: 6, h: 5, floorA: '#4c4856', floorB: '#433f4d', border: 'rgba(232,198,122,0.48)' },
+          { id: 'backstage_zone', name: 'Hậu Trường', x: 6, y: 3, w: 2, h: 5, floorA: '#504258', floorB: '#46384e', border: 'rgba(222,164,196,0.42)' },
+          { id: 'album_zone', name: 'Bàn Duyệt Ảnh', x: 0, y: 5, w: 3, h: 3, floorA: '#524b5c', floorB: '#484152', border: 'rgba(158,196,245,0.42)' }
+        ],
         props: [
+          // Khu Phông Nền & Ánh sáng đối xứng
           { kind: 'backdrop_sweep', gx: 2, gy: 0, w: 4, h: 2, floorProp: true },
+          { type: 'ottoman', gx: 3, gy: 1, flip: false },
           { kind: 'softbox', gx: 1, gy: 2, w: 1, h: 1 },
           { kind: 'softbox', gx: 6, gy: 2, w: 1, h: 1 },
-          { kind: 'camera_tripod', gx: 4, gy: 4, w: 1, h: 1 },
-          { type: 'ottoman', gx: 3, gy: 1, flip: false },
-          { type: 'arch_rack', gx: 0, gy: 3, flip: false },
-          { type: 'vanity', gx: 6, gy: 4, flip: true },
+          { kind: 'camera_tripod', gx: 3, gy: 4, w: 1, h: 1 },
+          { type: 'arch_rack', gx: 0, gy: 2, flip: false },
+          { type: 'plant', gx: 7, gy: 0, flip: false },
+          // Khu Hậu Trường (phải)
+          { type: 'ottoman', gx: 6, gy: 4, flip: false },
+          { type: 'vanity', gx: 7, gy: 4, flip: true },
+          { type: 'mirror', gx: 7, gy: 6, flip: true },
+          // Khu Bàn Duyệt Ảnh (dưới trái)
+          { type: 'armchair', gx: 0, gy: 5, flip: false },
           { type: 'table', gx: 0, gy: 6, flip: false },
-          { type: 'plant', gx: 7, gy: 0, flip: false }
+          { type: 'lamp', gx: 2, gy: 7, flip: false }
         ],
         hotspots: [
           { id: 'open_studio', gx: 3.5, gy: 1.5, label: 'Chụp ảnh Lookbook', act: 'open_studio', color: '#f2c96d' },
-          { id: 'open_studio_album', gx: 1, gy: 6, label: 'Xem Album Lookbook', act: 'open_studio_album', color: '#9ec4f5' }
+          { id: 'open_studio_album', gx: 1.0, gy: 6.0, label: 'Xem Album Lookbook', act: 'open_studio_album', color: '#9ec4f5' }
         ],
         ambientCount: 1,
         ambientLines: [
@@ -556,24 +635,37 @@
         slabColor: '#120c18',
         spawn: { x: 5, y: 8 },
         waterTiles: [],
+        zones: [
+          { id: 'cocktail_zone', name: 'Tiệc Cocktail VIP', x: 0, y: 0, w: 2, h: 8, floorA: '#3d283e', floorB: '#332034', border: 'rgba(242,203,116,0.45)' },
+          { id: 'seat_l', name: 'Khán Đài Trái', x: 2, y: 2, w: 2, h: 6, floorA: '#322940', floorB: '#2b2238', border: 'rgba(242,203,116,0.34)' },
+          { id: 'seat_r', name: 'Khán Đài Phải', x: 6, y: 2, w: 2, h: 6, floorA: '#322940', floorB: '#2b2238', border: 'rgba(242,203,116,0.34)' },
+          { id: 'vip_lounge', name: 'Khách Mời VIP', x: 8, y: 0, w: 2, h: 8, floorA: '#3d283e', floorB: '#332034', border: 'rgba(242,203,116,0.45)' }
+        ],
         props: [
+          // Sân khấu & Đèn Catwalk
           { kind: 'catwalk_stage', gx: 3, gy: 0, w: 4, h: 1 },
+          { type: 'lamp', gx: 3, gy: 1, flip: false },
+          { type: 'lamp', gx: 6, gy: 1, flip: false },
+          // Hai hàng ghế Khán giả & Giám khảo đối xứng
           { type: 'armchair', gx: 2, gy: 2, flip: false },
           { type: 'armchair', gx: 2, gy: 4, flip: false },
           { type: 'armchair', gx: 2, gy: 6, flip: false },
           { type: 'armchair', gx: 7, gy: 2, flip: true },
           { type: 'armchair', gx: 7, gy: 4, flip: true },
           { type: 'armchair', gx: 7, gy: 6, flip: true },
-          { type: 'tea_cart', gx: 0, gy: 3, flip: false },
+          // Khu Tiệc Cocktail VIP (trái)
+          { type: 'orchid_pot', gx: 0, gy: 0, flip: false },
+          { type: 'tea_cart', gx: 0, gy: 2, flip: false },
+          { type: 'table', gx: 0, gy: 5, flip: true },
+          { type: 'lamp', gx: 0, gy: 7, flip: false },
+          // Khu Khách Mời VIP (phải)
           { type: 'sofa', gx: 8, gy: 0, flip: false },
-          { type: 'orchid_pot', gx: 1, gy: 0, flip: false },
-          { type: 'orchid_pot', gx: 8, gy: 7, flip: false },
-          { type: 'lamp', gx: 3, gy: 1, flip: false },
-          { type: 'lamp', gx: 6, gy: 1, flip: false }
+          { type: 'table', gx: 8, gy: 1, flip: false },
+          { type: 'orchid_pot', gx: 9, gy: 7, flip: false }
         ],
         hotspots: [
-          { id: 'open_contest', gx: 4.5, gy: 1.2, label: 'Lên sàn Thi Phối Đồ', act: 'open_contest', color: '#f5cc6e' },
-          { id: 'gala_attend', gx: 0.8, gy: 3.5, label: 'Dự tiệc giao lưu thiết kế', act: 'gala_attend', color: '#e68bb5' }
+          { id: 'open_contest', gx: 4.5, gy: 1.5, label: 'Lên sàn Thi Phối Đồ', act: 'open_contest', color: '#f5cc6e' },
+          { id: 'gala_attend', gx: 1.0, gy: 3.5, label: 'Dự tiệc giao lưu thiết kế', act: 'gala_attend', color: '#e68bb5' }
         ],
         ambientCount: 3,
         ambientLines: [
@@ -603,18 +695,24 @@
       trim: '#8dd6e6',
       spawn: { x: 5, y: 8 },
       waterTiles,
+      zones: [
+        { id: 'deck_zone', name: 'Sàn Gỗ Ven Hồ', x: 0, y: 3, w: 10, h: 3, floorA: '#c99f70', floorB: '#be9362', border: 'rgba(255,235,192,0.52)' },
+        { id: 'garden_walk', name: 'Khu Quầy Trà & Vườn Đèn', x: 0, y: 6, w: 10, h: 3, floorA: '#dfc49d', floorB: '#d2b48a', border: 'rgba(255,235,192,0.38)' }
+      ],
       props: [
-        { type: 'sofa', gx: 1, gy: 4, flip: false },
-        { type: 'table', gx: 3, gy: 4, flip: false },
-        { type: 'bench', gx: 6, gy: 4, flip: false },
-        { type: 'bench', gx: 8, gy: 4, flip: true },
-        { type: 'tea_cart', gx: 4, gy: 6, flip: false },
+        // Sàn gỗ deck ven hồ bơi
         { type: 'olive_tree', gx: 0, gy: 3, flip: false },
         { type: 'olive_tree', gx: 9, gy: 3, flip: false },
+        { type: 'sofa', gx: 1, gy: 4, flip: false },
+        { type: 'table', gx: 1, gy: 5, flip: false },
+        { type: 'bench', gx: 6, gy: 4, flip: true },
+        { type: 'bench', gx: 8, gy: 4, flip: false },
+        // Khu Quầy Trà & Vườn Đèn
+        { type: 'tea_cart', gx: 4, gy: 6, flip: true },
         { type: 'vase', gx: 0, gy: 7, flip: false },
-        { type: 'plant', gx: 9, gy: 7, flip: false },
         { type: 'lamp', gx: 2, gy: 7, flip: false },
-        { type: 'lamp', gx: 7, gy: 7, flip: false }
+        { type: 'lamp', gx: 7, gy: 7, flip: false },
+        { type: 'plant', gx: 9, gy: 7, flip: false }
       ],
       hotspots: [
         { id: 'resort_relax', gx: 4.5, gy: 3.5, label: 'Thư giãn bên hồ bơi vô cực', act: 'resort_relax', color: '#6fd3e8' }
@@ -1226,11 +1324,26 @@
           continue;
         }
         let col = (x + y) % 2 === 0 ? sceneCfg.floorA : sceneCfg.floorB;
+        if (sceneCfg.zones && sceneCfg.zones.length) {
+          for (const zn of sceneCfg.zones) {
+            if (x >= zn.x && x < zn.x + zn.w && y >= zn.y && y < zn.y + zn.h) {
+              col = (x + y) % 2 === 0 ? zn.floorA : zn.floorB;
+              break;
+            }
+          }
+        }
         if (sceneCfg.pathTiles && sceneCfg.pathTiles.has(key)) {
           col = (x + y) % 2 === 0 ? sceneCfg.pathA : sceneCfg.pathB;
         }
         const gridLine = decorMode ? 'rgba(255,235,190,0.34)' : 'rgba(255,255,255,0.08)';
         drawDiamond(x, y, 1, 1, col, gridLine, decorMode ? 1.1 : 0.7);
+      }
+    }
+
+    // Subtle zone dividers for city venues
+    if (sceneCfg.zones && sceneCfg.zones.length) {
+      for (const zn of sceneCfg.zones) {
+        drawDiamond(zn.x, zn.y, zn.w, zn.h, null, zn.border || 'rgba(255,235,195,0.38)', 1.45);
       }
     }
 
@@ -1410,16 +1523,37 @@
       ctx.ellipse(pos.x, pos.y + 2 * z, 23 * z, 10.5 * z, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // Shadow
-    ctx.fillStyle = 'rgba(22,11,5,0.28)';
-    ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y + 2 * z, 19 * z, 8.5 * z, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+      const moving = Boolean(actor.path && actor.path.length > 0);
+      const poseState = moving ? (isPlayer && actor.path.length >= 4 ? 'run' : 'walk') : 'idle';
+      const liveOutfit = (isPlayer && window.HomeBridge && typeof window.HomeBridge.getState === 'function' && window.HomeBridge.getState())
+        ? window.HomeBridge.getState().outfit
+        : null;
+      window.HomeChibiRig.draw(ctx, {
+        actorId: isPlayer ? 'owner' : ('city_' + (actor.id || actor.name || actor.portrait || 'npc')),
+        npcSprite: isPlayer ? null : (actor.portrait || actor.sprite || 'cust1'),
+        x: pos.x,
+        y: pos.y,
+        zoom: z * 1.16,
+        facingLeft: Boolean(actor.flip),
+        state: poseState,
+        nowMs: performance.now(),
+        headImg: (im && im.complete && im.naturalWidth > 0) ? im : null,
+        outfit: liveOutfit
+      });
+      ctx.restore();
+    } else {
+      // Shadow
+      ctx.fillStyle = 'rgba(22,11,5,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y + 2 * z, 19 * z, 8.5 * z, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.translate(pos.x, pos.y - bounce);
-    if (actor.flip) ctx.scale(-1, 1);
-    ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
-    ctx.restore();
+      ctx.translate(pos.x, pos.y - bounce);
+      if (actor.flip) ctx.scale(-1, 1);
+      ctx.drawImage(im, -drawW * 0.5, -drawH, drawW, drawH);
+      ctx.restore();
+    }
 
     // Name pill above City NPCs & Vendors
     if (!isPlayer && actor.kind === 'city_npc') {
@@ -1725,6 +1859,37 @@
 
     drawables.sort((a, b) => a.depth - b.depth);
     for (const d of drawables) d.draw();
+
+    // Compact zone badges along outer/front edges (drawn above props so never clipped)
+    if (sceneCfg.zones && sceneCfg.zones.length) {
+      ctx.save();
+      const fontSize = Math.max(9, Math.min(11, 9.8 * cam.zoom));
+      ctx.font = `600 ${fontSize}px "Be Vietnam Pro", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const zn of sceneCfg.zones) {
+        if (!zn.name) continue;
+        // Anchor along the outer perimeter of the zone so it stays clear of interior props
+        const lx = zn.lx !== undefined ? zn.lx : (zn.x === 0 ? 0.15 : (zn.x + zn.w >= sceneCfg.cols ? sceneCfg.cols - 0.15 : zn.x + zn.w * 0.5));
+        const ly = zn.ly !== undefined ? zn.ly : (zn.y + zn.h >= sceneCfg.rows ? sceneCfg.rows + 0.22 : (zn.y === 0 ? -0.22 : zn.y + zn.h - 0.12));
+        const p = gridToScreen(lx, ly);
+        const tw = ctx.measureText(zn.name).width;
+        const padX = 7;
+        const bh = fontSize + 6;
+        const bw = tw + padX * 2;
+        ctx.fillStyle = 'rgba(22, 14, 18, 0.72)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(p.x - bw / 2, p.y - bh / 2, bw, bh, bh / 2);
+        else ctx.rect(p.x - bw / 2, p.y - bh / 2, bw, bh);
+        ctx.fill();
+        ctx.strokeStyle = zn.border || 'rgba(255,235,195,0.45)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+        ctx.fillStyle = '#fff5e1';
+        ctx.fillText(zn.name, p.x, p.y + 0.5);
+      }
+      ctx.restore();
+    }
 
     // 3. Interactive Hotspot labels (when not in Home Decor edit mode)
     if (!decorMode) {

@@ -12,7 +12,7 @@
   const runtime = {
     tierId: 'home_room',
     gridSize: 8,
-    player: { x: 3, y: 2, moving: false, facingLeft: false },
+    player: { x: 3, y: 2, moving: false, running: false, facingLeft: false, pose: 'idle', prop: null, poseHoldSec: 0 },
     path: [],
     pathIdx: 0,
     pendingItem: null,
@@ -607,12 +607,20 @@
         hidePopover();
         const B = getBridge();
         if (B) B.sfx('tap');
+        const resolvedPose = (window.HomeChibiRig && window.HomeChibiRig.resolveActivityPose)
+          ? window.HomeChibiRig.resolveActivityPose(item, action, false)
+          : { state: 'interact', prop: null };
+        runtime.player.pose = resolvedPose.state;
+        runtime.player.prop = resolvedPose.prop;
+        runtime.player.poseHoldSec = 0;
         runtime.activity = {
           item,
           action,
+          pose: resolvedPose.state,
+          prop: resolvedPose.prop,
           verb: window.HomeInteraction.getActivityVerb(action),
           elapsed: 0,
-          duration: 1.25
+          duration: 1.55
         };
       };
     });
@@ -633,8 +641,10 @@
     const rec = guest.history || { count: 1, lastActivityLabel: '', giftsReceived: 0 };
     const hearts = Math.min(5, Math.floor((npc.rel || 0) / 20));
     const hStr = '♥'.repeat(hearts) + '♡'.repeat(5 - hearts);
-    const greet = window.HomeNpc.getGreetingLine(npc, h25);
-    const spUrl = window.HomeNpc.getNpcSpriteUrl(npc.id);
+    const isSpouse = Boolean(guest.isSpouse);
+    const greet = window.HomeNpc.getGreetingLine(npc, h25, isSpouse);
+    const spUrl = (npc.portraitReal ? (npc.portraitReal + '?v=' + (window.APP_VERSION || '6.7.0')) : window.HomeNpc.getNpcSpriteUrl(npc.id));
+    const actList = (isSpouse && window.HomeNpc.SPOUSE_ACTIVITIES) ? window.HomeNpc.SPOUSE_ACTIVITIES : window.HomeNpc.GUEST_ACTIVITIES;
 
     pop.innerHTML =
       '<div class="h25-pop-head">' +
@@ -649,7 +659,7 @@
       '</div>' +
       '<div class="h25-guest-quote">"' + greet + '"</div>' +
       '<div class="h25-pop-actions h25-guest-acts">' +
-        window.HomeNpc.GUEST_ACTIVITIES.map((a, idx) =>
+        actList.map((a, idx) =>
           '<button type="button" class="h25-act-btn" data-h25-gact="' + idx + '">' +
             '<strong>' + a.label + '</strong>' +
             '<span>' + a.meta + '</span>' +
@@ -683,7 +693,7 @@
     if (dismissBtn) {
       dismissBtn.onclick = () => {
         hidePopover();
-        window.HomeNpc.dismissGuest(ensureHome25dState(), getBridge());
+        if (isSpouse) { B.toast(npc.name + ' là bạn đời sống chung nhà với bạn đó!'); } else { window.HomeNpc.dismissGuest(ensureHome25dState(), getBridge()); }
         updateHud();
       };
     }
@@ -691,17 +701,22 @@
     pop.querySelectorAll('[data-h25-gact]').forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.getAttribute('data-h25-gact'));
-        const act = window.HomeNpc.GUEST_ACTIVITIES[idx];
+        const act = actList[idx];
         if (!act) return;
         hidePopover();
         if (B) B.sfx('tap');
+        runtime.player.pose = 'talk';
+        runtime.player.prop = null;
+        runtime.player.poseHoldSec = 0;
         runtime.activity = {
           kind: 'guest',
           npc,
           action: act,
+          pose: 'talk',
+          prop: null,
           verb: act.verb || (act.label + '...'),
           elapsed: 0,
-          duration: 1.25
+          duration: 1.55
         };
       };
     });
@@ -1063,13 +1078,31 @@
   }
 
   function stepPlayer(dtSec) {
-    if (!runtime.player.moving || runtime.pathIdx >= runtime.path.length) return;
+    if (!runtime.player.moving || runtime.pathIdx >= runtime.path.length) {
+      runtime.player.running = false;
+      if (!runtime.activity && runtime.player.poseHoldSec > 0) {
+        runtime.player.poseHoldSec -= dtSec;
+        if (runtime.player.poseHoldSec <= 0) {
+          runtime.player.poseHoldSec = 0;
+          runtime.player.pose = 'idle';
+          runtime.player.prop = null;
+        }
+      }
+      return;
+    }
+    if (runtime.player.pose !== 'idle') {
+      runtime.player.pose = 'idle';
+      runtime.player.prop = null;
+      runtime.player.poseHoldSec = 0;
+    }
+    const remSteps = runtime.path.length - runtime.pathIdx;
+    runtime.player.running = remSteps >= 4 || (runtime.player.running && remSteps >= 2);
     const target = runtime.path[runtime.pathIdx];
     const dx = target.x - runtime.player.x;
     const dy = target.y - runtime.player.y;
     if (Math.abs(dx - dy) > 0.01) runtime.player.facingLeft = (dx - dy) < 0;
     const dist = Math.hypot(dx, dy);
-    const speed = 3.4;
+    const speed = runtime.player.running ? 4.85 : 3.4;
     const step = speed * dtSec;
 
     if (dist <= step) {
@@ -1078,6 +1111,7 @@
       runtime.pathIdx++;
       if (runtime.pathIdx >= runtime.path.length) {
         runtime.player.moving = false;
+        runtime.player.running = false;
         runtime.path = [];
         const h25 = ensureHome25dState();
         if (h25) {
@@ -1109,6 +1143,15 @@
       if (runtime.activity.elapsed >= runtime.activity.duration) {
         const done = runtime.activity;
         runtime.activity = null;
+        if (done.pose && (done.pose === 'sit' || done.pose === 'lie' || done.pose === 'mirror' || done.pose === 'talk')) {
+          runtime.player.pose = done.pose;
+          runtime.player.prop = done.prop || null;
+          runtime.player.poseHoldSec = 5.5;
+        } else {
+          runtime.player.pose = 'idle';
+          runtime.player.prop = null;
+          runtime.player.poseHoldSec = 0;
+        }
         const res = (done.kind === 'guest' && window.HomeNpc)
           ? window.HomeNpc.executeGuestActivity(done.npc, done.action, ensureHome25dState(), getBridge())
           : window.HomeInteraction.executeAction(done.item, done.action, ensureHome25dState(), getBridge());
@@ -1143,6 +1186,7 @@
         tier: window.HomeFurniture.getTier(runtime.tierId),
         items: h25.layout,
         player: runtime.player,
+        outfit: (B && typeof B.getState === 'function' && B.getState()) ? B.getState().outfit : null,
         path: runtime.player.moving ? runtime.path.slice(Math.max(0, runtime.pathIdx - 1)) : [],
         hoverTile: runtime.hoverTile,
         hoverUid: runtime.hoverUid,
@@ -1497,7 +1541,6 @@
       const gm = overlayEl.querySelector('#h25GuestModal');
       const tm = overlayEl.querySelector('#h25TierModal');
       if (nm) nm.hidden = true;
-      if (pm) pm.hidden = true;
       if (gm) gm.hidden = true;
       if (tm) tm.hidden = true;
     }

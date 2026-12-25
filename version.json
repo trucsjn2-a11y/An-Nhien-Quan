@@ -1,5 +1,5 @@
 {
-  "v": "5.5.5",
-  "version": "5.5.5",
-  "notes": "Cắt sạch viền nền thừa của Áo dài sen hồng và Đầm Trung Thu"
+  "v": "6.7.0",
+  "version": "6.7.0",
+  "notes": "Tách lại toàn bộ 15 file đầu NPC bám sát chính xác đường viền cằm và má gốc để không còn NPC nào bị cắt ngang mặt"
 }
