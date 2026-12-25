@@ -4152,3 +4152,78 @@ body main > section#wardrobe .wardrobe-layout.wardrobe-free .fitting-mirror{
     grid-template-columns:repeat(2, minmax(0, 1fr));
   }
 }
+
+/* === v7.3.2: Mobile iOS Safari Decor Drawer & Catalog Strip Fix === */
+body .app.iso-build-active #shop #salesPanel,
+body .app.iso-build-active #salesPanel,
+body .app.iso-build-active #shop .display-area,
+body .app.iso-build-active .display-area,
+body .app.iso-build-active #shop .iso-zoom-hud,
+body .app.iso-build-active #tutorialGuide,
+body .app.iso-build-active #customerFigure,
+body .app.iso-build-active #shop .scene-label,
+body .app.iso-build-active #shop .event-pill{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+
+@media (max-width:859px){
+  .iso-build-drawer{
+    background:#1a100c !important;
+    z-index:42 !important;
+  }
+  .iso-build-bar{
+    background:#180f0b !important;
+    z-index:44 !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid{
+    display:flex !important;
+    flex-direction:row !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+    -webkit-overflow-scrolling:touch !important;
+    gap:8px !important;
+    padding:8px 10px 10px !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid > .iso-cat-card-wrap{
+    flex:0 0 96px !important;
+    width:96px !important;
+    min-width:96px !important;
+    max-width:96px !important;
+    flex-shrink:0 !important;
+    display:flex !important;
+    flex-direction:column !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid > .iso-cat-card,
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid .iso-cat-card-wrap > .iso-cat-card{
+    flex:1 1 auto !important;
+    width:96px !important;
+    min-width:96px !important;
+    max-width:96px !important;
+    overflow:hidden !important;
+    padding:6px 4px !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid .iso-cat-card img{
+    width:56px !important;
+    height:50px !important;
+    object-fit:contain !important;
+    flex-shrink:0 !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid .iso-cat-card b{
+    font-size:10.5px !important;
+    line-height:1.2 !important;
+    width:100% !important;
+    text-align:center !important;
+    display:-webkit-box !important;
+    -webkit-line-clamp:2 !important;
+    -webkit-box-orient:vertical !important;
+    overflow:hidden !important;
+  }
+  .iso-build-drawer #isoCatalogGrid.iso-cat-grid .iso-cat-card small{
+    font-size:9.5px !important;
+    white-space:nowrap !important;
+  }
+}

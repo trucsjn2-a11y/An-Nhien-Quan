@@ -1,5 +1,5 @@
 {
-  "v": "7.3.1",
-  "version": "7.3.1",
-  "notes": "Mở rộng mạnh toàn bộ 8 khu vực trong bản đồ Thành phố (JS/iso-scene.js) lên lưới 12x12 đến 14x14, mở rộng chiều cao khung hiển thị và chống chồng lấn bong bóng thoại NPC."
+  "v": "7.4.0",
+  "version": "7.4.0",
+  "notes": "Hỗ trợ cài game ra màn hình chính điện thoại (PWA Standalone full màn hình không thanh trình duyệt trên iOS & Android) kèm bộ ảnh biểu tượng ứng dụng An Nhiên Boutique (180x180, 192x192, 512x512)."
 }
