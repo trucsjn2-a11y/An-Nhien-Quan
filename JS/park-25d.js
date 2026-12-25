@@ -37,6 +37,8 @@
   }
 
   let overlayEl = null;
+  let npcLife = null;
+  function getNpcLife() { if (!npcLife && window.CityNpcLife) npcLife = window.CityNpcLife.createController('park', isBlocked, GRID); return npcLife; }
   let canvas = null;
   let ctx = null;
   let opened = false;
@@ -70,48 +72,7 @@
   }
 
   function findPath(sx, sy, tx, ty) {
-    const start = { x: Math.round(sx), y: Math.round(sy) };
-    let goal = { x: Math.round(tx), y: Math.round(ty) };
-    if (isBlocked(goal.x, goal.y)) {
-      let best = null, bestD = 999;
-      for (let r = 1; r <= 3 && !best; r++) {
-        for (let dy = -r; dy <= r; dy++) {
-          for (let dx = -r; dx <= r; dx++) {
-            const nx = goal.x + dx, ny = goal.y + dy;
-            if (!isBlocked(nx, ny)) {
-              const d = Math.hypot(nx - start.x, ny - start.y);
-              if (d < bestD) { bestD = d; best = { x: nx, y: ny }; }
-            }
-          }
-        }
-      }
-      if (!best) return [];
-      goal = best;
-    }
-    const key = (x, y) => x + ',' + y;
-    const q = [start];
-    const came = { [key(start.x, start.y)]: null };
-    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    while (q.length) {
-      const cur = q.shift();
-      if (cur.x === goal.x && cur.y === goal.y) break;
-      for (const [dx, dy] of dirs) {
-        const nx = cur.x + dx, ny = cur.y + dy;
-        const k = key(nx, ny);
-        if (!came.hasOwnProperty(k) && !isBlocked(nx, ny)) {
-          came[k] = cur;
-          q.push({ x: nx, y: ny });
-        }
-      }
-    }
-    if (!came.hasOwnProperty(key(goal.x, goal.y))) return [];
-    const out = [];
-    let c = goal;
-    while (c && !(c.x === start.x && c.y === start.y)) {
-      out.unshift(c);
-      c = came[key(c.x, c.y)];
-    }
-    return out;
+    return window.LocationSafety.path(sx,sy,tx,ty,isBlocked,GRID) || [];
   }
 
   function gridToScreen(gx, gy) {
@@ -142,11 +103,14 @@
   function syncNpcs() {
     const B = bridge();
     const list = B && B.getParkNpcs ? B.getParkNpcs() : [];
-    rt.npcs = list.slice(0, NPC_SPOTS.length).map((n, i) => ({
+    const clk = B.getClock ? B.getClock() : { hour: 9 };
+    const sched = (window.CityNpcLife && window.CityNpcLife.prioritizeBySchedule) ? window.CityNpcLife.prioritizeBySchedule('park', list, clk.hour, NPC_SPOTS.length) : list.slice(0, NPC_SPOTS.length);
+    rt.npcs = sched.map((n, i) => ({
       ...n,
       x: NPC_SPOTS[i].x,
       y: NPC_SPOTS[i].y
     }));
+    if (getNpcLife()) getNpcLife().sync(rt.npcs);
   }
 
   function drawPlaza() {
@@ -242,6 +206,36 @@
   function drawChibi(gx, gy, spriteSrc, name, selected) {
     const p = gridToScreen(gx, gy);
     const z = rt.zoom;
+    const isPlayer = (name === 'An Nhiên');
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+      const moving = isPlayer && rt.player.path.length > 0;
+      const npcObj = !isPlayer ? rt.npcs.find(x => x.x === gx && x.y === gy) : null;
+      const aiVis = (npcObj && getNpcLife()) ? getNpcLife().getVisual(npcObj) : null;
+      const poseState = isPlayer ? (moving ? (rt.player.path.length >= 4 ? 'run' : 'walk') : 'idle') : (aiVis ? aiVis.state : 'idle');
+      const rec = getSprite(spriteSrc);
+      const actorKey = isPlayer ? 'owner' : ('park_npc_' + String((npcObj && npcObj.id) || name || 'npc'));
+      const prop = isPlayer ? (!moving ? 'flower' : null) : (aiVis ? aiVis.prop : null);
+      const fLeft = isPlayer ? !!rt.player.facingLeft : (aiVis ? aiVis.facingLeft : false);
+      const expr = selected ? 'happy' : (aiVis ? aiVis.expr : null);
+      window.HomeChibiRig.draw(ctx, {
+        actorId: actorKey,
+        npcSprite: isPlayer ? null : ((npcObj && npcObj.id) || spriteSrc),
+        x: p.x,
+        y: p.y,
+        zoom: z,
+        facingLeft: fLeft,
+        state: poseState,
+        prop: prop,
+        nowMs: performance.now(),
+        headImg: isPlayer && rec && rec.loaded ? rec.img : null,
+        expr: expr,
+        ambientTint: 'cool'
+      });
+      if (rt.showLabels || selected) {
+        drawLabel(p.x, p.y - 104 * z, name, selected);
+      }
+      return;
+    }
     ctx.save();
     ctx.fillStyle = 'rgba(14,24,18,.32)';
     ctx.beginPath();
@@ -252,7 +246,7 @@
       const targetH = 88 * z;
       const ratio = rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight);
       const targetW = targetH * ratio;
-      ctx.drawImage(rec.img, p.x - targetW / 2, p.y - targetH + 8 * z, targetW, targetH);
+      ctx.drawImage(rec.img, p.x - targetW / 2, p.y - targetH + (8) * z, targetW, targetH);
     }
     if (rt.showLabels || selected) {
       drawLabel(p.x, p.y - 90 * z, name, selected);
@@ -288,6 +282,7 @@
       const next = rt.player.path[0];
       const dx = next.x - rt.player.x;
       const dy = next.y - rt.player.y;
+      if (Math.abs(dx - dy) > 0.02) rt.player.facingLeft = (dx - dy) < 0;
       const dist = Math.hypot(dx, dy);
       const step = 3.2 * dt;
       if (dist <= step) {
@@ -303,6 +298,7 @@
         rt.player.y += (dy / dist) * step;
       }
     }
+    if (getNpcLife()) { const B = bridge(); const hr = (B && B.getClock) ? B.getClock().hour : 9; getNpcLife().step(rt.npcs, dt, ts, rt.player, hr); }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth || 900;
@@ -327,7 +323,7 @@
       drawables.push({ depth: it.x + it.w + it.y + it.h - 0.8, run: () => drawProp(it) });
     }
     for (const n of rt.npcs) {
-      const sp = n.portrait || 'Assets/iso/chibi_female_bao_ngoc.webp';
+      const sp = n.portrait || 'Assets/iso/chibi_cust3.webp';
       drawables.push({
         depth: n.x + n.y + 0.15,
         run: () => drawChibi(n.x, n.y, sp, n.name, rt.selectedType === 'npc' && rt.selectedId === n.id)
@@ -340,6 +336,7 @@
 
     drawables.sort((a, b) => a.depth - b.depth);
     for (const d of drawables) d.run();
+    if (getNpcLife()) getNpcLife().drawBubbles(ctx, rt.npcs, gridToScreen, rt.zoom, ts);
 
     for (let i = rt.pops.length - 1; i >= 0; i--) {
       const pop = rt.pops[i];
@@ -449,6 +446,8 @@
         if (!npc) return;
         rt.selectedType = 'npc';
         rt.selectedId = id;
+        if (window.HomeChibiRig && window.HomeChibiRig.triggerBounce && npc) window.HomeChibiRig.triggerBounce('park_npc_' + String(npc.name || 'npc'), (npc.rel || 0) >= 50 ? 'love' : 'happy', 2.0);
+        if (getNpcLife() && npc) getNpcLife().pauseNpc(npc.id, 8);
         rt.player.path = findPath(rt.player.x, rt.player.y, npc.x, npc.y + 1);
         renderSidePanel();
       };
@@ -586,33 +585,7 @@
       e.currentTarget.classList.toggle('active', rt.showLabels);
     };
 
-    canvas.addEventListener('pointerdown', (e) => {
-      rt.dragging = true; rt.dragMoved = false;
-      rt.dragStartX = e.clientX; rt.dragStartY = e.clientY;
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (!rt.dragging || !opened) return;
-      const dx = e.clientX - rt.dragStartX, dy = e.clientY - rt.dragStartY;
-      if (Math.hypot(dx, dy) > 6) rt.dragMoved = true;
-      if (rt.dragMoved) {
-        rt.panX += dx; rt.panY += dy;
-        rt.dragStartX = e.clientX; rt.dragStartY = e.clientY;
-      }
-    });
-    window.addEventListener('pointerup', (e) => {
-      if (!rt.dragging || !opened) return;
-      rt.dragging = false;
-      if (!rt.dragMoved && e.target === canvas) {
-        const rect = canvas.getBoundingClientRect();
-        handleCanvasClick(e.clientX - rect.left, e.clientY - rect.top);
-      }
-    });
-    canvas.addEventListener('wheel', (e) => {
-      if (!opened) return;
-      e.preventDefault();
-      rt.zoom = Math.max(0.7, Math.min(1.5, rt.zoom + (e.deltaY < 0 ? 0.08 : -0.08)));
-    }, { passive: false });
-
+    rt.resetInput = window.LocationSafety.input(canvas,rt,()=>opened,e=>{const r=canvas.getBoundingClientRect();handleCanvasClick(e.clientX-r.left,e.clientY-r.top);});
     return overlayEl;
   }
 
@@ -624,6 +597,10 @@
   }
 
   function open() {
+    if (window.Sound) { window.Sound.setScene('park'); window.Sound.play('door'); }
+    window.LocationSafety.closeOthers('Park25D');
+    if(rt.resetInput)rt.resetInput();
+    rt.player.x=5.5; rt.player.y=10.6; rt.player.path=[]; rt.player.targetAction=null; rt.pops && (rt.pops.length=0);
     if (window.Home25D && window.Home25D.isOpen && window.Home25D.isOpen()) window.Home25D.close(true);
     if (window.Cafe25D && window.Cafe25D.isOpen && window.Cafe25D.isOpen()) window.Cafe25D.close(true);
     if (window.Restaurant25D && window.Restaurant25D.isOpen && window.Restaurant25D.isOpen()) window.Restaurant25D.close(true);
@@ -643,8 +620,11 @@
   }
 
   function close(silent) {
+    if (window.Sound) { window.Sound.setScene('shop'); window.Sound.play('close'); }
     if (!opened) return;
     opened = false;
+    if(rt.resetInput)rt.resetInput();
+    rt.player.path=[]; rt.player.targetAction=null;
     cancelAnimationFrame(rafId);
     if (overlayEl) overlayEl.hidden = true;
     const B = bridge();

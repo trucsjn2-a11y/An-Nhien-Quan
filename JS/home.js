@@ -1064,7 +1064,7 @@
       if (pointers.size === 0) {
         dragging = false;
         canvasEl.classList.remove('is-dragging');
-        if (wasSingle && movedDist <= 8) {
+        if (e.type === 'pointerup' && wasSingle && movedDist <= 8) {
           const loc = getLocalXY(e.clientX, e.clientY);
           handleCanvasTap(loc.x, loc.y);
         }
@@ -1508,6 +1508,8 @@
   }
 
   function open(opts) {
+    if (window.Sound) { window.Sound.setScene('home'); window.Sound.play('door'); }
+    window.LocationSafety.closeOthers("Home25D");
     buildDom();
     const B = getBridge();
     const h25 = ensureHome25dState();
@@ -1547,6 +1549,7 @@
   }
 
   function close(silent) {
+    if (window.Sound) { window.Sound.setScene('shop'); window.Sound.play('close'); }
     if (!opened) return;
     if (window.HomeNpc && window.HomeNpc.checkAutoLeave) {
       window.HomeNpc.checkAutoLeave(ensureHome25dState(), getBridge(), 'leave_home');

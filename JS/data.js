@@ -86,7 +86,13 @@ items:[
 {id:'pendant_moon',name:'Dây chuyền trăng khuyết vàng',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:102,price:215,color:'Vàng ánh',size:'Free'},
 {id:'pendant_star',name:'Dây chuyền trăng sao bạc',type:'Phụ kiện',layer:'accessory',style:'Tối giản',cost:98,price:209,color:'Bạc sáng',size:'Free'},
 {id:'scarf_silk',name:'Khăn lụa cổ kem hoa văn',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:88,price:185,color:'Kem vàng',size:'Free'},
-{id:'scarf_rose',name:'Khăn lụa cổ hồng đất',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:90,price:189,color:'Hồng đất',size:'Free'}
+{id:'scarf_rose',name:'Khăn lụa cổ hồng đất',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:90,price:189,color:'Hồng đất',size:'Free'},
+{id:'earring_pearl_drop',name:'Bông tai ngọc trai thả dáng',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:86,price:179,color:'Trắng ngọc',size:'Free'},
+{id:'earring_gold_hoop',name:'Bông tai khoen tròn vàng',type:'Phụ kiện',layer:'accessory',style:'Tối giản',cost:78,price:165,color:'Vàng ánh',size:'Free'},
+{id:'earring_crystal_tassel',name:'Bông tai pha lê dáng dài',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:112,price:235,color:'Bạc pha lê',size:'Free'},
+{id:'earring_ruby_heart',name:'Bông tai trái tim hồng ngọc',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:98,price:205,color:'Đỏ ruby',size:'Free'},
+{id:'tiara_crystal_princess',name:'Vương miện pha lê công chúa',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:145,price:299,color:'Bạc pha lê',size:'Free'},
+{id:'hairpin_pearl_bow',name:'Cài tóc nơ ngọc trai kem',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:82,price:172,color:'Trắng ngọc',size:'Free'}
 ,
 {id:'set_spring_sakura',name:'Bộ lụa hoa anh đào Xuân',type:'Đồ bộ',layer:'dress',style:'Nữ tính',color:'Hồng phấn',season:'Xuân',cost:192,price:389,size:'S–M',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
 {id:'set_spring_mint',name:'Bộ công sở xanh mint Xuân',type:'Đồ công sở',layer:'dress',style:'Thanh lịch',color:'Xanh bạc hà',season:'Xuân',cost:205,price:415,size:'S–L',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
@@ -169,6 +175,11 @@ items:[
   {id:'hair_lowbun',name:'Tóc búi thấp dịu dàng',type:'Kiểu tóc',layer:'hair',style:'Thanh lịch',color:'Nâu tối ấm',cost:0,price:1,size:'Free'},
   {id:'hair_straight_long',name:'Tóc dài thẳng rẽ ngôi',type:'Kiểu tóc',layer:'hair',style:'Cơ bản',color:'Nâu óc chó',cost:0,price:1,size:'Free'},
   {id:'aodai_sen',name:'Áo dài cách tân hoa sen',type:'Việt phục',layer:'dress',season:'Xuân',style:'Thanh lịch',color:'Hồng sen',cost:272,price:549,size:'S–L'},
+  {id:'wedding_ballgown',name:'Váy cưới Công chúa Ren Trắng',type:'Đầm',layer:'dress',season:'Xuân',style:'Sang trọng',color:'Trắng tinh khôi',cost:520,price:1050,size:'S–L'},
+  {id:'wedding_mermaid',name:'Váy cưới Đuôi cá Ngọc trai',type:'Đầm',layer:'dress',season:'Hạ',style:'Sang trọng',color:'Trắng ngọc trai',cost:540,price:1090,size:'S–M'},
+  {id:'wedding_satin_minimal',name:'Váy cưới Lụa Tối giản Cổ vuông',type:'Đầm',layer:'dress',season:'Thu',style:'Tối giản',color:'Trắng ngà',cost:460,price:920,size:'S–L'},
+  {id:'wedding_aodai_red',name:'Áo dài Cưới Đỏ Thêu Phụng',type:'Việt phục',layer:'dress',season:'Xuân',style:'Sang trọng',color:'Đỏ son ánh kim',cost:490,price:990,size:'S–L'},
+  {id:'wedding_aodai_white',name:'Áo dài Cưới Trắng Ren Hoa',type:'Việt phục',layer:'dress',season:'Đông',style:'Thanh lịch',color:'Trắng kem',cost:470,price:950,size:'S–L'},
   {id:'offshoulder_rose',name:'Đầm trễ vai lụa hồng phấn',type:'Đầm',layer:'dress',season:'Xuân',style:'Nữ tính',color:'Hồng đất',cost:232,price:469,size:'S–M'},
   {id:'princess_tulle',name:'Đầm công chúa voan bồng',type:'Đầm',layer:'dress',season:'Xuân',style:'Nữ tính',color:'Kem champagne',cost:322,price:649,size:'S–L'},
   {id:'overalls_denim',name:'Quần yếm denim năng động',type:'Đồ bộ',layer:'dress',season:'Hạ',style:'Đường phố',color:'Xanh denim',cost:195,price:395,size:'Free'},
@@ -203,7 +214,13 @@ items:[
   {id:'satinskirt_champagne',name:'Chân váy lụa đuôi cá champagne',type:'Váy',layer:'bottom',style:'Thanh lịch',color:'Vàng champagne',cost:142,price:289,size:'S–L'},
   {id:'satinskirt_sage',name:'Chân váy lụa đuôi cá xanh bơ',type:'Váy',layer:'bottom',season:'Xuân',style:'Thanh lịch',color:'Xanh bơ',cost:145,price:295,size:'S–L'},
   {id:'maryjane_ivory',name:'Giày Mary Jane kem ngọc',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Trắng ngà',cost:175,price:355,size:'36–39'},
-  {id:'maryjane_mocha',name:'Giày Mary Jane nâu mocha',type:'Giày',layer:'shoes',season:'Thu',style:'Thanh lịch',color:'Nâu mocha',cost:180,price:365,size:'36–39'}
+  {id:'maryjane_mocha',name:'Giày Mary Jane nâu mocha',type:'Giày',layer:'shoes',season:'Thu',style:'Thanh lịch',color:'Nâu mocha',cost:180,price:365,size:'36–39'},
+ {id:'heel_stiletto_red',name:'Cao gót mũi nhọn đỏ rượu',type:'Giày',layer:'shoes',style:'Sang trọng',color:'Đỏ rượu',cost:225,price:449,size:'36–39'},
+ {id:'heel_stiletto_nude',name:'Cao gót mũi nhọn kem nude',type:'Giày',layer:'shoes',style:'Thanh lịch',color:'Kem nude',cost:215,price:429,size:'36–39'},
+ {id:'heel_pearl_ivory',name:'Cao gót quai ngọc trai trắng',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Trắng ngà',cost:245,price:489,size:'36–39'},
+ {id:'heel_slingback_black',name:'Cao gót slingback nơ đen',type:'Giày',layer:'shoes',style:'Thanh lịch',color:'Đen',cost:220,price:439,size:'36–39'},
+ {id:'heel_strappy_gold',name:'Sandal cao gót ánh kim vàng',type:'Giày',layer:'shoes',style:'Sang trọng',color:'Vàng champagne',cost:238,price:479,size:'36–39'},
+ {id:'heel_crystal_rose',name:'Cao gót pha lê hồng phấn',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Hồng phấn',cost:255,price:509,size:'36–39'}
 ],
 names:['Linh','Mai','Khánh','An','Phương','Nhi','Hà','Vy','Quỳnh','Trang','Ngọc','Thảo'],
 levels:[

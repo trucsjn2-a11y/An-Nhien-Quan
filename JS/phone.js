@@ -5,8 +5,10 @@
 const V = '?v=' + (window.APP_VERSION || '6.7.0');
 
 const GRID_APPS = [
+  { id: 'messages',   name: 'Tin nhắn',     svgIcon: 'messages',    badgeId: 'ip18MsgBadge' },
+  { id: 'social',     name: 'Bảng tin',     svgIcon: 'social',      badgeId: 'ip18SocialBadge' },
   { id: 'contacts',   name: 'Danh bạ',      icon: 'app_contacts' },
-  { id: 'vip',        name: 'Đơn VIP',      icon: 'app_vip',        badge: true },
+  { id: 'vip',        name: 'Đơn VIP',      icon: 'app_vip',        badgeId: 'ip18VipBadge' },
   { id: 'live',       name: 'Livestream',   icon: 'app_live' },
   { id: 'import',     name: 'Chợ sỉ',       icon: 'app_import' },
   { id: 'warehouse',  name: 'Kho hàng',     icon: 'app_warehouse' },
@@ -40,13 +42,54 @@ function playTap() {
   }
 }
 
+function messagesSvgIcon() {
+  return (
+    '<svg viewBox="0 0 64 64" class="ip18-svg-ico" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="ipMsgBg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#38d98b"/>' +
+          '<stop offset="100%" stop-color="#148f5a"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ipMsgBg)"/>' +
+      '<path d="M32 15C20.4 15 11 22.3 11 31.3c0 4.6 2.4 8.8 6.4 11.7l-1.9 6.5 7.4-3.3c2.8.9 5.9 1.4 9.1 1.4 11.6 0 21-7.3 21-16.3S43.6 15 32 15z" fill="#fffdf8"/>' +
+      '<circle cx="24" cy="31" r="2.7" fill="#189962"/>' +
+      '<circle cx="32" cy="31" r="2.7" fill="#189962"/>' +
+      '<circle cx="40" cy="31" r="2.7" fill="#189962"/>' +
+    '</svg>'
+  );
+}
+
+function socialSvgIcon() {
+  return (
+    '<svg viewBox="0 0 64 64" class="ip18-svg-ico" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="ipSocBg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#f59e72"/>' +
+          '<stop offset="52%" stop-color="#d95b87"/>' +
+          '<stop offset="100%" stop-color="#8b469c"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ipSocBg)"/>' +
+      '<rect x="14" y="16" width="36" height="32" rx="8" fill="none" stroke="#fffdf8" stroke-width="3.6"/>' +
+      '<circle cx="32" cy="32" r="7.5" fill="none" stroke="#fffdf8" stroke-width="3.4"/>' +
+      '<circle cx="43" cy="23" r="2.3" fill="#fffdf8"/>' +
+    '</svg>'
+  );
+}
+
 function appButtonHtml(app) {
+  const icoHtml = app.svgIcon === 'messages'
+    ? messagesSvgIcon()
+    : (app.svgIcon === 'social'
+        ? socialSvgIcon()
+        : '<img src="Assets/phone/' + app.icon + '.webp' + V + '" alt="" draggable="false">');
+  const badgeHtml = app.badgeId
+    ? '<span class="ip18-badge" id="' + app.badgeId + '" hidden>1</span>'
+    : '';
   return (
     '<button type="button" class="ip18-app" data-ip-app="' + app.id + '" aria-label="' + app.name + '">' +
-      '<span class="ip18-app-ico">' +
-        '<img src="Assets/phone/' + app.icon + '.webp' + V + '" alt="" draggable="false">' +
-        (app.badge ? '<span class="ip18-badge" id="ip18VipBadge" hidden>1</span>' : '') +
-      '</span>' +
+      '<span class="ip18-app-ico">' + icoHtml + badgeHtml + '</span>' +
       '<span class="ip18-app-name">' + app.name + '</span>' +
     '</button>'
   );
@@ -101,6 +144,8 @@ function buildPhoneModal() {
             '<div class="ip18-dock">' + DOCK_APPS.map(appButtonHtml).join('') + '</div>' +
           '</div>' +
           '<div class="ip18-contacts-view" id="ip18ContactsView" hidden></div>' +
+          '<div class="ip18-contacts-view ip18-messages-view" id="ip18MessagesView" hidden></div>' +
+          '<div class="ip18-contacts-view ip18-social-view" id="ip18SocialView" hidden></div>' +
           '<div class="ip18-homebar-wrap" id="ip18HomeBar" title="Về màn hình chính / Cất điện thoại">' +
             '<span class="ip18-homebar"></span>' +
           '</div>' +
@@ -145,15 +190,24 @@ function showHomeView() {
   if (!backdropEl) return;
   const hv = backdropEl.querySelector('#ip18HomeView');
   const cv = backdropEl.querySelector('#ip18ContactsView');
+  const mv = backdropEl.querySelector('#ip18MessagesView');
+  const sv = backdropEl.querySelector('#ip18SocialView');
   if (hv) hv.hidden = false;
   if (cv) cv.hidden = true;
+  if (mv) mv.hidden = true;
+  if (sv) sv.hidden = true;
+  syncPhoneData();
 }
 
 function openContactsApp(contactId) {
   buildPhoneModal();
   const hv = backdropEl.querySelector('#ip18HomeView');
   const cv = backdropEl.querySelector('#ip18ContactsView');
+  const mv = backdropEl.querySelector('#ip18MessagesView');
+  const sv = backdropEl.querySelector('#ip18SocialView');
   if (hv) hv.hidden = true;
+  if (mv) mv.hidden = true;
+  if (sv) sv.hidden = true;
   if (cv) cv.hidden = false;
   if (contactId) {
     activePhoneView = 'contacts_detail';
@@ -166,9 +220,63 @@ function openContactsApp(contactId) {
   }
 }
 
+function openMessagesApp(npcId) {
+  buildPhoneModal();
+  const hv = backdropEl.querySelector('#ip18HomeView');
+  const cv = backdropEl.querySelector('#ip18ContactsView');
+  const mv = backdropEl.querySelector('#ip18MessagesView');
+  const sv = backdropEl.querySelector('#ip18SocialView');
+  if (hv) hv.hidden = true;
+  if (cv) cv.hidden = true;
+  if (sv) sv.hidden = true;
+  if (mv) mv.hidden = false;
+  if (!window.AnPhoneMessages) {
+    if (mv) mv.innerHTML = '<div class="ipc-empty">Ứng dụng Tin nhắn đang tải...</div>';
+    return;
+  }
+  if (npcId) {
+    activePhoneView = 'messages_thread';
+    window.AnPhoneMessages.renderThread(mv, npcId, () => openMessagesApp(null));
+  } else {
+    activePhoneView = 'messages_inbox';
+    window.AnPhoneMessages.renderInbox(mv, showHomeView, (id) => openMessagesApp(id));
+  }
+}
+
+function openSocialApp(compose) {
+  buildPhoneModal();
+  const hv = backdropEl.querySelector('#ip18HomeView');
+  const cv = backdropEl.querySelector('#ip18ContactsView');
+  const mv = backdropEl.querySelector('#ip18MessagesView');
+  const sv = backdropEl.querySelector('#ip18SocialView');
+  if (hv) hv.hidden = true;
+  if (cv) cv.hidden = true;
+  if (mv) mv.hidden = true;
+  if (sv) sv.hidden = false;
+  activePhoneView = 'social_feed';
+  if (!window.AnPhoneSocial) {
+    if (sv) sv.innerHTML = '<div class="ipc-empty">Bảng tin đang tải...</div>';
+    return;
+  }
+  if (compose) {
+    window.AnPhoneSocial.openCompose(sv, showHomeView);
+  } else {
+    window.AnPhoneSocial.renderFeed(sv, showHomeView);
+  }
+}
+
 function getAllContacts() {
   if (window.PhoneContactsBridge && typeof window.PhoneContactsBridge.getContacts === 'function') {
-    return window.PhoneContactsBridge.getContacts();
+    const list = window.PhoneContactsBridge.getContacts();
+    if (window.CityNpcLife && typeof window.CityNpcLife.getNpcCurrentLocation === 'function') {
+      const clk = (window.HomeBridge && typeof window.HomeBridge.getShopClock === 'function') ? window.HomeBridge.getShopClock() : null;
+      const hr = clk ? (Number.isFinite(clk.hour) ? clk.hour : (Number.isFinite(clk.minutes) ? Math.floor(clk.minutes / 60) : 9)) : 9;
+      return list.map(c => {
+        const live = window.CityNpcLife.getNpcCurrentLocation(c.id, hr);
+        return live ? { ...c, curLocName: live.display } : c;
+      });
+    }
+    return list;
   }
   return [];
 }
@@ -300,8 +408,8 @@ function renderContactDetail(npcId) {
         '<div class="ipc-hero-hearts">' + hStr + ' <small>(' + c.rel + '/100 thân thiết)</small></div>' +
       '</div>' +
       '<div class="ipc-actions">' +
-        '<button type="button" class="ipc-act-btn primary" id="ipcMsgBtn" ' + ((!c.met || c.textedToday) ? 'disabled' : '') + '>' +
-          (!c.met ? 'Gặp để lưu số' : (c.textedToday ? 'Đã nhắn hôm nay' : 'Nhắn tin (+3đ)')) +
+        '<button type="button" class="ipc-act-btn primary" id="ipcMsgBtn">' +
+          (!c.met ? 'Mở Tin nhắn' : (c.textedToday ? 'Mở khung chat' : 'Nhắn tin (+3đ)')) +
         '</button>' +
         '<button type="button" class="ipc-act-btn gold" id="ipcMeetBtn">Đi gặp · ' + c.curLocName + '</button>' +
       '</div>' +
@@ -350,10 +458,18 @@ function renderContactDetail(npcId) {
   const msgBtn = cv.querySelector('#ipcMsgBtn');
   if (msgBtn) {
     msgBtn.onclick = () => {
+      if (window.AnPhoneMessages && (!c.met || c.textedToday)) {
+        playTap();
+        openMessagesApp(c.id);
+        return;
+      }
       if (!window.PhoneContactsBridge || !window.PhoneContactsBridge.sendQuickMessage) return;
       const res = window.PhoneContactsBridge.sendQuickMessage(c.id);
       if (res && res.ok) {
         lastReplyByNpc[c.id] = res.reply;
+        if (window.AnPhoneMessages && typeof window.AnPhoneMessages.pushQuickExchange === 'function') {
+          window.AnPhoneMessages.pushQuickExchange(c.id, 'Chào ' + c.name + ', hôm nay cậu thế nào?', res.reply);
+        }
         renderContactDetail(c.id);
       }
     };
@@ -428,11 +544,25 @@ function syncPhoneData() {
     elSnd.classList.toggle('is-muted', !!muted);
   }
 
+  let unreadPreview = '';
+  if (window.AnPhoneMessages) {
+    if (typeof window.AnPhoneMessages.tickProactive === 'function') window.AnPhoneMessages.tickProactive();
+    if (typeof window.AnPhoneMessages.updateHudBadges === 'function') window.AnPhoneMessages.updateHudBadges();
+    if (typeof window.AnPhoneMessages.getLatestUnreadPreview === 'function') {
+      unreadPreview = window.AnPhoneMessages.getLatestUnreadPreview();
+    }
+  }
+  if (window.AnPhoneSocial) {
+    if (typeof window.AnPhoneSocial.tickFeed === 'function') window.AnPhoneSocial.tickFeed();
+    if (typeof window.AnPhoneSocial.updateBadge === 'function') window.AnPhoneSocial.updateBadge();
+  }
   const weatherTxt = readText('hudWeather', '');
   if (elNote) {
-    elNote.textContent = hasVip
-      ? 'Đang có Đơn VIP chờ phối đồ và giao hàng'
-      : (weatherTxt || 'Chạm biểu tượng để mở nhanh tính năng của tiệm');
+    elNote.textContent = unreadPreview
+      ? unreadPreview
+      : (hasVip
+          ? 'Đang có Đơn VIP chờ phối đồ và giao hàng'
+          : (weatherTxt || 'Chạm biểu tượng để mở nhanh tính năng của tiệm'));
   }
 }
 
@@ -447,6 +577,14 @@ function triggerTab(tabName) {
 
 function launchApp(appId) {
   playTap();
+  if (appId === 'messages') {
+    openMessagesApp(null);
+    return;
+  }
+  if (appId === 'social') {
+    openSocialApp(false);
+    return;
+  }
   if (appId === 'contacts') {
     openContactsApp(null);
     return;
@@ -499,11 +637,8 @@ function launchApp(appId) {
       break;
     }
     case 'upgrade':
-      if (!triggerTab('upgrade')) {
-        const uBtn = document.querySelector('[data-tab="upgrade"]');
-        if (uBtn) uBtn.click();
-        else if (typeof window.openUpgradeTab === 'function') window.openUpgradeTab();
-      }
+      if (typeof window.openUpgradeTab === 'function') window.openUpgradeTab();
+      else triggerTab('shop');
       break;
     case 'shop':
       triggerTab('shop');
@@ -517,7 +652,7 @@ function launchApp(appId) {
       break;
     }
     case 'settings': {
-      const b = document.getElementById('openSettings');
+      const b = document.getElementById('settings') || document.getElementById('openSettings');
       if (b) b.click();
       break;
     }
@@ -547,6 +682,8 @@ window.AnPhone = {
   open: openPhone,
   close: closePhone,
   openContacts: (npcId) => { openPhone(); openContactsApp(npcId || null); },
+  openMessages: (npcId) => { openPhone(); openMessagesApp(npcId || null); },
+  openSocial: (compose) => { openPhone(); openSocialApp(!!compose); },
   isOpen: () => !!(backdropEl && !backdropEl.hidden),
   sync: syncPhoneData,
 };

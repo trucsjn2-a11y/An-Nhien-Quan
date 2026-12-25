@@ -41,6 +41,8 @@
   }
 
   let overlayEl = null;
+  let npcLife = null;
+  function getNpcLife() { if (!npcLife && window.CityNpcLife) npcLife = window.CityNpcLife.createController('nightmarket', isBlocked, GRID); return npcLife; }
   let canvas = null;
   let ctx = null;
   let opened = false;
@@ -76,51 +78,7 @@
   }
 
   function findPath(sx, sy, tx, ty) {
-    const start = { x: Math.round(sx), y: Math.round(sy) };
-    let goal = { x: Math.round(tx), y: Math.round(ty) };
-    if (isBlocked(goal.x, goal.y)) {
-      let best = null, bestD = 999;
-      for (let r = 1; r <= 3 && !best; r++) {
-        for (let dy = -r; dy <= r; dy++) {
-          for (let dx = -r; dx <= r; dx++) {
-            const nx = goal.x + dx, ny = goal.y + dy;
-            if (!isBlocked(nx, ny)) {
-              const d = Math.hypot(nx - start.x, ny - start.y);
-              if (d < bestD) { bestD = d; best = { x: nx, y: ny }; }
-            }
-          }
-        }
-      }
-      if (!best) return [];
-      goal = best;
-    }
-    const key = (x, y) => x + ',' + y;
-    const q = [start];
-    const prev = {};
-    prev[key(start.x, start.y)] = null;
-    const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-    while (q.length) {
-      const cur = q.shift();
-      if (cur.x === goal.x && cur.y === goal.y) break;
-      for (const [dx, dy] of dirs) {
-        const nx = cur.x + dx, ny = cur.y + dy;
-        const k = key(nx, ny);
-        if (!isBlocked(nx, ny) && !(k in prev)) {
-          prev[k] = cur;
-          q.push({ x: nx, y: ny });
-        }
-      }
-    }
-    const gk = key(goal.x, goal.y);
-    if (!(gk in prev)) return [];
-    const out = [];
-    let c = goal;
-    while (c && !(c.x === start.x && c.y === start.y)) {
-      out.push({ x: c.x, y: c.y });
-      c = prev[key(c.x, c.y)];
-    }
-    out.reverse();
-    return out;
+    return window.LocationSafety.path(sx,sy,tx,ty,isBlocked,GRID) || [];
   }
 
   function isoToScreen(gx, gy) {
@@ -170,11 +128,14 @@
     const B = bridge();
     if (!B) return;
     const list = B.getPresentNpcs ? B.getPresentNpcs() : [];
-    rt.npcs = list.slice(0, NPC_SPOTS.length).map((n, i) => ({
+    const clk = B.getClock ? B.getClock() : { hour: 15 };
+    const sched = (window.CityNpcLife && window.CityNpcLife.prioritizeBySchedule) ? window.CityNpcLife.prioritizeBySchedule('nightmarket', list, clk.hour, NPC_SPOTS.length) : list.slice(0, NPC_SPOTS.length);
+    rt.npcs = sched.map((n, i) => ({
       ...n,
       x: NPC_SPOTS[i].x,
       y: NPC_SPOTS[i].y
     }));
+    if (getNpcLife()) getNpcLife().sync(rt.npcs);
   }
 
   function ensureOverlay() {
@@ -243,31 +204,7 @@
   }
 
   function bindCanvasInput() {
-    canvas.addEventListener('pointerdown', (e) => {
-      rt.dragging = true;
-      rt.dragMoved = false;
-      rt.dragStartX = e.clientX;
-      rt.dragStartY = e.clientY;
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!rt.dragging) return;
-      const dx = e.clientX - rt.dragStartX;
-      const dy = e.clientY - rt.dragStartY;
-      if (Math.hypot(dx, dy) > 6) rt.dragMoved = true;
-      if (rt.dragMoved) {
-        rt.panX += dx;
-        rt.panY += dy;
-        rt.dragStartX = e.clientX;
-        rt.dragStartY = e.clientY;
-      }
-    });
-    const endDrag = (e) => {
-      if (!rt.dragging) return;
-      rt.dragging = false;
-      if (!rt.dragMoved && e && e.type === 'pointerup') handleCanvasClick(e);
-    };
-    canvas.addEventListener('pointerup', endDrag);
-    canvas.addEventListener('pointercancel', endDrag);
+    rt.resetInput = window.LocationSafety.input(canvas,rt,()=>opened,handleCanvasClick);
   }
 
   function handleCanvasClick(e) {
@@ -280,6 +217,8 @@
       if (Math.hypot(sx - p.x, sy - (p.y - 36 * rt.zoom)) < 36 * rt.zoom) {
         rt.selectedType = 'npc';
         rt.selectedId = n.id;
+        if (window.HomeChibiRig && window.HomeChibiRig.triggerBounce) window.HomeChibiRig.triggerBounce('nm_npc_' + n.id, (n.rel || 0) >= 50 ? 'love' : 'happy', 2.0);
+        if (getNpcLife()) getNpcLife().pauseNpc(n.id, 8, n.x > rt.player.x);
         walkTo(n.x, n.y + 0.8);
         renderSidebar();
         return;
@@ -308,10 +247,12 @@
   }
 
   function walkTo(tx, ty, onArrive) {
-    const path = findPath(rt.player.x, rt.player.y, tx, ty);
+    const path = window.LocationSafety.path(rt.player.x, rt.player.y, tx, ty,isBlocked,GRID);
+    rt.player.targetAction = null;
+    if (path === null) { rt.player.path = []; return; }
     rt.player.path = path;
     rt.player.targetAction = onArrive || null;
-    if (!path.length && onArrive) onArrive();
+    if (!path.length && onArrive) { rt.player.targetAction = null; onArrive(); }
   }
 
   function renderTopAndStats() {
@@ -651,6 +592,7 @@
 
     drawList.sort((a, b) => a.depth - b.depth);
     for (const d of drawList) d.draw();
+    if (getNpcLife()) getNpcLife().drawBubbles(ctx, rt.npcs, isoToScreen, rt.zoom, tSec * 1000);
 
     for (const sp of rt.sparkles) {
       const p = isoToScreen(sp.gx, sp.gy);
@@ -702,15 +644,33 @@
 
   function drawNpcActor(n, tSec) {
     const p = isoToScreen(n.x, n.y);
-    const bob = Math.sin(tSec * 2.2 + n.x) * 2 * rt.zoom;
     const isSel = rt.selectedType === 'npc' && rt.selectedId === n.id;
 
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+      const aiVis = getNpcLife() ? getNpcLife().getVisual(n) : null;
+      window.HomeChibiRig.draw(ctx, {
+        actorId: 'nm_npc_' + n.id,
+        npcSprite: n.id || n.portrait || 'cust1',
+        x: p.x,
+        y: p.y,
+        zoom: rt.zoom,
+        facingLeft: aiVis ? aiVis.facingLeft : (n.x > rt.player.x),
+        state: aiVis ? aiVis.state : 'idle',
+        prop: aiVis ? aiVis.prop : 'lantern',
+        nowMs: tSec * 1000,
+        expr: isSel ? 'happy' : (aiVis ? aiVis.expr : null),
+        ambientTint: 'warm'
+      });
+      if (rt.showLabels || isSel) drawLabel(p.x, p.y - 104 * rt.zoom, n.name, isSel);
+      return;
+    }
+
+    const bob = Math.sin(tSec * 2.2 + n.x) * 2 * rt.zoom;
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(p.x, p.y + 4 * rt.zoom, 18 * rt.zoom, 9 * rt.zoom, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
     ctx.fill();
-
     const r = 22 * rt.zoom;
     const cy = p.y - 34 * rt.zoom + bob;
     const sp = getSprite(n.portrait);
@@ -731,7 +691,6 @@
     ctx.strokeStyle = isSel ? '#ffd27a' : 'rgba(255, 224, 174, 0.8)';
     ctx.lineWidth = isSel ? 3 : 2;
     ctx.stroke();
-
     if (rt.showLabels) drawLabel(p.x, cy - r - 12 * rt.zoom, n.name, isSel);
     ctx.restore();
   }
@@ -739,15 +698,33 @@
   function drawPlayerActor(tSec) {
     const p = isoToScreen(rt.player.x, rt.player.y);
     const moving = rt.player.path.length > 0;
-    const bob = moving ? Math.abs(Math.sin(tSec * 10)) * 4 * rt.zoom : Math.sin(tSec * 2.4) * 1.5 * rt.zoom;
     const sp = getSprite('Assets/Home/Characters/an_nhien_25d.webp' + V);
 
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+      const poseState = moving ? (rt.player.path.length >= 4 ? 'run' : 'walk') : 'idle';
+      window.HomeChibiRig.draw(ctx, {
+        actorId: 'owner',
+        npcSprite: null,
+        x: p.x,
+        y: p.y,
+        zoom: rt.zoom,
+        facingLeft: !!rt.player.facingLeft,
+        state: poseState,
+        prop: !moving ? 'lantern' : null,
+        nowMs: tSec * 1000,
+        headImg: sp && sp.loaded ? sp.img : null,
+        ambientTint: 'warm'
+      });
+      if (rt.showLabels) drawLabel(p.x, p.y - 104 * rt.zoom, 'An Nhiên', true);
+      return;
+    }
+
+    const bob = moving ? Math.abs(Math.sin(tSec * 10)) * 4 * rt.zoom : Math.sin(tSec * 2.4) * 1.5 * rt.zoom;
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(p.x, p.y + 4 * rt.zoom, 18 * rt.zoom, 9 * rt.zoom, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.fill();
-
     if (sp.loaded) {
       const h = 84 * rt.zoom;
       const w = h * (sp.img.naturalWidth / Math.max(1, sp.img.naturalHeight));
@@ -766,6 +743,7 @@
       const nxt = rt.player.path[0];
       const dx = nxt.x - rt.player.x;
       const dy = nxt.y - rt.player.y;
+      if (Math.abs(dx - dy) > 0.02) rt.player.facingLeft = (dx - dy) < 0;
       const d = Math.hypot(dx, dy);
       const spd = 3.6;
       if (d <= spd * dt) {
@@ -782,6 +760,7 @@
         rt.player.y += (dy / d) * spd * dt;
       }
     }
+    if (getNpcLife()) { const B = bridge(); const hr = (B && B.getClock) ? B.getClock().hour : 19; getNpcLife().step(rt.npcs, dt, now, rt.player, hr); }
 
     for (let i = rt.sparkles.length - 1; i >= 0; i--) {
       const sp = rt.sparkles[i];
@@ -801,6 +780,10 @@
   }
 
   function open() {
+    if (window.Sound) { window.Sound.setScene('nightmarket'); window.Sound.play('door'); }
+    window.LocationSafety.closeOthers('NightMarket25D');
+    if(rt.resetInput)rt.resetInput();
+    rt.player.x=5.2; rt.player.y=10.6; rt.player.path=[]; rt.player.targetAction=null; rt.pops && (rt.pops.length=0);
     ensureOverlay();
     MARKET_ITEMS.forEach(it => getSprite(it.img));
     getSprite('Assets/Home/Characters/an_nhien_25d.webp' + V);
@@ -821,8 +804,11 @@
   }
 
   function close(silent) {
+    if (window.Sound) { window.Sound.setScene('shop'); window.Sound.play('close'); }
     if (!overlayEl) return;
     opened = false;
+    if(rt.resetInput)rt.resetInput();
+    rt.player.path=[]; rt.player.targetAction=null;
     cancelAnimationFrame(rafId);
     overlayEl.hidden = true;
     const B = bridge();

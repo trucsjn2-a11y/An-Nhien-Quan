@@ -2487,6 +2487,7 @@
   }
 
   function open(locId, opts = {}) {
+    window.LocationSafety.closeOthers("IsoCityScene");
     if (!locId || locId === 'boutique') return;
     if (rafId) cancelAnimationFrame(rafId);
     activeLocId = locId;

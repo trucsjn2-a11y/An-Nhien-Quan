@@ -35,14 +35,13 @@ function smoothstep(e0, e1, x){
 
 // Ultra-smooth C2 continuous vertical weights (wide falloffs so long hair & wide sleeves NEVER kink or tear)
 function computeWeights(u, v){
-  const aboveFeet = smoothstep(0.94, 0.35, v);
-  const chestW = smoothstep(0.48, 0.28, v) * smoothstep(0.08, 0.22, v);
+  // Keep legs & feet completely still and grounded (v >= 0.56); only upper body & hair gently animate
+  const aboveFeet = smoothstep(0.56, 0.22, v);
+  const chestW = smoothstep(0.46, 0.28, v) * smoothstep(0.08, 0.22, v);
   const upperW = smoothstep(0.38, 0.06, v);
-  // Wind affects lower skirt (v: 0.46..0.92) AND gently ripples outer hair/sleeve tips (v: 0.22..0.46, far from center)
-  const skirtWindY = smoothstep(0.46, 0.68, v) * smoothstep(0.92, 0.78, v);
-  const hairTipY = smoothstep(0.18, 0.30, v) * smoothstep(0.50, 0.38, v) * smoothstep(0.10, 0.26, Math.abs(u - 0.518));
-  const windEdge = 0.45 + 0.55 * smoothstep(0.08, 0.36, Math.abs(u - 0.518));
-  return [aboveFeet, chestW, upperW, skirtWindY * windEdge + hairTipY * 0.42];
+  // Subtle breeze only on outer hair tips (never on legs/lower skirt)
+  const hairTipY = smoothstep(0.18, 0.30, v) * smoothstep(0.46, 0.34, v) * smoothstep(0.10, 0.26, Math.abs(u - 0.518));
+  return [aboveFeet, chestW, upperW, hairTipY * 0.35];
 }
 
 const VS_SRC = `
@@ -82,7 +81,7 @@ void main(){
 
   // 2. Smooth 2.5D mirror-turn foreshortening & hip shift
   if (a_w.x > 0.001) {
-    float hipW = smoothstep(0.88, 0.42, a_uv.y) * smoothstep(0.08, 0.32, a_uv.y);
+    float hipW = smoothstep(0.54, 0.34, a_uv.y) * smoothstep(0.12, 0.28, a_uv.y);
     p.x = cx + (p.x - cx) * (1.0 + (u_turnScale - 1.0) * a_w.x);
     p.x += u_hipShiftX * hipW;
   }
@@ -621,8 +620,14 @@ const LiveRig = {
 
   startLoop(){
     if (this.rafId) return;
+    let last2d = 0;
     const tick = (now) => {
       if (!this.active) { this.rafId = 0; return; }
+      if (this.mode === '2d' && (now - last2d) < 33) {
+        this.rafId = requestAnimationFrame(tick);
+        return;
+      }
+      last2d = now;
       this.renderFrame(now);
       this.rafId = requestAnimationFrame(tick);
     };
@@ -895,31 +900,31 @@ const LiveRig = {
     ctx.clearRect(0, 0, W, H);
 
     const feetX = 398, feetY = 1940;
-    const STRIPS = 96;
-    const stripH = H / STRIPS;
+    // Lower legs & feet (v >= 0.56) are completely still -> draw in 1 single call instead of 42 strips!
+    const splitY = Math.round(H * 0.56);
+    const UPPER_STRIPS = 28;
+    const stripH = splitY / UPPER_STRIPS;
 
     ctx.save();
-    ctx.translate(feetX + p.bodyShiftX * W, feetY + p.bodyShiftY * H);
-    ctx.rotate(p.bodyRot);
-    ctx.translate(-feetX, -feetY);
+    ctx.drawImage(src, 0, splitY, W, H - splitY, 0, splitY, W, H - splitY);
 
-    for (let i = 0; i < STRIPS; i++) {
+    for (let i = 0; i < UPPER_STRIPS; i++) {
       const sy = i * stripH;
-      const sh = Math.min(stripH + 1.5, H - sy);
+      const sh = Math.min(stripH + 1.5, splitY - sy);
       const cy = sy + stripH * 0.5;
       const v = cy / H;
 
-      const aboveFeet = smoothstep(0.94, 0.35, v);
-      const chestW = smoothstep(0.48, 0.28, v) * smoothstep(0.08, 0.22, v);
+      // Legs & feet (v >= 0.56) remain 100% still and grounded on the floor
+      const aboveFeet = smoothstep(0.56, 0.22, v);
+      const chestW = smoothstep(0.46, 0.28, v) * smoothstep(0.08, 0.22, v);
       const upperW = smoothstep(0.38, 0.06, v);
-      const hipW = smoothstep(0.88, 0.42, v) * smoothstep(0.08, 0.32, v);
-      const windW = smoothstep(0.46, 0.68, v) * smoothstep(0.92, 0.78, v)
-                  + smoothstep(0.18, 0.30, v) * smoothstep(0.50, 0.38, v) * 0.30;
+      const hipW = smoothstep(0.54, 0.34, v) * smoothstep(0.12, 0.28, v);
+      const hairWindW = smoothstep(0.18, 0.30, v) * smoothstep(0.46, 0.34, v) * 0.22;
 
-      const dx = p.upperLeanX * upperW * W
-               + p.hipShiftX * hipW * W
-               + Math.sin(p.windPhase + v * 7.5) * p.windAmp * windW * W;
-      const dy = p.upperLeanY * upperW * H - p.breath * chestW * 0.0030 * H;
+      const dx = (p.upperLeanX * upperW + p.hipShiftX * hipW + p.bodyShiftX * aboveFeet
+               + Math.sin(p.windPhase + v * 7.5) * p.windAmp * hairWindW) * W
+               - (cy - feetY) * p.bodyRot * aboveFeet * 0.35;
+      const dy = (p.upperLeanY * upperW + p.bodyShiftY * aboveFeet - p.breath * chestW * 0.0030) * H;
       const sxScale = (1 + p.breath * chestW * 0.012) * (1 + (p.turnScale - 1) * aboveFeet);
 
       const dw = W * sxScale;
@@ -927,12 +932,13 @@ const LiveRig = {
       ctx.drawImage(src, 0, sy, W, sh, drawX, sy + dy, dw, sh);
     }
 
-    // Compute exact face displacement inside unified transform
+    // Compute exact face displacement matching the upper strip formula
     const faceV = 200 / H;
+    const faceAbove = smoothstep(0.56, 0.22, faceV);
     const faceUpperW = smoothstep(0.38, 0.06, faceV);
-    const faceDx = p.upperLeanX * faceUpperW * W;
-    const faceDy = p.upperLeanY * faceUpperW * H;
-    const faceTurnScale = 1 + (p.turnScale - 1) * smoothstep(0.94, 0.35, faceV);
+    const faceDx = (p.upperLeanX * faceUpperW + p.bodyShiftX * faceAbove) * W - (200 - feetY) * p.bodyRot * faceAbove * 0.35;
+    const faceDy = (p.upperLeanY * faceUpperW + p.bodyShiftY * faceAbove) * H;
+    const faceTurnScale = 1 + (p.turnScale - 1) * faceAbove;
     const mapX = (cx) => feetX + faceDx + (cx - feetX) * faceTurnScale;
 
     // 1. Subtle Eye Gaze Tracking (shifts clipped eye interior smoothly toward cursor / glance)

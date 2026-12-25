@@ -45,6 +45,8 @@
   }
 
   let overlayEl = null;
+  let npcLife = null;
+  function getNpcLife() { if (!npcLife && window.CityNpcLife) npcLife = window.CityNpcLife.createController('cafe', isBlocked, GRID); return npcLife; }
   let canvas = null;
   let ctx = null;
   let opened = false;
@@ -80,43 +82,7 @@
   }
 
   function findPath(sx, sy, tx, ty) {
-    const start = { x: Math.round(sx), y: Math.round(sy) };
-    let goal = { x: Math.round(tx), y: Math.round(ty) };
-    if (isBlocked(goal.x, goal.y)) {
-      let best = null, bestD = 999;
-      for (let y = 0; y < GRID; y++) {
-        for (let x = 0; x < GRID; x++) {
-          if (isBlocked(x, y)) continue;
-          const d = Math.hypot(x - goal.x, y - goal.y);
-          if (d < bestD) { bestD = d; best = { x, y }; }
-        }
-      }
-      if (!best) return [];
-      goal = best;
-    }
-    const q = [start];
-    const came = {};
-    came[start.x + ',' + start.y] = null;
-    while (q.length) {
-      const cur = q.shift();
-      if (cur.x === goal.x && cur.y === goal.y) break;
-      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-        const nx = cur.x + dx, ny = cur.y + dy;
-        const k = nx + ',' + ny;
-        if (came[k] !== undefined || isBlocked(nx, ny)) continue;
-        came[k] = cur;
-        q.push({ x: nx, y: ny });
-      }
-    }
-    const gk = goal.x + ',' + goal.y;
-    if (came[gk] === undefined) return [];
-    const path = [];
-    let cur = goal;
-    while (cur && !(cur.x === start.x && cur.y === start.y)) {
-      path.unshift({ x: cur.x + 0.5, y: cur.y + 0.5 });
-      cur = came[cur.x + ',' + cur.y];
-    }
-    return path;
+    return window.LocationSafety.path(sx,sy,tx,ty,isBlocked,GRID) || [];
   }
 
   function gridToScreen(gx, gy) {
@@ -148,12 +114,15 @@
   function refreshCafeNpcs() {
     const B = bridge();
     if (!B || !B.getCafeNpcs) { rt.npcs = []; return; }
-    const list = B.getCafeNpcs();
-    rt.npcs = list.slice(0, NPC_SPOTS.length).map((npc, idx) => ({
+    const rawList = B.getCafeNpcs();
+    const clk = B.getClock ? B.getClock() : { hour: 9 };
+    const list = (window.CityNpcLife && window.CityNpcLife.prioritizeBySchedule) ? window.CityNpcLife.prioritizeBySchedule('cafe', rawList, clk.hour, NPC_SPOTS.length) : rawList.slice(0, NPC_SPOTS.length);
+    rt.npcs = list.map((npc, idx) => ({
       npc,
-      pos: NPC_SPOTS[idx],
+      pos: { x: NPC_SPOTS[idx].x, y: NPC_SPOTS[idx].y },
       isOwner: npc.id === 'bao_ngoc'
     }));
+    if (getNpcLife()) getNpcLife().sync(rt.npcs);
     rt.npcs.forEach(entry => {
       if (entry.npc.portrait) getSprite(entry.npc.portrait + V);
     });
@@ -507,6 +476,7 @@
 
     drawList.sort((a, b) => a.depth - b.depth);
     for (const d of drawList) d.draw();
+    if (getNpcLife()) getNpcLife().drawBubbles(ctx, rt.npcs, (x, y) => gridToScreen(x + 0.5, y + 0.5), rt.zoom, nowMs);
 
     // Floating stat pops
     rt.pops = rt.pops.filter(p => nowMs - p.born < 1400);
@@ -524,6 +494,32 @@
 
   function drawActor(pt, sp, actorId, label, isSelected, nowMs, walking) {
     const z = rt.zoom;
+    const isPlayer = actorId === 'cafe_player_an_nhien';
+    if (window.HomeChibiRig && typeof window.HomeChibiRig.draw === 'function') {
+      const npcKey = isPlayer ? null : actorId.replace(/^cafe_npc_/, '');
+      const npcEntry = !isPlayer ? rt.npcs.find(e => e.npc && e.npc.id === npcKey) : null;
+      const aiVis = (npcEntry && getNpcLife()) ? getNpcLife().getVisual(npcEntry) : null;
+      const poseState = isPlayer ? (walking ? (rt.player.path.length >= 4 ? 'run' : 'walk') : 'idle') : (aiVis ? aiVis.state : 'idle');
+      const prop = isPlayer ? (!walking ? 'cup' : null) : (aiVis ? aiVis.prop : (npcKey === 'bao_ngoc' ? 'cup' : null));
+      const fLeft = isPlayer ? !!rt.player.facingLeft : (aiVis ? aiVis.facingLeft : false);
+      const expr = isSelected ? 'happy' : (aiVis ? aiVis.expr : null);
+      window.HomeChibiRig.draw(ctx, {
+        actorId: isPlayer ? 'owner' : actorId,
+        npcSprite: npcKey,
+        x: pt.x,
+        y: pt.y,
+        zoom: z,
+        facingLeft: fLeft,
+        state: poseState,
+        prop: prop,
+        nowMs: nowMs || performance.now(),
+        headImg: isPlayer && sp && sp.loaded ? sp.img : null,
+        expr: expr,
+        ambientTint: 'warm'
+      });
+      drawPill(pt.x, pt.y - 108 * z, label, isSelected);
+      return;
+    }
     const bob = Math.sin((nowMs || 0) * (walking ? 0.014 : 0.003)) * (walking ? 3 : 1.3) * z;
     const baseY = pt.y - bob;
 
@@ -566,6 +562,7 @@
     const next = rt.player.path[0];
     const dx = next.x - rt.player.x;
     const dy = next.y - rt.player.y;
+    if (Math.abs(dx - dy) > 0.02) rt.player.facingLeft = (dx - dy) < 0;
     const dist = Math.hypot(dx, dy);
     const speed = 3.2 * dt;
     if (dist <= speed) {
@@ -583,6 +580,7 @@
     const dt = lastMs ? Math.min(0.05, (nowMs - lastMs) / 1000) : 0.016;
     lastMs = nowMs;
     stepWalk(dt);
+    if (getNpcLife()) { const B = bridge(); const hr = (B && B.getClock) ? B.getClock().hour : 9; getNpcLife().step(rt.npcs, dt, nowMs, rt.player, hr); }
     drawScene(nowMs);
     rafId = requestAnimationFrame(loop);
   }
@@ -669,35 +667,14 @@
     const lblBtn = overlayEl.querySelector('#c25ToggleLbl');
     lblBtn.onclick = () => { rt.showLabels = !rt.showLabels; lblBtn.classList.toggle('active', rt.showLabels); };
 
-    canvas.addEventListener('pointerdown', e => {
-      rt.dragging = true;
-      rt.dragMoved = false;
-      rt.dragStartX = e.clientX;
-      rt.dragStartY = e.clientY;
-    });
-    window.addEventListener('pointermove', e => {
-      if (!rt.dragging || !opened) return;
-      const dx = e.clientX - rt.dragStartX;
-      const dy = e.clientY - rt.dragStartY;
-      if (Math.hypot(dx, dy) > 6) rt.dragMoved = true;
-      if (rt.dragMoved) {
-        rt.panX += dx;
-        rt.panY += dy;
-        rt.dragStartX = e.clientX;
-        rt.dragStartY = e.clientY;
-      }
-    });
-    window.addEventListener('pointerup', e => {
-      if (!rt.dragging || !opened) return;
-      rt.dragging = false;
-      if (!rt.dragMoved) {
-        const rect = canvas.getBoundingClientRect();
-        handleClick(e.clientX - rect.left, e.clientY - rect.top);
-      }
-    });
+    rt.resetInput = window.LocationSafety.input(canvas,rt,()=>opened,e=>{const r=canvas.getBoundingClientRect();handleClick(e.clientX-r.left,e.clientY-r.top);});
   }
 
   function open() {
+    if (window.Sound) { window.Sound.setScene('cafe'); window.Sound.play('door'); }
+    window.LocationSafety.closeOthers('Cafe25D');
+    if(rt.resetInput)rt.resetInput();
+    rt.player.x=5.0; rt.player.y=10.6; rt.player.path=[]; rt.player.targetAction=null; rt.pops && (rt.pops.length=0);
     if (window.Park25D && window.Park25D.isOpen && window.Park25D.isOpen()) window.Park25D.close(true);
     if (window.Restaurant25D && window.Restaurant25D.isOpen && window.Restaurant25D.isOpen()) window.Restaurant25D.close(true);
     ensureDom();
@@ -722,8 +699,11 @@
   }
 
   function close(silent) {
+    if (window.Sound) { window.Sound.setScene('shop'); window.Sound.play('close'); }
     if (!opened) return;
     opened = false;
+    if(rt.resetInput)rt.resetInput();
+    rt.player.path=[]; rt.player.targetAction=null;
     cancelAnimationFrame(rafId);
     rafId = 0;
     if (overlayEl) overlayEl.hidden = true;

@@ -6597,6 +6597,17 @@ window.PhoneContactsBridge={
   sfx('heart');save();renderTop();
   return {ok:true,reply,rel:state.cityNpcRel[npc.id],hearts:Math.min(5,Math.floor(state.cityNpcRel[npc.id]/20))};
  },
+ applyMessageReward:(npcId,relDelta,moodDelta,repDelta)=>{
+  const npc=CITY_NPCS.find(x=>x.id===npcId);
+  if(!npc)return false;
+  const L=ensureCityNpcState(state);
+  markNpcMet(npc.id);
+  if(relDelta)state.cityNpcRel[npc.id]=Math.min(100,(state.cityNpcRel[npc.id]||0)+relDelta);
+  if(moodDelta)L.mood=Math.min(100,(L.mood||75)+moodDelta);
+  if(repDelta)state.rep=(state.rep||0)+repDelta;
+  save();renderTop();
+  return true;
+ },
  goMeetContact:(npcId)=>{
   const npc=CITY_NPCS.find(x=>x.id===npcId);
   if(!npc)return false;
@@ -6639,10 +6650,99 @@ window.PhoneContactsBridge={
 
 window.HomeBridge={
  getState:()=>state,
- getLife:()=>ensureLifeState(state),
+ evalSocialOutfit:(rawOutfit,styleTag)=>{
+  const o=Fitting.normalize(rawOutfit||state.outfit);
+  const allIds=Fitting.wearing(o);
+  const sellIds=allIds.filter(id=>!isPersonal(byId(id)));
+  const worn=sellIds.map(byId).filter(Boolean);
+  let score=0;
+  // 1. Completeness (max 35)
+  const hasDress=!!o.dress,hasTop=!!o.top,hasBottom=!!o.bottom;
+  if(hasDress||(hasTop&&hasBottom))score+=18;
+  else if(hasTop||hasBottom)score+=8;
+  if(o.shoes)score+=6;
+  if(o.bag)score+=5;
+  let extra=0;
+  if(o.outer)extra+=2;
+  if(o.accessory)extra+=2;
+  if(o.hair&&o.hair!=='default_bob')extra+=1;
+  if(o.makeup&&(o.makeup.lip||o.makeup.blush||o.makeup.eye))extra+=1;
+  score+=Math.min(6,extra);
+
+  // 2. Style tag match (max 28)
+  const mainStyle=outfitStyle(o)||'Cơ bản';
+  const tagMap={
+    'Thanh lịch':['Thanh lịch','Công sở','Tối giản','Nhẹ nhàng'],
+    'Dạo phố':['Dạo phố','Trẻ trung','Tối giản','Cơ bản','Dễ thương'],
+    'Tiệc tối':['Tiệc tối','Sang trọng','Dự tiệc','Đồ cưới','Quyến rũ','Lễ hội'],
+    'Cổ điển':['Cổ điển','Việt phục','Quốc phục','Hoài cổ','Lễ hội'],
+    'Năng động':['Năng động','Thể thao','Dạo phố','Trẻ trung','Cá tính']
+  };
+  const accept=tagMap[styleTag]||[styleTag];
+  const exactMain=accept.includes(mainStyle);
+  const matchCnt=worn.filter(p=>p.style&&accept.includes(p.style)).length;
+  if(exactMain)score+=18;
+  else if(matchCnt>0)score+=10;
+  if(matchCnt>=2)score+=10;
+  else if(matchCnt===1&&exactMain)score+=4;
+
+  // 3. Color harmony (max 15, penalty for clashing brights)
+  const getTone=(id)=>{
+    const k=String(id||'').toLowerCase();
+    if(/white|ivory|cream|milk|snow|black|charcoal|dark|jet|gray|grey|beige|camel|mocha|brown|khaki|navy|denim|silver|champagne/.test(k))return 'neutral';
+    if(/pink|rose|sakura|blush|peach|lotus|mint|sage|sky|lilac|lavender|butter|pastel|baby/.test(k))return 'pastel';
+    if(/red|wine|ruby|crimson|berry|tet|noel|coral|orange|terracotta|gold|yellow/.test(k))return 'warm_bold';
+    if(/emerald|jade|forest|olive|blue|indigo|purple|violet/.test(k))return 'cool_bold';
+    return 'neutral';
+  };
+  const garmentIds=[o.dress,o.top,o.bottom,o.outer,o.shoes,o.bag].filter(Boolean);
+  const tones=garmentIds.map(getTone);
+  const nonNeutral=tones.filter(t=>t!=='neutral');
+  const uniqBold=new Set(nonNeutral.filter(t=>t==='warm_bold'||t==='cool_bold'));
+  if(garmentIds.length>=2){
+    if(uniqBold.size>=2&&nonNeutral.length>=3)score-=5;
+    else if(nonNeutral.length<=2)score+=14;
+    else if(new Set(nonNeutral).size===1)score+=15;
+    else score+=9;
+  }else if(garmentIds.length===1){
+    score+=6;
+  }
+
+  // 4. Trend, season & craftsmanship (max 22)
+  const totalCost=worn.reduce((s,p)=>s+(p.cost||75),0);
+  score+=Math.min(10,Math.round(totalCost/65));
+  if(worn.some(p=>isTrendItem(p)))score+=7;
+  if(worn.some(p=>isSeasonItem(p)))score+=5;
+
+  // 5. Context mismatch penalties (sleepwear / swimwear / mismatched formal-sport)
+  const idsJoined=garmentIds.join(' ').toLowerCase();
+  const isSleep=/sleep_|pajama|robe/.test(idsJoined);
+  const isSwim=/swim_|bikini|sarong/.test(idsJoined);
+  const isSport=/sport_|track|hoodie|sneakers/.test(idsJoined);
+  const isFormal=/wedding_|viet_|aodai|ballgown|evening|gala/.test(idsJoined);
+  let mismatchReason='';
+  if(isSleep){
+    score-=30;
+    mismatchReason='sleep';
+  }else if(isSwim){
+    score-=(styleTag==='Năng động'||styleTag==='Dạo phố'?18:32);
+    mismatchReason='swim';
+  }else if(isSport&&(styleTag==='Tiệc tối'||styleTag==='Cổ điển')){
+    score-=20;
+    mismatchReason='sport_formal';
+  }else if(isFormal&&styleTag==='Năng động'){
+    score-=20;
+    mismatchReason='formal_sport';
+  }
+
+  score=Math.max(12,Math.min(100,Math.round(score)));
+  const repReward=score>=86?5:(score>=72?4:(score>=52?3:2));
+  return {score,pieceCount:allIds.length,detectedStyle:mainStyle,repReward,mismatchReason,bodyShape:state.bodyShape||'standard'};
+ },
+  getLife:()=>ensureLifeState(state),
  getHome:()=>homes.find(x=>x.id===ensureLifeState(state).homeId)||homes[0],
  getHomes:()=>homes,
- getShopClock:()=>{ensureShopClockState(state);const m=state.shopMinutes||DAY_START_MIN;return {minutes:m,day:state.day||1,phase:state.phase,season:curSeason().id,text:fmtClock(m)};},
+ getShopClock:()=>{ensureShopClockState(state);const m=state.shopMinutes||DAY_START_MIN;return {minutes:m,hour:Math.floor(m/60),minute:m%60,day:state.day||1,phase:state.phase,season:curSeason().id,text:fmtClock(m)};},
  advanceClock:mins=>{advanceCityClock(mins);save();renderTop();},
  openWardrobe:mode=>{if(window.Home25D)window.Home25D.close(true);setTab('wardrobe');if(mode==='beauty'){const b=document.querySelector('#wardModeTabs [data-wmode="beauty"]');if(b)b.click();}},
  openLivestream:()=>{if(window.Home25D)window.Home25D.close(true);if(window.Livestream)window.Livestream.open();},
@@ -6727,10 +6827,17 @@ window.HomeBridge={
  }
 };
 window.anNhien={get state(){return JSON.parse(JSON.stringify(state))},get phase(){return state.phase}};render();ensurePatienceLoop();save();Fitting.preloadIds(['base_body','default_bob',...Fitting.wearing(state.outfit),...state.display]).catch(()=>{});if(!state.nameSet)openNameModal(true);else if(!state.storySeen)openStoryOverlay('intro');else checkDailyStoryTrigger();
+function canUseLocationService(){
+ ensureShopClockState(state);
+ if(state.phase==='open'){toast('Hãy đóng cửa tiệm trước khi sử dụng dịch vụ.');return false;}
+ const cap=state.phase==='prep'?1200:DAY_END_MIN;
+ if(state.shopMinutes>=cap){toast('Đã hết thời gian hoạt động hôm nay.');return false;}
+ return true;
+}
 window.CafeBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
@@ -6738,10 +6845,10 @@ window.CafeBridge={
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
  getTomorrowTrend:()=>curTrend(state.day+1),
- hasTrendPeekedToday:()=>!!ensureLifeState(state).trendPeekDone,
- hasRestedAtCafeToday:()=>ensureLifeState(state).cafeRestDay===state.day,
+ hasTrendPeekedToday:()=>!!ensureCityLifeState(ensureLifeState(state)).trendPeekDone,
+ hasRestedAtCafeToday:()=>ensureCityLifeState(ensureLifeState(state)).cafeRestDay===state.day,
  hasSatWithNpcToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   return Array.isArray(L.cafeSatToday)&&L.cafeSatToday.includes(id);
  },
  getCafeNpcs:()=>{
@@ -6773,12 +6880,14 @@ window.CafeBridge={
   });
  },
  orderCafeItem:item=>{
-  const L=ensureLifeState(state);
+  if(!item||typeof item.name!=='string'||![item.cost,item.energy,item.mood,item.mins].every(n=>Number.isFinite(n)&&n>=0))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   const reserve=shopRent();
   if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=item.cost;state.spent+=item.cost;
-  L.energy=Math.min(100,(L.energy||70)+item.energy);
-  L.mood=Math.min(100,(L.mood||70)+item.mood);
+  L.energy=Math.min(100,L.energy+item.energy);
+  L.mood=Math.min(100,L.mood+item.mood);
   advanceCityClock(item.mins||15);
   markNpcMet('bao_ngoc');
   state.cityNpcRel.bao_ngoc=Math.min(100,(state.cityNpcRel.bao_ngoc||0)+2);
@@ -6787,18 +6896,20 @@ window.CafeBridge={
   return {ok:true};
  },
  restAtCafeTable:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.cafeRestDay===state.day){toast('Hôm nay bạn đã ngồi nghỉ tại quán rồi.');return {ok:false};}
   L.cafeRestDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+8);
-  L.mood=Math.min(100,(L.mood||70)+6);
+  L.energy=Math.min(100,L.energy+8);
+  L.mood=Math.min(100,L.mood+6);
   advanceCityClock(15);
   sfx('tap');save();renderTop();
   toast('Ngồi nghỉ tại bàn cà phê (+8 NL, +6 TT).');
   return {ok:true};
  },
  readCafeMagazine:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.trendPeekDone){toast('Hôm nay bạn đã xem tin xu hướng ngày mai rồi.');return {ok:false};}
   L.trendPeekDone=true;
   advanceCityClock(15);
@@ -6809,7 +6920,8 @@ window.CafeBridge={
   return {ok:true};
  },
  sitWithNpcInCafe:npcId=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(!Array.isArray(L.cafeSatToday))L.cafeSatToday=[];
   if(L.cafeSatToday.includes(npcId)){toast('Hôm nay bạn đã ngồi uống cà phê cùng người này rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -6817,7 +6929,7 @@ window.CafeBridge={
   L.cafeSatToday.push(npcId);
   markNpcMet(npcId);
   state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
-  L.mood=Math.min(100,(L.mood||70)+8);
+  L.mood=Math.min(100,L.mood+8);
   advanceCityClock(20);
   bumpQuest('social',1);
   sfx('heart');save();renderTop();
@@ -6834,18 +6946,18 @@ window.CafeBridge={
 window.ParkBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasParkWalkedToday:()=>!!ensureLifeState(state).cityUsedToday.park,
- hasRestedAtParkToday:()=>ensureLifeState(state).parkRestDay===state.day,
+ hasParkWalkedToday:()=>!!ensureCityLifeState(ensureLifeState(state)).cityUsedToday.park,
+ hasRestedAtParkToday:()=>ensureCityLifeState(ensureLifeState(state)).parkRestDay===state.day,
  hasFortuneDoneToday:()=>!!ensureDailyActivities(state).fortune.done,
  hasWalkedWithNpcToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   return Array.isArray(L.parkWalkedNpcsToday)&&L.parkWalkedNpcsToday.includes(id);
  },
  getParkNpcs:()=>{
@@ -6874,10 +6986,11 @@ window.ParkBridge={
   });
  },
  doParkWalk:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.cityUsedToday.park){toast('Hôm nay bạn đã dạo công viên rồi.');return {ok:false};}
   L.cityUsedToday.park=true;
-  L.mood=Math.min(100,(L.mood||70)+14);
+  L.mood=Math.min(100,L.mood+14);
   state.rep=(state.rep||0)+1;
   advanceCityClock(25);
   bumpQuest('relax',1);
@@ -6886,11 +6999,12 @@ window.ParkBridge={
   return {ok:true};
  },
  restAtParkBench:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.parkRestDay===state.day){toast('Hôm nay bạn đã ngồi nghỉ tại công viên rồi.');return {ok:false};}
   L.parkRestDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+10);
-  L.mood=Math.min(100,(L.mood||70)+8);
+  L.energy=Math.min(100,L.energy+10);
+  L.mood=Math.min(100,L.mood+8);
   advanceCityClock(15);
   sfx('tap');save();renderTop();
   toast('Ngồi nghỉ hóng gió dưới tán cây (+10 NL, +8 TT).');
@@ -6901,7 +7015,8 @@ window.ParkBridge={
   openDailyActivityModal('fortune');
  },
  walkWithNpcInPark:npcId=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(!Array.isArray(L.parkWalkedNpcsToday))L.parkWalkedNpcsToday=[];
   if(L.parkWalkedNpcsToday.includes(npcId)){toast('Hôm nay bạn đã tản bộ cùng người này rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -6909,7 +7024,7 @@ window.ParkBridge={
   L.parkWalkedNpcsToday.push(npcId);
   markNpcMet(npcId);
   state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
-  L.mood=Math.min(100,(L.mood||70)+8);
+  L.mood=Math.min(100,L.mood+8);
   advanceCityClock(20);
   bumpQuest('social',1);
   sfx('heart');save();renderTop();
@@ -6925,18 +7040,18 @@ window.ParkBridge={
 window.RestaurantBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasWineTastedToday:()=>ensureLifeState(state).restWineDay===state.day,
- hasPianoListenedToday:()=>ensureLifeState(state).restPianoDay===state.day,
- hasRestedAtRestToday:()=>ensureLifeState(state).restTableDay===state.day,
+ hasWineTastedToday:()=>ensureCityLifeState(ensureLifeState(state)).restWineDay===state.day,
+ hasPianoListenedToday:()=>ensureCityLifeState(ensureLifeState(state)).restPianoDay===state.day,
+ hasRestedAtRestToday:()=>ensureCityLifeState(ensureLifeState(state)).restTableDay===state.day,
  hasDinedWithNpcToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   return Array.isArray(L.restDinedToday)&&L.restDinedToday.includes(id);
  },
  getRestaurantNpcs:()=>{
@@ -6968,12 +7083,14 @@ window.RestaurantBridge={
   });
  },
  orderRestaurantDish:item=>{
-  const L=ensureLifeState(state);
+  if(!item||typeof item.name!=='string'||![item.cost,item.energy,item.mood,item.mins].every(n=>Number.isFinite(n)&&n>=0))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   const reserve=shopRent();
   if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=item.cost;state.spent+=item.cost;
-  L.energy=Math.min(100,(L.energy||70)+item.energy);
-  L.mood=Math.min(100,(L.mood||70)+item.mood);
+  L.energy=Math.min(100,L.energy+item.energy);
+  L.mood=Math.min(100,L.mood+item.mood);
   advanceCityClock(item.mins||20);
   markNpcMet('minh_khoi');
   state.cityNpcRel.minh_khoi=Math.min(100,(state.cityNpcRel.minh_khoi||0)+3);
@@ -6982,24 +7099,26 @@ window.RestaurantBridge={
   return {ok:true};
  },
  tasteWineAtRest:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.restWineDay===state.day){toast('Hôm nay bạn đã nếm rượu kết giao rồi.');return {ok:false};}
   const reserve=shopRent();
   if(60>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=60;state.spent+=60;
   L.restWineDay=state.day;
   state.rep=(state.rep||0)+2;
-  L.mood=Math.min(100,(L.mood||70)+10);
+  L.mood=Math.min(100,L.mood+10);
   advanceCityClock(20);
   sfx('buy');save();renderTop();
   toast('Nếm rượu kết giao đối tác tại Nhà hàng (+2 Danh tiếng, +10 TT).');
   return {ok:true};
  },
  listenPianoAtRest:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.restPianoDay===state.day){toast('Hôm nay bạn đã thưởng thức nhạc dương cầm rồi.');return {ok:false};}
   L.restPianoDay=state.day;
-  L.mood=Math.min(100,(L.mood||70)+12);
+  L.mood=Math.min(100,L.mood+12);
   addSkillXp(8);
   advanceCityClock(15);
   sfx('heart');save();renderTop();
@@ -7007,18 +7126,20 @@ window.RestaurantBridge={
   return {ok:true};
  },
  restAtRestTable:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.restTableDay===state.day){toast('Hôm nay bạn đã nghỉ chân tại bàn nến rồi.');return {ok:false};}
   L.restTableDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+10);
-  L.mood=Math.min(100,(L.mood||70)+10);
+  L.energy=Math.min(100,L.energy+10);
+  L.mood=Math.min(100,L.mood+10);
   advanceCityClock(15);
   sfx('tap');save();renderTop();
   toast('Thư giãn bên ánh nến tại Nhà hàng Minh Khôi (+10 NL, +10 TT).');
   return {ok:true};
  },
  dineWithNpcInRest:npcId=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(!Array.isArray(L.restDinedToday))L.restDinedToday=[];
   if(L.restDinedToday.includes(npcId)){toast('Hôm nay bạn đã dùng bữa cùng người này rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -7026,7 +7147,7 @@ window.RestaurantBridge={
   L.restDinedToday.push(npcId);
   markNpcMet(npcId);
   state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+8);
-  L.mood=Math.min(100,(L.mood||70)+10);
+  L.mood=Math.min(100,L.mood+10);
   advanceCityClock(25);
   bumpQuest('social',1);
   sfx('heart');save();renderTop();
@@ -7042,18 +7163,18 @@ window.RestaurantBridge={
 window.MallBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasMallStudiedToday:()=>!!ensureLifeState(state).cityUsedToday.mall,
+ hasMallStudiedToday:()=>!!ensureCityLifeState(ensureLifeState(state)).cityUsedToday.mall,
  hasBlindBoxDoneToday:()=>!!ensureDailyActivities(state).blindBox.done,
- hasRestedAtMallToday:()=>ensureLifeState(state).mallRestDay===state.day,
+ hasRestedAtMallToday:()=>ensureCityLifeState(ensureLifeState(state)).mallRestDay===state.day,
  hasShoppedWithNpcToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   return Array.isArray(L.mallShoppedToday)&&L.mallShoppedToday.includes(id);
  },
  getMallNpcs:()=>{
@@ -7080,11 +7201,12 @@ window.MallBridge={
   });
  },
  doMallStudy:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.cityUsedToday.mall){toast('Hôm nay bạn đã khảo sát thương hiệu tại TTTM rồi.');return {ok:false};}
   if((L.energy||0)<15){sfx('error');toast('Cần ít nhất 15 năng lượng để khảo sát TTTM.');return {ok:false};}
   L.cityUsedToday.mall=true;
-  L.energy=Math.max(0,(L.energy||70)-15);
+  L.energy=Math.max(0,L.energy-15);
   state.rep=(state.rep||0)+2;
   addSkillXp(18);
   advanceCityClock(45);
@@ -7094,11 +7216,13 @@ window.MallBridge={
   return {ok:true};
  },
  buyMallGood:item=>{
-  const L=ensureLifeState(state);
+  if(!item||typeof item.name!=='string'||![item.cost,item.mood,item.rep,item.xp,item.mins].every(n=>Number.isFinite(n)&&n>=0))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   const reserve=shopRent();
   if(item.cost>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=item.cost;state.spent+=item.cost;
-  L.mood=Math.min(100,(L.mood||70)+(item.mood||10));
+  L.mood=Math.min(100,L.mood+(item.mood??10));
   if(item.rep)state.rep=(state.rep||0)+item.rep;
   if(item.xp)addSkillXp(item.xp);
   advanceCityClock(item.mins||15);
@@ -7107,18 +7231,20 @@ window.MallBridge={
   return {ok:true};
  },
  restAtMallLounge:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.mallRestDay===state.day){toast('Hôm nay bạn đã nghỉ chân tại sảnh TTTM rồi.');return {ok:false};}
   L.mallRestDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+10);
-  L.mood=Math.min(100,(L.mood||70)+6);
+  L.energy=Math.min(100,L.energy+10);
+  L.mood=Math.min(100,L.mood+6);
   advanceCityClock(15);
   sfx('tap');save();renderTop();
   toast('Nghỉ chân tại sảnh điều hòa TTTM (+10 NL, +6 TT).');
   return {ok:true};
  },
  shopWithNpcInMall:npcId=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(!Array.isArray(L.mallShoppedToday))L.mallShoppedToday=[];
   if(L.mallShoppedToday.includes(npcId)){toast('Hôm nay bạn đã đi mua sắm cùng người này rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -7126,7 +7252,7 @@ window.MallBridge={
   L.mallShoppedToday.push(npcId);
   markNpcMet(npcId);
   state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
-  L.mood=Math.min(100,(L.mood||70)+8);
+  L.mood=Math.min(100,L.mood+8);
   advanceCityClock(20);
   bumpQuest('social',1);
   sfx('heart');save();renderTop();
@@ -7144,19 +7270,19 @@ window.MallBridge={
 window.SalonBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasSalonGlowToday:()=>!!ensureLifeState(state).salonGlowToday,
- hasShampooedToday:()=>ensureLifeState(state).salonShampooDay===state.day,
- hasSkincaredToday:()=>ensureLifeState(state).salonSkinDay===state.day,
- hasReadSalonMagToday:()=>ensureLifeState(state).salonMagDay===state.day,
+ hasSalonGlowToday:()=>!!ensureCityLifeState(ensureLifeState(state)).salonGlowToday,
+ hasShampooedToday:()=>ensureCityLifeState(ensureLifeState(state)).salonShampooDay===state.day,
+ hasSkincaredToday:()=>ensureCityLifeState(ensureLifeState(state)).salonSkinDay===state.day,
+ hasReadSalonMagToday:()=>ensureCityLifeState(ensureLifeState(state)).salonMagDay===state.day,
  hasChattedAtSalonToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   return Array.isArray(L.salonChattedToday)&&L.salonChattedToday.includes(id);
  },
  getSalonNpcs:()=>{
@@ -7183,13 +7309,14 @@ window.SalonBridge={
   });
  },
  doQuickStyling:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.salonGlowToday){toast('Hôm nay bạn đã kích hoạt hiệu ứng Diện mạo rạng rỡ rồi.');return {ok:false};}
   const reserve=shopRent();
   if(60>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=60;state.spent+=60;
   L.salonGlowToday=true;
-  L.mood=Math.min(100,(L.mood||70)+15);
+  L.mood=Math.min(100,L.mood+15);
   state.rep=(state.rep||0)+2;
   advanceCityClock(30);
   sfx('heart');save();renderTop();
@@ -7197,27 +7324,29 @@ window.SalonBridge={
   return {ok:true};
  },
  doShampoo:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.salonShampooDay===state.day){toast('Hôm nay bạn đã gội đầu dưỡng sinh rồi.');return {ok:false};}
   const reserve=shopRent();
   if(45>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=45;state.spent+=45;
   L.salonShampooDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+18);
-  L.mood=Math.min(100,(L.mood||70)+14);
+  L.energy=Math.min(100,L.energy+18);
+  L.mood=Math.min(100,L.mood+14);
   advanceCityClock(25);
   sfx('buy');save();renderTop();
   toast('Gội đầu dưỡng sinh thư giãn (+18 NL, +14 TT).');
   return {ok:true};
  },
  doSkincare:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.salonSkinDay===state.day){toast('Hôm nay bạn đã chăm sóc da tại Salon rồi.');return {ok:false};}
   const reserve=shopRent();
   if(55>state.cash-reserve){sfx('error');toast('Không đủ tiền (cần giữ '+fmt(reserve)+' phí mặt bằng).');return {ok:false};}
   state.cash-=55;state.spent+=55;
   L.salonSkinDay=state.day;
-  L.mood=Math.min(100,(L.mood||70)+12);
+  L.mood=Math.min(100,L.mood+12);
   state.rep=(state.rep||0)+1;
   advanceCityClock(20);
   sfx('buy');save();renderTop();
@@ -7225,10 +7354,11 @@ window.SalonBridge={
   return {ok:true};
  },
  readSalonCatalogue:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.salonMagDay===state.day){toast('Hôm nay bạn đã xem catalogue tóc rồi.');return {ok:false};}
   L.salonMagDay=state.day;
-  L.energy=Math.min(100,(L.energy||70)+8);
+  L.energy=Math.min(100,L.energy+8);
   addSkillXp(8);
   advanceCityClock(15);
   sfx('tap');save();renderTop();
@@ -7236,7 +7366,8 @@ window.SalonBridge={
   return {ok:true};
  },
  chatWithNpcInSalon:npcId=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(!Array.isArray(L.salonChattedToday))L.salonChattedToday=[];
   if(L.salonChattedToday.includes(npcId)){toast('Hôm nay bạn đã trò chuyện cùng người này tại Salon rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(x=>x.id===npcId);
@@ -7244,7 +7375,7 @@ window.SalonBridge={
   L.salonChattedToday.push(npcId);
   markNpcMet(npcId);
   state.cityNpcRel[npcId]=Math.min(100,(state.cityNpcRel[npcId]||0)+6);
-  L.mood=Math.min(100,(L.mood||70)+8);
+  L.mood=Math.min(100,L.mood+8);
   advanceCityClock(20);
   bumpQuest('social',1);
   sfx('heart');save();renderTop();
@@ -7261,18 +7392,18 @@ window.SalonBridge={
 window.ResortBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasCheckedInToday:()=>!!ensureLifeState(state).cityUsedToday.resort,
- hasSwamToday:()=>ensureLifeState(state).resortSwimDay===state.day,
- hasPhotographedToday:()=>ensureLifeState(state).resortPhotoDay===state.day,
+ hasCheckedInToday:()=>!!ensureCityLifeState(ensureLifeState(state)).cityUsedToday.resort,
+ hasSwamToday:()=>ensureCityLifeState(ensureLifeState(state)).resortSwimDay===state.day,
+ hasPhotographedToday:()=>ensureCityLifeState(ensureLifeState(state)).resortPhotoDay===state.day,
  hasChattedAtResortToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.resortChatDay!==state.day){L.resortChatDay=state.day;L.resortChattedIds=[];}
   return (L.resortChattedIds||[]).includes(id);
  },
@@ -7290,24 +7421,26 @@ window.ResortBridge={
   });
  },
  checkInResort:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.cityUsedToday.resort){toast('Bạn đã nhận phòng nghỉ dưỡng VIP hôm nay rồi.');return {ok:false};}
-  if(state.cash<300){sfx('error');toast('Cần '+fmt(300)+' để nhận phòng nghỉ dưỡng VIP.');return {ok:false};}
+  if(state.cash-shopRent()<300){sfx('error');toast('Cần '+fmt(300)+' để nhận phòng nghỉ dưỡng VIP.');return {ok:false};}
   state.cash-=300;state.spent+=300;
   L.cityUsedToday.resort=true;
   L.energy=Math.min(100,L.energy+70);
   L.mood=Math.min(100,L.mood+45);
-  state.rep=Math.min(100,(state.rep||0)+3);
+  state.rep=(state.rep||0)+3;
   advanceCityClock(90);
   sfx('heart');save();render();
   toast('Nhận phòng nghỉ dưỡng ven sông VIP thành công (+70 NL, +45 TT, +3 DT).');
   return {ok:true};
  },
  swimPool:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.resortSwimDay===state.day){toast('Bạn đã bơi thư giãn hôm nay rồi.');return {ok:false};}
   const cost=L.cityUsedToday.resort?0:80;
-  if(cost>0&&state.cash<cost){sfx('error');toast('Cần '+fmt(cost)+' cho vé hồ bơi vô cực.');return {ok:false};}
+  if(cost>0&&state.cash-shopRent()<cost){sfx('error');toast('Cần '+fmt(cost)+' cho vé hồ bơi vô cực.');return {ok:false};}
   if(cost>0){state.cash-=cost;state.spent+=cost;}
   L.resortSwimDay=state.day;
   L.energy=Math.min(100,L.energy+35);
@@ -7318,22 +7451,25 @@ window.ResortBridge={
   return {ok:true};
  },
  takeResortPhoto:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.resortPhotoDay===state.day){toast('Bạn đã chụp ảnh check-in nghỉ dưỡng hôm nay rồi.');return {ok:false};}
-  if(state.cash<25){sfx('error');toast('Cần '+fmt(25)+' cho gói chụp ảnh check-in.');return {ok:false};}
+  if(state.cash-shopRent()<25){sfx('error');toast('Cần '+fmt(25)+' cho gói chụp ảnh check-in.');return {ok:false};}
   state.cash-=25;state.spent+=25;
   L.resortPhotoDay=state.day;
   L.mood=Math.min(100,L.mood+14);
-  state.rep=Math.min(100,(state.rep||0)+2);
-  addSkillXp('style',15);
+  state.rep=(state.rep||0)+2;
+  addSkillXp(15);
   advanceCityClock(30);
   sfx('level');save();render();
   toast('Bộ ảnh check-in ven sông tuyệt đẹp (+2 DT, +15 XP Phong cách, +14 TT).');
   return {ok:true};
  },
  orderDrink:item=>{
-  const L=ensureLifeState(state);
-  if(state.cash<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để gọi '+item.name+'.');return {ok:false};}
+  if(!item||typeof item.name!=='string'||![item.price,item.energy,item.mood].every(n=>Number.isFinite(n)&&n>=0))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
+  if(state.cash-shopRent()<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để gọi '+item.name+'.');return {ok:false};}
   state.cash-=item.price;state.spent+=item.price;
   L.energy=Math.min(100,L.energy+item.energy);
   L.mood=Math.min(100,L.mood+item.mood);
@@ -7343,7 +7479,8 @@ window.ResortBridge={
   return {ok:true};
  },
  chatWithNpc:id=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.resortChatDay!==state.day){L.resortChatDay=state.day;L.resortChattedIds=[];}
   if(L.resortChattedIds.includes(id)){toast('Bạn đã trò chuyện cùng người này tại khu nghỉ dưỡng hôm nay.');return {ok:false};}
   const npc=CITY_NPCS.find(n=>n.id===id);
@@ -7368,18 +7505,18 @@ window.ResortBridge={
 window.NightMarketBridge={
  getCash:()=>state.cash,
  fmt,
- getLife:()=>ensureLifeState(state),
+ getLife:()=>ensureCityLifeState(ensureLifeState(state)),
  getClock:()=>{
   ensureShopClockState(state);
   const mins=state.shopMinutes||DAY_START_MIN;
   const lp=getLifePeriod(mins);
   return {day:state.day,hour:Math.floor(mins/60),min:mins%60,label:fmtClock(mins)+' · '+lp.label};
  },
- hasHaggledFabricToday:()=>ensureLifeState(state).nmFabricDay===state.day,
- hasHaggledCraftToday:()=>ensureLifeState(state).nmCraftDay===state.day,
- hasStrolledLanternsToday:()=>ensureLifeState(state).nmLanternDay===state.day,
+ hasHaggledFabricToday:()=>ensureCityLifeState(ensureLifeState(state)).nmFabricDay===state.day,
+ hasHaggledCraftToday:()=>ensureCityLifeState(ensureLifeState(state)).nmCraftDay===state.day,
+ hasStrolledLanternsToday:()=>ensureCityLifeState(ensureLifeState(state)).nmLanternDay===state.day,
  hasChattedAtMarketToday:id=>{
-  const L=ensureLifeState(state);
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.nmChatDay!==state.day){L.nmChatDay=state.day;L.nmChattedIds=[];}
   return (L.nmChattedIds||[]).includes(id);
  },
@@ -7397,9 +7534,11 @@ window.NightMarketBridge={
   });
  },
  haggleFabric:mode=>{
-  const L=ensureLifeState(state);
+  if(!['fair', 'gentle', 'bold'].includes(mode))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.nmFabricDay===state.day){toast('Bạn đã thương lượng tại sạp vải hôm nay rồi.');return {ok:false};}
-  if(mode==='fair'&&state.cash<60){sfx('error');toast('Cần '+fmt(60)+' để mua mẫu vải đúng giá.');return {ok:false};}
+  if(mode==='fair'&&state.cash-shopRent()<60){sfx('error');toast('Cần '+fmt(60)+' để mua mẫu vải đúng giá.');return {ok:false};}
   L.nmFabricDay=state.day;
   L.cityUsedToday.market=true;
   advanceCityClock(30);
@@ -7407,8 +7546,8 @@ window.NightMarketBridge={
    state.cash-=60;state.spent+=60;
    L.wholesaleOutfitBuff=true;
    L.mood=Math.min(100,L.mood+12);
-   state.rep=Math.min(100,(state.rep||0)+2);
-   addSkillXp('sales',15);
+   state.rep=(state.rep||0)+2;
+   addSkillXp(15);
    sfx('buy');save();render();
    toast('Chủ sạp vải rất quý cách mua sòng phẳng! Kích hoạt ưu đãi nhập sỉ -5% (+2 DT, +12 TT).');
    return {ok:true,won:true,pop:'Chốt đơn! Ưu đãi sỉ -5%',note:'Chủ sạp tặng thẻ khách quen giảm thêm 5% giá nhập hôm nay.'};
@@ -7421,8 +7560,8 @@ window.NightMarketBridge={
    if(bonusCash>0){state.cash+=bonusCash;state.earned=(state.earned||0)+bonusCash;}
    const xp=mode==='bold'?20:15;
    const repAdd=mode==='bold'?2:1;
-   state.rep=Math.min(100,(state.rep||0)+repAdd);
-   addSkillXp('sales',xp);
+   state.rep=(state.rep||0)+repAdd;
+   addSkillXp(xp);
    sfx('level');save();render();
    const msg=mode==='bold'
     ?'Mặc cả thành công mỹ mãn! Kích hoạt ưu đãi sỉ -5%, tiết kiệm '+fmt(45)+' (+20 XP, +2 DT).'
@@ -7430,7 +7569,7 @@ window.NightMarketBridge={
    toast(msg);
    return {ok:true,won:true,pop:mode==='bold'?'Chốt hời! +'+fmt(45):'Thành công! Sỉ -5%',note:msg};
   }else{
-   addSkillXp('sales',8);
+   addSkillXp(8);
    sfx('tap');save();render();
    const msg='Chủ sạp lắc đầu vì giá sát vốn, nhưng bạn vẫn rút ra kinh nghiệm thương lượng (+8 XP).';
    toast(msg);
@@ -7438,17 +7577,19 @@ window.NightMarketBridge={
   }
  },
  haggleCraft:mode=>{
-  const L=ensureLifeState(state);
+  if(!['vip', 'mid', 'hard'].includes(mode))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.nmCraftDay===state.day){toast('Bạn đã mặc cả tại gian hàng thủ công hôm nay rồi.');return {ok:false};}
   const cost=mode==='vip'?75:(mode==='mid'?45:30);
-  if(state.cash<cost){sfx('error');toast('Cần '+fmt(cost)+' để giao dịch tại gian hàng thủ công.');return {ok:false};}
+  if(state.cash-shopRent()<cost){sfx('error');toast('Cần '+fmt(cost)+' để giao dịch tại gian hàng thủ công.');return {ok:false};}
   L.nmCraftDay=state.day;
   advanceCityClock(25);
   if(mode==='vip'){
    state.cash-=cost;state.spent+=cost;
    L.mood=Math.min(100,L.mood+25);
-   state.rep=Math.min(100,(state.rep||0)+3);
-   addSkillXp('style',15);
+   state.rep=(state.rep||0)+3;
+   addSkillXp(15);
    sfx('level');save();render();
    const msg='Mua gói quà thủ công cao cấp thành công (+25 TT, +3 DT, +15 XP).';
    toast(msg);
@@ -7461,14 +7602,14 @@ window.NightMarketBridge={
    const addM=mode==='hard'?22:18;
    const addR=mode==='hard'?3:2;
    L.mood=Math.min(100,L.mood+addM);
-   state.rep=Math.min(100,(state.rep||0)+addR);
-   addSkillXp('style',mode==='hard'?15:12);
+   state.rep=(state.rep||0)+addR;
+   addSkillXp(mode==='hard'?15:12);
    sfx('heart');save();render();
    const msg='Mặc cả thành công món đồ thủ công tinh xảo với giá '+fmt(cost)+' (+'+addM+' TT, +'+addR+' DT).';
    toast(msg);
    return {ok:true,won:true,pop:'Chốt giá '+fmt(cost)+'!',note:msg};
   }else{
-   addSkillXp('sales',6);
+   addSkillXp(6);
    sfx('tap');save();render();
    const msg='Nghệ nhân giữ nguyên giá gốc vì làm thủ công tỉ mỉ. Bạn học thêm kinh nghiệm (+6 XP).';
    toast(msg);
@@ -7476,8 +7617,10 @@ window.NightMarketBridge={
   }
  },
  buyStreetFood:item=>{
-  const L=ensureLifeState(state);
-  if(state.cash<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để mua '+item.name+'.');return {ok:false};}
+  if(!item||typeof item.name!=='string'||![item.price,item.energy,item.mood].every(n=>Number.isFinite(n)&&n>=0))return {ok:false};
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
+  if(state.cash-shopRent()<item.price){sfx('error');toast('Không đủ '+fmt(item.price)+' để mua '+item.name+'.');return {ok:false};}
   state.cash-=item.price;state.spent+=item.price;
   L.energy=Math.min(100,L.energy+item.energy);
   L.mood=Math.min(100,L.mood+item.mood);
@@ -7487,21 +7630,23 @@ window.NightMarketBridge={
   return {ok:true};
  },
  strollLanterns:()=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.nmLanternDay===state.day){toast('Bạn đã dạo ngắm đèn lồng hôm nay rồi.');return {ok:false};}
-  if(state.cash<20){sfx('error');toast('Cần '+fmt(20)+' để mua đèn hoa đăng.');return {ok:false};}
+  if(state.cash-shopRent()<20){sfx('error');toast('Cần '+fmt(20)+' để mua đèn hoa đăng.');return {ok:false};}
   state.cash-=20;state.spent+=20;
   L.nmLanternDay=state.day;
   L.mood=Math.min(100,L.mood+16);
-  state.rep=Math.min(100,(state.rep||0)+2);
-  addSkillXp('style',12);
+  state.rep=(state.rep||0)+2;
+  addSkillXp(12);
   advanceCityClock(25);
   sfx('heart');save();render();
   toast('Dạo bước dưới cổng đèn lồng phố cổ thật lung linh (+16 TT, +2 DT, +12 XP).');
   return {ok:true};
  },
  chatWithNpc:id=>{
-  const L=ensureLifeState(state);
+  if(!canUseLocationService())return {ok:false};
+  const L=ensureCityLifeState(ensureLifeState(state));
   if(L.nmChatDay!==state.day){L.nmChatDay=state.day;L.nmChattedIds=[];}
   if(L.nmChattedIds.includes(id)){toast('Bạn đã dạo chợ đêm cùng người này hôm nay rồi.');return {ok:false};}
   const npc=CITY_NPCS.find(n=>n.id===id);
