@@ -1354,3 +1354,198 @@ body main{
   box-shadow:0 6px 16px rgba(184,69,116,.42);
 }
 .ips-publish-btn:hover{filter:brightness(1.06)}
+
+/* v7.13.11 — Phone Messages & Social Avatar/Tabs Fix */
+.ip18-messages-view,
+.ip18-social-view{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  width:100%;
+  overflow:hidden;
+}
+.ipc-tabs{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px 4px;
+  flex-shrink:0;
+}
+.ipc-tab{
+  flex:1;
+  min-width:0;
+  border:1px solid rgba(255,244,230,.16);
+  background:rgba(36,24,34,.72);
+  color:rgba(255,240,220,.78);
+  font-size:10.5px;
+  font-weight:600;
+  padding:5px 8px;
+  border-radius:999px;
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-align:center;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.ipc-tab:hover{
+  background:rgba(54,36,50,.85);
+  color:#fff6e8;
+}
+.ipc-tab.active{
+  background:linear-gradient(135deg,rgba(218,166,86,.38),rgba(154,108,42,.38));
+  border-color:rgba(246,210,154,.62);
+  color:#fff4dc;
+  font-weight:700;
+}
+.ipc-av{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  max-width:44px;
+  max-height:44px;
+  border-radius:50%;
+  border:2px solid #d8b48a;
+  background:#221620;
+  flex-shrink:0;
+  overflow:visible;
+  box-sizing:border-box;
+}
+.ipc-av img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center 18%;
+  display:block;
+}
+.ipm-mini-av,
+.ips-av{
+  object-position:center 18%;
+}
+.ipm-list{
+  overflow-x:hidden;
+}
+
+/* v7.13.17 — StyleFeed Crisp 2x Half-Body Portrait & Live Engagement */
+.ips-preview-box{
+  height:112px;
+  min-height:112px;
+  flex-shrink:0;
+}
+.ips-field,.ips-publish-btn{
+  flex-shrink:0;
+}
+.ips-prev-outfit-wrap{
+  position:relative;
+  z-index:1;
+  width:78px;
+  height:94px;
+  border-radius:12px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,226,184,.72);
+  background:radial-gradient(circle at 50% 30%,rgba(255,244,228,.24),rgba(24,14,22,.78));
+  flex-shrink:0;
+}
+.ips-outfit-canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.ips-prev-score{
+  display:inline-block !important;
+  margin-top:5px !important;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(246,210,154,.2);
+  border:1px solid rgba(246,210,154,.5);
+  color:#ffe6b8 !important;
+  font-size:9.5px !important;
+  font-weight:700;
+}
+.ips-visual.is-player-vis{
+  height:158px;
+}
+.ips-vis-outfit-wrap{
+  position:absolute;
+  left:50%;
+  bottom:6px;
+  transform:translateX(-50%);
+  width:116px;
+  height:144px;
+  border-radius:12px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,232,196,.52);
+  background:radial-gradient(circle at 50% 30%,rgba(255,244,228,.24),rgba(24,14,22,.78));
+  box-shadow:0 4px 12px rgba(0,0,0,.48);
+  pointer-events:none;
+}
+.ips-score-badge{
+  position:absolute;
+  top:7px;
+  right:7px;
+  font-size:9.5px;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(218,166,86,.88),rgba(154,108,42,.88));
+  border:1px solid rgba(255,236,196,.65);
+  color:#fff8ea;
+}
+.ips-av-wrap{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  overflow:hidden;
+  border:1.5px solid rgba(246,210,158,.65);
+  background:#241622;
+  flex-shrink:0;
+  position:relative;
+  display:inline-block;
+}
+.ips-av-canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+.ips-gt-outfit-wrap{
+  position:absolute;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%);
+  width:84px;
+  height:102px;
+  border-radius:10px;
+  overflow:hidden;
+  border:1.5px solid rgba(255,232,196,.48);
+  background:radial-gradient(circle at 50% 30%,rgba(255,244,228,.22),rgba(24,14,22,.76));
+  pointer-events:none;
+}
+.ips-gt-score{
+  position:absolute;
+  top:6px;
+  right:6px;
+  font-size:9px;
+  font-weight:800;
+  padding:2px 6px;
+  border-radius:999px;
+  background:rgba(180,126,52,.88);
+  color:#fff6e2;
+}
+.ips-cmt-wait{
+  color:rgba(255,232,196,.62) !important;
+  font-style:italic;
+}
+@keyframes ipsCmtPop{
+  from{opacity:0;transform:translateY(4px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.ips-cmt-new{
+  animation:ipsCmtPop .26s ease-out;
+}

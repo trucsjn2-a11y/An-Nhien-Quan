@@ -1736,14 +1736,22 @@
     ctx.ellipse(shadowShiftX, 2 * z, shadowRx * (1 - shadowLift * 0.35), shadowRy * (1 - shadowLift * 0.35), 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Character assembly (smooth turnScaleX + elastic squash/bounce)
+    // 2. Character assembly (v7.13.14: crisp +/-1 flip with subtle turn-hop, zero horizontal squash)
     var targetTurn = opts.facingLeft ? -1 : 1;
-    if (typeof anim.turnScaleX !== 'number') anim.turnScaleX = targetTurn;
-    anim.turnScaleX = lerp(anim.turnScaleX, targetTurn, Math.min(1, dtSec * 18.0));
-    var effTurnX = Math.abs(anim.turnScaleX) < 0.22 ? (anim.turnScaleX < 0 ? -0.22 : 0.22) : anim.turnScaleX;
+    if (typeof anim.lastTurn !== 'number') anim.lastTurn = targetTurn;
+    if (anim.lastTurn !== targetTurn) {
+      anim.lastTurn = targetTurn;
+      anim.turnBounceT = 0.13;
+    }
+    if (anim.turnBounceT > 0) {
+      anim.turnBounceT = Math.max(0, anim.turnBounceT - dtSec);
+    }
+    anim.turnScaleX = targetTurn;
+    var effTurnX = targetTurn;
     var sq = (anim.bounceT > 0) ? Math.sin((anim.bounceT / 0.24) * Math.PI) : 0;
-    var sx = effTurnX * (1 + sq * 0.08);
-    var sy = 1 - sq * 0.08;
+    var tb = (anim.turnBounceT > 0) ? Math.sin((anim.turnBounceT / 0.13) * Math.PI) : 0;
+    var sx = effTurnX * (1 + sq * 0.06 + tb * 0.02);
+    var sy = 1 - sq * 0.06 - tb * 0.035;
 
     ctx.save();
     ctx.scale(sx, sy);

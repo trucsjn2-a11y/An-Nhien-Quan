@@ -1,5 +1,5 @@
 {
-  "v": "7.13.9",
-  "version": "7.13.9",
-  "notes": "Toi uu hieu nang toan game: go bo ctx.filter va shadowBlur trong vong lap 60fps, toi uu render2D phong thu do (giam 85% tai CPU/GPU), tat backdrop-filter blur tren HUD de choi muot."
+  "v": "7.13.18",
+  "version": "7.13.18",
+  "notes": "Nang cap cham diem trang phuc an (xet hai hoa mau sac va tru diem mac lech ngu canh do ngu/do boi/the thao) dong thoi an hoan toan con so diem tren giao dien StyleFeed."
 }

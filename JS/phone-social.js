@@ -1,4 +1,4 @@
-/* An Nhiên Boutique v7.10.0 — StyleFeed Social Network App */
+/* An Nhiên Boutique v7.13.15 — StyleFeed Social Network App (Synced Outfit + Gradual Score-Based Likes & Comments) */
 (() => {
 'use strict';
 
@@ -152,23 +152,68 @@ const PLAYER_CAPTION_PRESETS = [
 const NPC_AUTO_REACTIONS = {
   'Thanh lịch': [
     { id: 'minh_anh', name: 'Minh Anh', text: 'Phối màu quá tinh tế luôn An Nhiên ơi, nhìn rất có gu!' },
-    { id: 'thanh_phong', name: 'Thanh Phong', text: 'Bộ này rất hợp khách công sở cao cấp, chắc chắn sẽ đắt hàng.' }
+    { id: 'thanh_phong', name: 'Thanh Phong', text: 'Bộ này rất hợp khách công sở cao cấp, chắc chắn sẽ đắt hàng.' },
+    { id: 'minh_khoi', name: 'Minh Khôi', text: 'Khí chất nhẹ nhàng mà sang trọng quá, chấm điểm tuyệt đối luôn!' },
+    { id: 'khanh_vy', name: 'Khánh Vy', text: 'Từng chi tiết phụ kiện ăn ý với tổng thể ghê, mai cho mình qua thử nhé.' }
   ],
   'Dạo phố': [
     { id: 'gia_huy', name: 'Gia Huy', text: 'Set đồ này ra phố chụp ảnh là lên hình cực nổi bật luôn!' },
-    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Trẻ trung và thoải mái quá, mặc đi uống cà phê hết ý.' }
+    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Trẻ trung và thoải mái quá, mặc đi uống cà phê hết ý.' },
+    { id: 'hoang_nam', name: 'Hoàng Nam', text: 'Gọn gàng, năng động mà vẫn giữ nét riêng của An Nhiên Boutique.' },
+    { id: 'tu_linh', name: 'Tú Linh', text: 'Màu sắc phối nhẹ mắt lắm, nhìn là thấy cảm hứng dạo phố liền.' }
   ],
   'Tiệc tối': [
     { id: 'khanh_vy', name: 'Khánh Vy', text: 'Xuất sắc! Phối thêm kiểu tóc sóng nhẹ nữa là tâm điểm buổi tiệc.' },
-    { id: 'minh_khoi', name: 'Minh Khôi', text: 'Bộ trang phục sang trọng quá, rất hợp không khí bữa tối.' }
+    { id: 'minh_khoi', name: 'Minh Khôi', text: 'Bộ trang phục sang trọng quá, rất hợp không khí bữa tối ánh nến.' },
+    { id: 'minh_anh', name: 'Minh Anh', text: 'Lên dáng quá đỉnh luôn An Nhiên, tiệm còn mẫu này không để chị giữ một bộ!' },
+    { id: 'gia_huy', name: 'Gia Huy', text: 'Ánh đèn lên chất liệu vải nhìn lộng lẫy như tạp chí thời trang.' }
   ],
   'Cổ điển': [
     { id: 'tu_linh', name: 'Tú Linh', text: 'Đậm chất thơ luôn An Nhiên ơi, mình thích sự dịu dàng của set này.' },
-    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Nhìn ấm áp và thanh thoát quá, đúng phong cách tiệm cậu.' }
+    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Nhìn ấm áp và thanh thoát quá, đúng phong cách tiệm cậu.' },
+    { id: 'minh_anh', name: 'Minh Anh', text: 'Nét cổ điển pha chút hiện đại rất cuốn mắt, điểm 10 cho sự chỉn chu!' },
+    { id: 'khanh_vy', name: 'Khánh Vy', text: 'Tổng thể hài hòa quá, nhìn dịu dàng mà vẫn cực kỳ nổi bật.' }
   ],
   'Năng động': [
     { id: 'hoang_nam', name: 'Hoàng Nam', text: 'Gọn gàng mà vẫn thời trang, mặc vận động hay dạo phố đều chuẩn!' },
-    { id: 'gia_huy', name: 'Gia Huy', text: 'Năng lượng tươi mới quá, nhìn là thấy tràn đầy sức sống.' }
+    { id: 'gia_huy', name: 'Gia Huy', text: 'Năng lượng tươi mới quá, nhìn là thấy tràn đầy sức sống.' },
+    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Khỏe khoắn mà vẫn dễ thương, rất hợp cho buổi sáng cuối tuần.' },
+    { id: 'tu_linh', name: 'Tú Linh', text: 'Cách phối lớp đồ rất khéo, vừa thoải mái vừa tôn dáng.' }
+  ]
+};
+
+const HIGH_SCORE_EXTRA_COMMENTS = [
+  { id: 'minh_anh', name: 'Minh Anh', text: 'Bộ phối hôm nay quá xuất sắc, khách xem bài này chắc chắn kéo tới tiệm đông lắm!' },
+  { id: 'gia_huy', name: 'Gia Huy', text: 'Tỉ lệ trang phục, túi và giày ăn khớp hoàn hảo luôn — chuẩn ảnh bìa Lookbook!' },
+  { id: 'khanh_vy', name: 'Khánh Vy', text: 'Thật sự ấn tượng, An Nhiên phối đồ ngày càng lên tay quá!' },
+  { id: 'thanh_phong', name: 'Thanh Phong', text: 'Set đồ hoàn thiện ở mức cao cấp, rất đáng để trưng bày làm mẫu chủ lực.' }
+];
+
+const MID_SCORE_COMMENTS = [
+  { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Phối đồ nhẹ nhàng dễ thương quá An Nhiên ơi.' },
+  { id: 'tu_linh', name: 'Tú Linh', text: 'Nhìn khá ổn áp rồi, thêm một món phụ kiện điểm nhấn nữa là còn lung linh hơn.' },
+  { id: 'gia_huy', name: 'Gia Huy', text: 'Góc nhìn tự nhiên lắm, lần sau thử phối thêm áo khoác hoặc túi đồng điệu xem sao nhé.' }
+];
+
+const LOW_SCORE_COMMENTS = [
+  { id: 'khanh_vy', name: 'Khánh Vy', text: 'Bộ này hơi đơn giản một chút, cậu thử phối thêm giày, túi hoặc phụ kiện cho nổi bật hơn nhé!' },
+  { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Phong cách nhẹ nhàng đời thường, hôm nào thử phối đủ set cùng thẻ phong cách xem lượng tương tác tăng mạnh đó.' }
+];
+
+const MISMATCH_COMMENTS = {
+  sleep: [
+    { id: 'bao_ngoc', name: 'Bảo Ngọc', text: 'Nhìn mặc ở nhà dễ thương lắm, mà hôm nào thử phối váy áo ra phố chụp StyleFeed chắc hút tương tác hơn nữa đó!' },
+    { id: 'khanh_vy', name: 'Khánh Vy', text: 'Đồ ngủ nhìn mềm mại quá, bữa sau phối thêm set đi tiệc hoặc dạo phố cho đúng chủ đề nhé cậu.' }
+  ],
+  swim: [
+    { id: 'gia_huy', name: 'Gia Huy', text: 'Bộ này hợp chụp ở khu nghỉ dưỡng ven sông hơn đó An Nhiên ơi, lên hình biển chắc đẹp lắm.' },
+    { id: 'minh_anh', name: 'Minh Anh', text: 'Phong cách đi biển rất mát mẻ, nhưng nếu chọn thẻ này thì thử đổi sang đầm dạo phố sẽ hợp hơn nhé.' }
+  ],
+  sport_formal: [
+    { id: 'khanh_vy', name: 'Khánh Vy', text: 'Set này năng động trẻ trung lắm, gắn thẻ Dạo phố hoặc Năng động sẽ khớp tinh thần hơn nhiều!' }
+  ],
+  formal_sport: [
+    { id: 'tu_linh', name: 'Tú Linh', text: 'Trang phục lộng lẫy quá, bộ này gắn thẻ Tiệc tối hoặc Cổ điển thì đúng chuẩn luôn.' }
   ]
 };
 
@@ -182,6 +227,8 @@ let composeState = {
   customCaption: '',
   lookIdx: -1
 };
+let liveTimer = null;
+let activeFeedContainer = null;
 
 function safeLoad() {
   if (store) return store;
@@ -211,6 +258,15 @@ function safeSave() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch (e) {}
+}
+
+function cloneOutfit(o) {
+  if (!o || typeof o !== 'object') return null;
+  try {
+    return JSON.parse(JSON.stringify(o));
+  } catch (e) {
+    return { ...o };
+  }
 }
 
 function getGameClock() {
@@ -245,6 +301,317 @@ function getContactsMap() {
     for (const c of (window.PhoneContactsBridge.getContacts() || [])) map[c.id] = c;
   }
   return map;
+}
+
+function getLookbookEntries() {
+  try {
+    const gs = window.HomeBridge && window.HomeBridge.getState ? window.HomeBridge.getState() : null;
+    if (gs && Array.isArray(gs.lookbook)) return gs.lookbook.slice(0, 6);
+  } catch (e) {}
+  return [];
+}
+
+function getTargetOutfitInfo(lookIdx) {
+  let gs = null;
+  try {
+    gs = window.HomeBridge && window.HomeBridge.getState ? window.HomeBridge.getState() : null;
+  } catch (e) {}
+  const looks = getLookbookEntries();
+  const chosenLook = (lookIdx >= 0 && looks[lookIdx]) ? looks[lookIdx] : null;
+  const rawOutfit = (chosenLook && chosenLook.outfit) ? chosenLook.outfit : (gs && gs.outfit ? gs.outfit : null);
+  const outfit = cloneOutfit(rawOutfit);
+  const bodyShape = (gs && gs.bodyShape) || 'standard';
+  return { outfit, bodyShape, chosenLook };
+}
+
+function evaluateOutfitForSocial(outfit, styleTag) {
+  if (window.HomeBridge && typeof window.HomeBridge.evalSocialOutfit === 'function') {
+    try {
+      return window.HomeBridge.evalSocialOutfit(outfit, styleTag);
+    } catch (e) {}
+  }
+  const parts = outfit ? Object.values(outfit).filter(v => typeof v === 'string' && v.trim()) : [];
+  const score = Math.min(92, Math.max(28, 30 + parts.length * 9));
+  const rank = score >= 88 ? 'Xuất sắc' : (score >= 75 ? 'Rất ấn tượng' : (score >= 58 ? 'Hài hòa' : (score >= 42 ? 'Khá ổn' : 'Cần phối thêm')));
+  return {
+    score,
+    rank,
+    pieceCount: parts.length,
+    detectedStyle: styleTag || 'Thanh lịch',
+    suggestedTag: styleTag || 'Thanh lịch',
+    repReward: score >= 88 ? 5 : (score >= 75 ? 4 : (score >= 55 ? 3 : 2)),
+    bodyShape: 'standard'
+  };
+}
+
+function getCurrentOutfitSummary(lookIdx) {
+  const { outfit, chosenLook } = getTargetOutfitInfo(lookIdx != null ? lookIdx : -1);
+  if (chosenLook && chosenLook.name) return 'Lookbook: ' + chosenLook.name;
+  if (outfit) {
+    const parts = window.Fitting && typeof window.Fitting.wearing === 'function'
+      ? window.Fitting.wearing(window.Fitting.normalize(outfit))
+      : Object.values(outfit).filter(v => typeof v === 'string' && v.trim());
+    if (parts.length) return 'Trang phục đang mặc (' + parts.length + ' món phối)';
+  }
+  return 'Trang phục hiện tại của An Nhiên';
+}
+
+function buildScheduledEngagement(score, styleTag, day, mismatchReason) {
+  // Determine target likes & scheduled NPC comments based on outfitScore (18..100)
+  const dayBonus = Math.min(25, Math.max(0, (day - 1) * 2));
+  let minL, maxL, targetCmtCount;
+  if (score >= 88) {
+    minL = 135; maxL = 185; targetCmtCount = 6;
+  } else if (score >= 75) {
+    minL = 78; maxL = 122; targetCmtCount = 5;
+  } else if (score >= 58) {
+    minL = 36; maxL = 68; targetCmtCount = 3;
+  } else if (score >= 42) {
+    minL = 16; maxL = 32; targetCmtCount = 2;
+  } else {
+    minL = 6; maxL = 14; targetCmtCount = 1;
+  }
+  const frac = (score % 13) / 12;
+  const targetLikes = Math.round(minL + (maxL - minL) * frac) + Math.round(dayBonus * (score / 100));
+
+  // Build comment pool matched to score tier + styleTag
+  const stylePool = (NPC_AUTO_REACTIONS[styleTag] || NPC_AUTO_REACTIONS['Thanh lịch']).slice();
+  const pool = [];
+  if (mismatchReason && MISMATCH_COMMENTS[mismatchReason]) {
+    pool.push(...MISMATCH_COMMENTS[mismatchReason], ...LOW_SCORE_COMMENTS);
+  } else if (score >= 75) {
+    pool.push(...stylePool, ...HIGH_SCORE_EXTRA_COMMENTS);
+  } else if (score >= 48) {
+    pool.push(stylePool[0], ...MID_SCORE_COMMENTS, stylePool[1]);
+  } else {
+    pool.push(...LOW_SCORE_COMMENTS, stylePool[0]);
+  }
+
+  // Deduplicate by NPC id so each commenter is distinct
+  const chosen = [];
+  const usedIds = new Set();
+  for (const item of pool) {
+    if (!item || usedIds.has(item.id)) continue;
+    usedIds.add(item.id);
+    chosen.push(item);
+    if (chosen.length >= targetCmtCount) break;
+  }
+
+  // Stagger comment unlock timestamps in seconds (starts at 3s, then gradually flows in)
+  const scheduleSecs = [3, 8, 15, 24, 35, 48];
+  const pendingComments = chosen.map((r, idx) => ({
+    authorId: r.id,
+    authorName: r.name,
+    text: r.text,
+    unlockSec: scheduleSecs[idx] || (48 + (idx - 5) * 14)
+  }));
+
+  return { targetLikes, pendingComments };
+}
+
+function syncLiveEngagement(nowMs) {
+  const st = safeLoad();
+  const now = nowMs || Date.now();
+  let anyChanged = false;
+  let anyStillGrowing = false;
+  const newlyAddedByPost = {};
+
+  for (const p of st.posts) {
+    if (!p.isPlayer || !p.createdAtMs || !p.targetLikes) continue;
+    const elapsedSec = Math.max(0, (now - p.createdAtMs) / 1000);
+    // Smooth exponential approach to targetLikes over ~115s
+    let organicLikes;
+    if (elapsedSec >= 115) {
+      organicLikes = p.targetLikes;
+    } else if (elapsedSec < 1.2) {
+      organicLikes = 0;
+    } else {
+      const progress = 1 - Math.exp(-elapsedSec / 26);
+      organicLikes = Math.min(p.targetLikes, Math.max(1, Math.round(p.targetLikes * progress)));
+    }
+    const prevOrganic = p.organicLikes || 0;
+    if (organicLikes > prevOrganic) {
+      p.organicLikes = organicLikes;
+      p.likes = organicLikes + (p.likedByMe ? 1 : 0);
+      anyChanged = true;
+    }
+
+    if (Array.isArray(p.pendingComments) && p.pendingComments.length > 0) {
+      const stillPending = [];
+      for (const cm of p.pendingComments) {
+        if (elapsedSec >= (cm.unlockSec || 0)) {
+          const added = { authorId: cm.authorId, authorName: cm.authorName, text: cm.text };
+          p.comments.push(added);
+          if (!newlyAddedByPost[p.id]) newlyAddedByPost[p.id] = [];
+          newlyAddedByPost[p.id].push(added);
+          anyChanged = true;
+        } else {
+          stillPending.push(cm);
+        }
+      }
+      p.pendingComments = stillPending;
+    }
+
+    if ((p.organicLikes || 0) < p.targetLikes || (p.pendingComments && p.pendingComments.length > 0)) {
+      anyStillGrowing = true;
+    }
+  }
+
+  if (anyChanged) safeSave();
+  return { anyChanged, anyStillGrowing, newlyAddedByPost };
+}
+
+function stopLiveTimer() {
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+  }
+}
+
+function ensureLiveTimer(containerEl) {
+  activeFeedContainer = containerEl;
+  stopLiveTimer();
+  const check = syncLiveEngagement();
+  if (!check.anyStillGrowing) return;
+
+  liveTimer = setInterval(() => {
+    if (!activeFeedContainer || !document.body.contains(activeFeedContainer) || activeMode !== 'list') {
+      stopLiveTimer();
+      return;
+    }
+    const res = syncLiveEngagement();
+    if (res.anyChanged) {
+      const st = safeLoad();
+      let hadNewComment = false;
+      for (const p of st.posts) {
+        if (!p.isPlayer) continue;
+        // Update like button count in feed card
+        const likeBtn = activeFeedContainer.querySelector('[data-ips-like="' + p.id + '"]');
+        if (likeBtn) {
+          likeBtn.textContent = (p.likedByMe ? 'Đã thích' : 'Thích') + ' (' + p.likes + ')';
+        }
+        // Update grid tile like count
+        const gridLike = activeFeedContainer.querySelector('[data-ips-grid-likes="' + p.id + '"]');
+        if (gridLike) {
+          gridLike.textContent = p.likes + ' thích';
+        }
+        // Update comment counter
+        const cmtCount = activeFeedContainer.querySelector('[data-ips-cmt-count="' + p.id + '"]');
+        if (cmtCount) {
+          cmtCount.textContent = p.comments.length + ' bình luận';
+        }
+        // Append newly unlocked comments directly (no full DOM re-render so canvases never flicker)
+        const addedList = res.newlyAddedByPost[p.id];
+        if (addedList && addedList.length) {
+          hadNewComment = true;
+          const cmtBox = activeFeedContainer.querySelector('[data-ips-cmt-list="' + p.id + '"]');
+          if (cmtBox) {
+            const emptyHint = cmtBox.querySelector('.ips-cmt-wait');
+            if (emptyHint) emptyHint.remove();
+            for (const cm of addedList) {
+              const div = document.createElement('div');
+              div.className = 'ips-cmt ips-cmt-new';
+              div.innerHTML = '<b>' + escHtml(cm.authorName) + ':</b> ' + escHtml(cm.text);
+              cmtBox.appendChild(div);
+            }
+          }
+        }
+      }
+      if (hadNewComment) playSfx('tap');
+    }
+    if (!res.anyStillGrowing) {
+      stopLiveTimer();
+    }
+  }, 1800);
+}
+
+function drawCrispCropped(srcCanvas, dstCanvas, crop, outW, outH) {
+  // Multi-step high-quality downscale prevents browser 6.5x bilinear aliasing/jaggies
+  const midW = Math.max(outW * 2, Math.round(crop.sw * 0.5));
+  const midH = Math.max(outH * 2, Math.round(crop.sh * 0.5));
+  const step1 = document.createElement('canvas');
+  step1.width = midW;
+  step1.height = midH;
+  const c1 = step1.getContext('2d');
+  c1.imageSmoothingEnabled = true;
+  c1.imageSmoothingQuality = 'high';
+  c1.drawImage(srcCanvas, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, midW, midH);
+
+  dstCanvas.width = outW;
+  dstCanvas.height = outH;
+  const c2 = dstCanvas.getContext('2d');
+  c2.imageSmoothingEnabled = true;
+  c2.imageSmoothingQuality = 'high';
+  c2.clearRect(0, 0, outW, outH);
+  c2.drawImage(step1, 0, 0, midW, midH, 0, 0, outW, outH);
+}
+
+function renderOutfitCanvases(rootEl, outfitRegistry) {
+  if (!rootEl || !window.Fitting || typeof window.Fitting.draw !== 'function') return;
+  const canvases = rootEl.querySelectorAll('canvas[data-ips-outfit-key]');
+  if (!canvases.length) return;
+
+  // Group canvases by serialized outfit + bodyShape so Fitting.draw only runs once per unique outfit
+  const groups = new Map();
+  canvases.forEach(cv => {
+    const key = cv.getAttribute('data-ips-outfit-key');
+    const rec = outfitRegistry[key];
+    if (!rec || !rec.outfit) return;
+    if (cv.dataset.drawnKey === key) return;
+    cv.dataset.drawnKey = key;
+    const sig = JSON.stringify(rec.outfit) + '|' + (rec.bodyShape || 'standard');
+    if (!groups.has(sig)) groups.set(sig, { rec, targets: [] });
+    groups.get(sig).targets.push(cv);
+  });
+
+  groups.forEach(({ rec, targets }) => {
+    const off = document.createElement('canvas');
+    window.Fitting.draw(off, rec.outfit, { bodyShape: rec.bodyShape || 'standard' }).then(() => {
+      const fw = off.width || 768;
+      const fh = off.height || 2048;
+      // Half-body portrait crop (top of hair down to mid-waist/chest, 4:5 ratio, centered on x=0.52)
+      const halfCrop = {
+        sx: Math.round(fw * 0.16),
+        sy: Math.round(fh * 0.025),
+        sw: Math.round(fw * 0.68),
+        sh: Math.round(fh * 0.315)
+      };
+      // Close-up face avatar crop (1:1 square around head & neck)
+      const avCrop = {
+        sx: Math.round(fw * 0.25),
+        sy: Math.round(fh * 0.03),
+        sw: Math.round(fw * 0.50),
+        sh: Math.round(fw * 0.50)
+      };
+      targets.forEach(cv => {
+        if (!document.body.contains(cv)) return;
+        const isAv = cv.classList.contains('ips-av-canvas');
+        const rect = cv.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1.5);
+        const cssW = Math.max(32, Math.round(rect.width || (isAv ? 32 : 116)));
+        const cssH = Math.max(32, Math.round(rect.height || (isAv ? 32 : 144)));
+        const outW = Math.round(cssW * dpr);
+        const outH = Math.round(cssH * dpr);
+        if (isAv) {
+          drawCrispCropped(off, cv, avCrop, outW, outH);
+        } else {
+          // Preserve aspect ratio cleanly inside target box (cover crop)
+          const targetAspect = outW / outH;
+          const cropAspect = halfCrop.sw / halfCrop.sh;
+          let sx = halfCrop.sx, sy = halfCrop.sy, sw = halfCrop.sw, sh = halfCrop.sh;
+          if (cropAspect > targetAspect) {
+            const newSw = Math.round(sh * targetAspect);
+            sx += Math.round((sw - newSw) / 2);
+            sw = newSw;
+          } else {
+            const newSh = Math.round(sw / targetAspect);
+            sh = newSh;
+          }
+          drawCrispCropped(off, cv, { sx, sy, sw, sh }, outW, outH);
+        }
+      });
+    }).catch(() => {});
+  });
 }
 
 function createNpcPost(tplIdx, clk) {
@@ -306,6 +673,7 @@ function tickFeed() {
     safeSave();
     changed = true;
   }
+  syncLiveEngagement();
   updateBadge();
   return changed;
 }
@@ -387,38 +755,21 @@ function postQuickComment(postId, qIdx) {
   return true;
 }
 
-function getLookbookEntries() {
-  try {
-    const gs = window.HomeBridge && window.HomeBridge.getState ? window.HomeBridge.getState() : null;
-    if (gs && Array.isArray(gs.lookbook)) return gs.lookbook.slice(0, 6);
-  } catch (e) {}
-  return [];
-}
-
-function getCurrentOutfitSummary() {
-  try {
-    const gs = window.HomeBridge && window.HomeBridge.getState ? window.HomeBridge.getState() : null;
-    if (gs && gs.outfit) {
-      const parts = Object.values(gs.outfit).filter(v => typeof v === 'string' && v.trim());
-      if (parts.length) return 'Trang phục đang mặc (' + parts.length + ' món phối)';
-    }
-  } catch (e) {}
-  return 'Trang phục hiện tại của An Nhiên';
-}
-
 function publishPlayerPost() {
   const st = safeLoad();
   const clk = getGameClock();
   const pName = (document.getElementById('brandPlayerName') && document.getElementById('brandPlayerName').textContent.trim()) || 'An Nhiên';
   const styleTag = composeState.styleTag || 'Thanh lịch';
   const caption = (composeState.customCaption || '').trim() || PLAYER_CAPTION_PRESETS[composeState.captionIdx % PLAYER_CAPTION_PRESETS.length];
-  const looks = getLookbookEntries();
-  const chosenLook = composeState.lookIdx >= 0 ? looks[composeState.lookIdx] : null;
+  const { outfit, bodyShape, chosenLook } = getTargetOutfitInfo(composeState.lookIdx);
+  const evalRes = evaluateOutfitForSocial(outfit, styleTag);
   const venueLabel = chosenLook && chosenLook.name
     ? 'Lookbook: ' + chosenLook.name
-    : 'An Nhiên Boutique · ' + getCurrentOutfitSummary();
+    : 'An Nhiên Boutique · ' + getCurrentOutfitSummary(composeState.lookIdx);
 
-  const reactions = NPC_AUTO_REACTIONS[styleTag] || NPC_AUTO_REACTIONS['Thanh lịch'];
+  const { targetLikes, pendingComments } = buildScheduledEngagement(evalRes.score, styleTag, clk.day, evalRes.mismatchReason);
+  const firstNpc = pendingComments[0] || { authorId: 'minh_anh', authorName: 'Minh Anh' };
+
   const post = {
     id: 'p_' + (st.seq++),
     authorId: 'player',
@@ -426,16 +777,24 @@ function publishPlayerPost() {
     authorJob: 'Chủ tiệm An Nhiên Boutique',
     authorAvatar: 'Assets/ui/avatar.webp',
     isPlayer: true,
+    outfit: outfit || null,
+    bodyShape: bodyShape || 'standard',
+    outfitScore: evalRes.score,
+    outfitRank: evalRes.rank,
     venueId: 'shop',
     venueName: venueLabel,
     backdrop: 'Assets/Mall/luxury_boutique.webp',
     styleTag,
     caption,
     timeLabel: clk.timeLabel,
-    likes: 14 + (clk.day * 3),
-    likedByMe: true,
+    createdAtMs: Date.now(),
+    organicLikes: 0,
+    targetLikes,
+    likes: 0,
+    likedByMe: false,
     commentedByMe: true,
-    comments: reactions.map(r => ({ authorId: r.id, authorName: r.name, text: r.text }))
+    comments: [],
+    pendingComments
   };
 
   st.posts.unshift(post);
@@ -446,8 +805,10 @@ function publishPlayerPost() {
   let rewardMsg = '';
   if (todayCnt < 2) {
     st.postedCountByDay[clk.day] = todayCnt + 1;
-    applyReward(reactions[0].id, 2, 4, 3);
-    rewardMsg = '+3 Danh tiếng · +4 tâm trạng · +2 thân thiết với ' + reactions[0].name;
+    const repGain = evalRes.repReward || 3;
+    const moodGain = evalRes.score >= 75 ? 5 : 3;
+    applyReward(firstNpc.authorId, 2, moodGain, repGain);
+    rewardMsg = 'Đã đăng bài · +' + repGain + ' Danh tiếng · +' + moodGain + ' tâm trạng';
   } else {
     rewardMsg = 'Đã đăng bài thành công (đã nhận đủ thưởng đăng bài hôm nay)';
   }
@@ -471,9 +832,19 @@ function escHtml(s) {
 }
 
 function renderCompose(containerEl, onBackHome) {
+  stopLiveTimer();
   const looks = getLookbookEntries();
-  const V = '?v=' + (window.APP_VERSION || '7.10.0');
-  const outfitSummary = getCurrentOutfitSummary();
+  const V = '?v=' + (window.APP_VERSION || '7.13.15');
+  const { outfit, bodyShape, chosenLook } = getTargetOutfitInfo(composeState.lookIdx);
+  const outfitSummary = getCurrentOutfitSummary(composeState.lookIdx);
+  const evalRes = evaluateOutfitForSocial(outfit, composeState.styleTag);
+  const registry = {};
+  const prevKey = 'compose_' + composeState.lookIdx + '_' + Date.now();
+  if (outfit) registry[prevKey] = { outfit, bodyShape };
+
+  const previewAvatarHtml = outfit
+    ? '<div class="ips-prev-outfit-wrap"><canvas class="ips-outfit-canvas" data-ips-outfit-key="' + prevKey + '"></canvas></div>'
+    : '<img class="ips-prev-av" src="Assets/ui/avatar.webp' + V + '" alt="">';
 
   containerEl.innerHTML =
     '<div class="ipc-head">' +
@@ -484,9 +855,9 @@ function renderCompose(containerEl, onBackHome) {
     '<div class="ips-compose">' +
       '<div class="ips-preview-box">' +
         '<img class="ips-prev-bg" src="Assets/Mall/luxury_boutique.webp' + V + '" alt="">' +
-        '<img class="ips-prev-av" src="Assets/ui/avatar.webp' + V + '" alt="">' +
+        previewAvatarHtml +
         '<div class="ips-prev-meta">' +
-          '<b>' + escHtml(composeState.lookIdx >= 0 && looks[composeState.lookIdx] ? (looks[composeState.lookIdx].name || 'Bộ Lookbook') : outfitSummary) + '</b>' +
+          '<b>' + escHtml(chosenLook && chosenLook.name ? chosenLook.name : outfitSummary) + '</b>' +
           '<span>Phong cách: ' + escHtml(composeState.styleTag) + '</span>' +
         '</div>' +
       '</div>' +
@@ -515,8 +886,10 @@ function renderCompose(containerEl, onBackHome) {
         '<label>Hoặc tự viết chú thích</label>' +
         '<textarea id="ipsCustomCaption" class="ips-textarea" rows="2" maxlength="160" placeholder="Chia sẻ cảm hứng phối đồ hôm nay của bạn...">' + escHtml(composeState.customCaption) + '</textarea>' +
       '</div>' +
-      '<button type="button" class="ips-publish-btn" id="ipsPublishBtn">Đăng lên Bảng tin (+3 Danh tiếng)</button>' +
+      '<button type="button" class="ips-publish-btn" id="ipsPublishBtn">Đăng lên Bảng tin</button>' +
     '</div>';
+
+  renderOutfitCanvases(containerEl, registry);
 
   const cancelBtn = containerEl.querySelector('#ipsCancelCompose');
   if (cancelBtn) cancelBtn.onclick = () => { playSfx('tap'); activeMode = 'list'; renderFeed(containerEl, onBackHome); };
@@ -567,11 +940,12 @@ function renderFeed(containerEl, onBackHome) {
   }
 
   const st = safeLoad();
-  const V = '?v=' + (window.APP_VERSION || '7.10.0');
+  const V = '?v=' + (window.APP_VERSION || '7.13.15');
+  const registry = {};
 
   const filtered = st.posts.filter(p => {
     if (feedFilter === 'mine') return !!p.isPlayer;
-    if (feedFilter === 'trend') return p.likes >= 25 || !!p.isPlayer;
+    if (feedFilter === 'trend') return p.likes >= 25 || (p.outfitScore && p.outfitScore >= 75) || !!p.isPlayer;
     return true;
   });
 
@@ -587,58 +961,81 @@ function renderFeed(containerEl, onBackHome) {
   } else if (viewLayout === 'grid') {
     bodyHtml =
       '<div class="ips-grid-2">' +
-        filtered.map(p =>
-          '<button type="button" class="ips-grid-tile" data-ips-focus="' + p.id + '">' +
-            '<img class="ips-gt-bg" src="' + p.backdrop + V + '" alt="">' +
-            '<img class="ips-gt-av" src="' + p.authorAvatar + V + '" alt="">' +
-            '<span class="ips-gt-tag">' + escHtml(p.styleTag) + '</span>' +
-            '<span class="ips-gt-foot">' +
-              '<b>' + escHtml(p.authorName) + '</b>' +
-              '<small>' + p.likes + ' thích</small>' +
-            '</span>' +
-          '</button>'
-        ).join('') +
+        filtered.map(p => {
+          let visHtml = '<img class="ips-gt-av" src="' + p.authorAvatar + V + '" alt="">';
+          if (p.isPlayer && p.outfit) {
+            const gKey = 'grid_' + p.id;
+            registry[gKey] = { outfit: p.outfit, bodyShape: p.bodyShape || 'standard' };
+            visHtml = '<div class="ips-gt-outfit-wrap"><canvas class="ips-outfit-canvas" data-ips-outfit-key="' + gKey + '"></canvas></div>';
+          }
+          return (
+            '<button type="button" class="ips-grid-tile" data-ips-focus="' + p.id + '">' +
+              '<img class="ips-gt-bg" src="' + p.backdrop + V + '" alt="">' +
+              visHtml +
+              '<span class="ips-gt-tag">' + escHtml(p.styleTag) + '</span>' +
+              '<span class="ips-gt-foot">' +
+                '<b>' + escHtml(p.authorName) + '</b>' +
+                '<small data-ips-grid-likes="' + p.id + '">' + p.likes + ' thích</small>' +
+              '</span>' +
+            '</button>'
+          );
+        }).join('') +
       '</div>';
   } else {
     bodyHtml =
       '<div class="ips-feed-list">' +
-        filtered.map(p =>
-          '<article class="ips-card" id="ips_post_' + p.id + '">' +
-            '<div class="ips-card-head">' +
-              '<img class="ips-av" src="' + p.authorAvatar + V + '" alt="">' +
-              '<div class="ips-author">' +
-                '<b>' + escHtml(p.authorName) + '</b>' +
-                '<small>' + escHtml(p.venueName) + ' · ' + escHtml(p.timeLabel) + '</small>' +
+        filtered.map(p => {
+          let avHtml = '<img class="ips-av" src="' + p.authorAvatar + V + '" alt="">';
+          let visPortHtml = '<img class="ips-vis-port" src="' + p.authorAvatar + V + '" alt="">';
+          if (p.isPlayer && p.outfit) {
+            const avKey = 'av_' + p.id;
+            const visKey = 'vis_' + p.id;
+            registry[avKey] = { outfit: p.outfit, bodyShape: p.bodyShape || 'standard' };
+            registry[visKey] = { outfit: p.outfit, bodyShape: p.bodyShape || 'standard' };
+            avHtml = '<span class="ips-av-wrap"><canvas class="ips-outfit-canvas ips-av-canvas" data-ips-outfit-key="' + avKey + '"></canvas></span>';
+            visPortHtml = '<div class="ips-vis-outfit-wrap"><canvas class="ips-outfit-canvas" data-ips-outfit-key="' + visKey + '"></canvas></div>';
+          }
+          const isGrowing = p.isPlayer && p.pendingComments && p.pendingComments.length > 0 && p.comments.length === 0;
+          return (
+            '<article class="ips-card" id="ips_post_' + p.id + '">' +
+              '<div class="ips-card-head">' +
+                avHtml +
+                '<div class="ips-author">' +
+                  '<b>' + escHtml(p.authorName) + '</b>' +
+                  '<small>' + escHtml(p.venueName) + ' · ' + escHtml(p.timeLabel) + '</small>' +
+                '</div>' +
+                '<span class="ips-style-pill">' + escHtml(p.styleTag) + '</span>' +
               '</div>' +
-              '<span class="ips-style-pill">' + escHtml(p.styleTag) + '</span>' +
-            '</div>' +
-            '<div class="ips-visual">' +
-              '<img class="ips-vis-bg" src="' + p.backdrop + V + '" alt="">' +
-              '<img class="ips-vis-port" src="' + p.authorAvatar + V + '" alt="">' +
-              '<span class="ips-vis-badge">' + escHtml(p.isPlayer ? 'An Nhiên Lookbook' : 'StyleFeed') + '</span>' +
-            '</div>' +
-            '<p class="ips-caption">' + escHtml(p.caption) + '</p>' +
-            (p.rewardNote ? '<div class="ips-reward-pill">' + escHtml(p.rewardNote) + '</div>' : '') +
-            '<div class="ips-actions">' +
-              '<button type="button" class="ips-act-btn' + (p.likedByMe ? ' is-liked' : '') + '" data-ips-like="' + p.id + '">' +
-                (p.likedByMe ? 'Đã thích' : 'Thích') + ' (' + p.likes + ')' +
-              '</button>' +
-              '<span class="ips-cmt-count">' + p.comments.length + ' bình luận</span>' +
-            '</div>' +
-            '<div class="ips-comments">' +
-              p.comments.map(cm =>
-                '<div class="ips-cmt"><b>' + escHtml(cm.authorName) + ':</b> ' + escHtml(cm.text) + '</div>'
-              ).join('') +
-            '</div>' +
-            (!p.isPlayer && !p.commentedByMe && Array.isArray(p.quickComments)
-              ? '<div class="ips-cmt-chips">' +
-                  p.quickComments.map((q, qi) =>
-                    '<button type="button" class="ips-cmt-btn" data-ips-cmt="' + p.id + ':' + qi + '">Bình luận: ' + escHtml(q.label) + '</button>'
-                  ).join('') +
-                '</div>'
-              : '') +
-          '</article>'
-        ).join('') +
+              '<div class="ips-visual' + (p.isPlayer && p.outfit ? ' is-player-vis' : '') + '">' +
+                '<img class="ips-vis-bg" src="' + p.backdrop + V + '" alt="">' +
+                visPortHtml +
+                '<span class="ips-vis-badge">' + escHtml(p.isPlayer ? 'An Nhiên Lookbook' : 'StyleFeed') + '</span>' +
+              '</div>' +
+              '<p class="ips-caption">' + escHtml(p.caption) + '</p>' +
+              (p.rewardNote ? '<div class="ips-reward-pill">' + escHtml(p.rewardNote) + '</div>' : '') +
+              '<div class="ips-actions">' +
+                '<button type="button" class="ips-act-btn' + (p.likedByMe ? ' is-liked' : '') + '" data-ips-like="' + p.id + '">' +
+                  (p.likedByMe ? 'Đã thích' : 'Thích') + ' (' + p.likes + ')' +
+                '</button>' +
+                '<span class="ips-cmt-count" data-ips-cmt-count="' + p.id + '">' + p.comments.length + ' bình luận</span>' +
+              '</div>' +
+              '<div class="ips-comments" data-ips-cmt-list="' + p.id + '">' +
+                (p.comments.length
+                  ? p.comments.map(cm =>
+                      '<div class="ips-cmt"><b>' + escHtml(cm.authorName) + ':</b> ' + escHtml(cm.text) + '</div>'
+                    ).join('')
+                  : (isGrowing ? '<div class="ips-cmt ips-cmt-wait">Vừa đăng · Mọi người đang xem bài viết của bạn...</div>' : '')) +
+              '</div>' +
+              (!p.isPlayer && !p.commentedByMe && Array.isArray(p.quickComments)
+                ? '<div class="ips-cmt-chips">' +
+                    p.quickComments.map((q, qi) =>
+                      '<button type="button" class="ips-cmt-btn" data-ips-cmt="' + p.id + ':' + qi + '">Bình luận: ' + escHtml(q.label) + '</button>'
+                    ).join('') +
+                  '</div>'
+                : '') +
+            '</article>'
+          );
+        }).join('') +
       '</div>';
   }
 
@@ -656,11 +1053,18 @@ function renderFeed(containerEl, onBackHome) {
     '</div>' +
     '<div class="ips-scroll">' + bodyHtml + '</div>';
 
+  renderOutfitCanvases(containerEl, registry);
+  ensureLiveTimer(containerEl);
+
   const backBtn = containerEl.querySelector('#ipsBackHome');
-  if (backBtn) backBtn.onclick = () => { playSfx('tap'); if (onBackHome) onBackHome(); };
+  if (backBtn) backBtn.onclick = () => { stopLiveTimer(); playSfx('tap'); if (onBackHome) onBackHome(); };
 
   const compBtn = containerEl.querySelector('#ipsOpenCompose');
-  if (compBtn) compBtn.onclick = () => { playSfx('tap'); activeMode = 'compose'; renderFeed(containerEl, onBackHome); };
+  if (compBtn) compBtn.onclick = () => {
+    playSfx('tap');
+    activeMode = 'compose';
+    renderFeed(containerEl, onBackHome);
+  };
 
   const layBtn = containerEl.querySelector('#ipsToggleLayout');
   if (layBtn) layBtn.onclick = () => { playSfx('tap'); viewLayout = (viewLayout === 'feed' ? 'grid' : 'feed'); renderFeed(containerEl, onBackHome); };

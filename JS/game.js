@@ -6650,7 +6650,96 @@ window.PhoneContactsBridge={
 
 window.HomeBridge={
  getState:()=>state,
- getLife:()=>ensureLifeState(state),
+ evalSocialOutfit:(rawOutfit,styleTag)=>{
+  const o=Fitting.normalize(rawOutfit||state.outfit);
+  const allIds=Fitting.wearing(o);
+  const sellIds=allIds.filter(id=>!isPersonal(byId(id)));
+  const worn=sellIds.map(byId).filter(Boolean);
+  let score=0;
+  // 1. Completeness (max 35)
+  const hasDress=!!o.dress,hasTop=!!o.top,hasBottom=!!o.bottom;
+  if(hasDress||(hasTop&&hasBottom))score+=18;
+  else if(hasTop||hasBottom)score+=8;
+  if(o.shoes)score+=6;
+  if(o.bag)score+=5;
+  let extra=0;
+  if(o.outer)extra+=2;
+  if(o.accessory)extra+=2;
+  if(o.hair&&o.hair!=='default_bob')extra+=1;
+  if(o.makeup&&(o.makeup.lip||o.makeup.blush||o.makeup.eye))extra+=1;
+  score+=Math.min(6,extra);
+
+  // 2. Style tag match (max 28)
+  const mainStyle=outfitStyle(o)||'Cơ bản';
+  const tagMap={
+    'Thanh lịch':['Thanh lịch','Công sở','Tối giản','Nhẹ nhàng'],
+    'Dạo phố':['Dạo phố','Trẻ trung','Tối giản','Cơ bản','Dễ thương'],
+    'Tiệc tối':['Tiệc tối','Sang trọng','Dự tiệc','Đồ cưới','Quyến rũ','Lễ hội'],
+    'Cổ điển':['Cổ điển','Việt phục','Quốc phục','Hoài cổ','Lễ hội'],
+    'Năng động':['Năng động','Thể thao','Dạo phố','Trẻ trung','Cá tính']
+  };
+  const accept=tagMap[styleTag]||[styleTag];
+  const exactMain=accept.includes(mainStyle);
+  const matchCnt=worn.filter(p=>p.style&&accept.includes(p.style)).length;
+  if(exactMain)score+=18;
+  else if(matchCnt>0)score+=10;
+  if(matchCnt>=2)score+=10;
+  else if(matchCnt===1&&exactMain)score+=4;
+
+  // 3. Color harmony (max 15, penalty for clashing brights)
+  const getTone=(id)=>{
+    const k=String(id||'').toLowerCase();
+    if(/white|ivory|cream|milk|snow|black|charcoal|dark|jet|gray|grey|beige|camel|mocha|brown|khaki|navy|denim|silver|champagne/.test(k))return 'neutral';
+    if(/pink|rose|sakura|blush|peach|lotus|mint|sage|sky|lilac|lavender|butter|pastel|baby/.test(k))return 'pastel';
+    if(/red|wine|ruby|crimson|berry|tet|noel|coral|orange|terracotta|gold|yellow/.test(k))return 'warm_bold';
+    if(/emerald|jade|forest|olive|blue|indigo|purple|violet/.test(k))return 'cool_bold';
+    return 'neutral';
+  };
+  const garmentIds=[o.dress,o.top,o.bottom,o.outer,o.shoes,o.bag].filter(Boolean);
+  const tones=garmentIds.map(getTone);
+  const nonNeutral=tones.filter(t=>t!=='neutral');
+  const uniqBold=new Set(nonNeutral.filter(t=>t==='warm_bold'||t==='cool_bold'));
+  if(garmentIds.length>=2){
+    if(uniqBold.size>=2&&nonNeutral.length>=3)score-=5;
+    else if(nonNeutral.length<=2)score+=14;
+    else if(new Set(nonNeutral).size===1)score+=15;
+    else score+=9;
+  }else if(garmentIds.length===1){
+    score+=6;
+  }
+
+  // 4. Trend, season & craftsmanship (max 22)
+  const totalCost=worn.reduce((s,p)=>s+(p.cost||75),0);
+  score+=Math.min(10,Math.round(totalCost/65));
+  if(worn.some(p=>isTrendItem(p)))score+=7;
+  if(worn.some(p=>isSeasonItem(p)))score+=5;
+
+  // 5. Context mismatch penalties (sleepwear / swimwear / mismatched formal-sport)
+  const idsJoined=garmentIds.join(' ').toLowerCase();
+  const isSleep=/sleep_|pajama|robe/.test(idsJoined);
+  const isSwim=/swim_|bikini|sarong/.test(idsJoined);
+  const isSport=/sport_|track|hoodie|sneakers/.test(idsJoined);
+  const isFormal=/wedding_|viet_|aodai|ballgown|evening|gala/.test(idsJoined);
+  let mismatchReason='';
+  if(isSleep){
+    score-=30;
+    mismatchReason='sleep';
+  }else if(isSwim){
+    score-=(styleTag==='Năng động'||styleTag==='Dạo phố'?18:32);
+    mismatchReason='swim';
+  }else if(isSport&&(styleTag==='Tiệc tối'||styleTag==='Cổ điển')){
+    score-=20;
+    mismatchReason='sport_formal';
+  }else if(isFormal&&styleTag==='Năng động'){
+    score-=20;
+    mismatchReason='formal_sport';
+  }
+
+  score=Math.max(12,Math.min(100,Math.round(score)));
+  const repReward=score>=86?5:(score>=72?4:(score>=52?3:2));
+  return {score,pieceCount:allIds.length,detectedStyle:mainStyle,repReward,mismatchReason,bodyShape:state.bodyShape||'standard'};
+ },
+  getLife:()=>ensureLifeState(state),
  getHome:()=>homes.find(x=>x.id===ensureLifeState(state).homeId)||homes[0],
  getHomes:()=>homes,
  getShopClock:()=>{ensureShopClockState(state);const m=state.shopMinutes||DAY_START_MIN;return {minutes:m,hour:Math.floor(m/60),minute:m%60,day:state.day||1,phase:state.phase,season:curSeason().id,text:fmtClock(m)};},
