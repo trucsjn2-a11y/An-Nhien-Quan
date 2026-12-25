@@ -1262,10 +1262,10 @@
     }
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#ffe8b5';
-    ctx.shadowColor = '#f5b856';
-    ctx.shadowBlur = 14 * cam.zoom;
     ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(42,20,8,0.55)';
+    ctx.fillText(labelText, 0, 1.2 * cam.zoom);
+    ctx.fillStyle = '#ffe8b5';
     ctx.fillText(labelText, 0, 0);
     ctx.restore();
 
@@ -1646,7 +1646,7 @@
     try {
 
     if (canvas && canvas.clientWidth > 0 && canvas.clientHeight > 0) {
-      const dpr = Math.min(window.innerWidth <= 768 ? 1.5 : 2, window.devicePixelRatio || 1);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       const needW = Math.round(canvas.clientWidth * dpr);
       const needH = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== needW || canvas.height !== needH) {

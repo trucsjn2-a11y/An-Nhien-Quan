@@ -1153,7 +1153,7 @@
       ctx.save();
       ctx.translate(hipX, hipY);
       ctx.rotate(hipAng);
-      if (isBack) ctx.filter = 'brightness(0.93)';
+      if (isBack) ctx.globalAlpha = 0.93;
 
       var shoeImg = getTintedPart(shoeKey, vis.shoe);
       function drawPaintedShoe() {
@@ -1166,7 +1166,7 @@
         var sw = vis.shoeType === 'boot' ? 11.2 : 12.0;
         var sh = vis.shoeType === 'boot' ? 13.8 : 9.8;
         var sy = vis.shoeType === 'boot' ? -7.4 : -3.5;
-        ctx.filter = (isBack ? 'brightness(0.93) ' : '') + 'contrast(1.10) drop-shadow(0 0 0.55px rgba(52,30,20,0.72))';
+        
         ctx.drawImage(shoeImg, -sw * 0.38, sy, sw, sh);
         ctx.restore();
       }
@@ -1193,7 +1193,7 @@
         drawPaintedShoe();
       }
 
-      ctx.filter = 'none';
+      
       ctx.restore();
       return;
     }
@@ -1222,7 +1222,7 @@
       ctx.save();
       ctx.translate(shX, shY);
       ctx.rotate(shAng);
-      if (isBack) ctx.filter = 'brightness(0.93)';
+      if (isBack) ctx.globalAlpha = 0.93;
 
       function drawHandheldExtra() {
         ctx.save();
@@ -1254,7 +1254,7 @@
           ctx.translate(0, upperLen);
           ctx.rotate(elbAng);
           if (isBack) ctx.scale(-1, 1);
-          ctx.filter = (isBack ? 'brightness(0.93) ' : '') + 'contrast(1.10) drop-shadow(0 0 0.55px rgba(52,30,20,0.70))';
+          
           ctx.drawImage(handImg, -2.8, lowerLen - 2.2, 5.6, 5.9);
           ctx.restore();
         }
@@ -1292,7 +1292,7 @@
         if (alImg) {
           ctx.save();
           if (isBack) ctx.scale(-1, 1);
-          ctx.filter = (isBack ? 'brightness(0.93) ' : '') + 'contrast(1.08) drop-shadow(0 0 0.45px rgba(52,30,20,0.60))';
+          
           ctx.drawImage(alImg, -3.3, -1.8, 6.6, lowerLen + 5.6);
           ctx.restore();
         }
@@ -1309,7 +1309,7 @@
         drawHandheldExtra();
       }
 
-      ctx.filter = 'none';
+      
       ctx.restore();
       return;
     }
@@ -1761,11 +1761,7 @@
 
     ctx.scale(scale, scale);
     ctx.translate(0, -31.6 + j.hipY);
-    // Crisp warm-ink micro-outline so character stays sharp & readable even when zoomed out
-    ctx.shadowColor = 'rgba(48, 28, 18, 0.52)';
-    ctx.shadowBlur = 1.05;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0.35;
+
 
     if (j.bodyLie > 0.01) {
       ctx.rotate(-j.bodyLie * 1.38);

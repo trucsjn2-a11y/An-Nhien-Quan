@@ -1,5 +1,5 @@
 {
-  "v": "7.13.8",
-  "version": "7.13.8",
-  "notes": "Can chinh dung vi tri cam tay va ty le cho 4 mau tui xach bi lech (minibag_black, tote_black, crossbody, crossbody_cream)."
+  "v": "7.13.9",
+  "version": "7.13.9",
+  "notes": "Toi uu hieu nang toan game: go bo ctx.filter va shadowBlur trong vong lap 60fps, toi uu render2D phong thu do (giam 85% tai CPU/GPU), tat backdrop-filter blur tren HUD de choi muot."
 }

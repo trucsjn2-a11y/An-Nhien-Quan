@@ -546,16 +546,16 @@
         }
         placed.push({ x: bx, y: by, w: bw });
 
-        ctx.shadowColor = 'rgba(18, 10, 6, 0.28)';
-        ctx.shadowBlur = 7 * z;
-        ctx.shadowOffsetY = 2 * z;
+        ctx.fillStyle = 'rgba(18, 10, 6, 0.18)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by + 2 * z, bw, bh, 11 * z);
+        ctx.fill();
         ctx.fillStyle = 'rgba(255, 250, 238, 0.97)';
         ctx.strokeStyle = 'rgba(154, 108, 48, 0.92)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.roundRect(bx, by, bw, bh, 11 * z);
         ctx.fill();
-        ctx.shadowColor = 'transparent';
         ctx.stroke();
 
         // Tiny pointer tail

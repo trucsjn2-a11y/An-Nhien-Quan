@@ -620,8 +620,14 @@ const LiveRig = {
 
   startLoop(){
     if (this.rafId) return;
+    let last2d = 0;
     const tick = (now) => {
       if (!this.active) { this.rafId = 0; return; }
+      if (this.mode === '2d' && (now - last2d) < 33) {
+        this.rafId = requestAnimationFrame(tick);
+        return;
+      }
+      last2d = now;
       this.renderFrame(now);
       this.rafId = requestAnimationFrame(tick);
     };
@@ -894,14 +900,17 @@ const LiveRig = {
     ctx.clearRect(0, 0, W, H);
 
     const feetX = 398, feetY = 1940;
-    const STRIPS = 96;
-    const stripH = H / STRIPS;
+    // Lower legs & feet (v >= 0.56) are completely still -> draw in 1 single call instead of 42 strips!
+    const splitY = Math.round(H * 0.56);
+    const UPPER_STRIPS = 28;
+    const stripH = splitY / UPPER_STRIPS;
 
     ctx.save();
+    ctx.drawImage(src, 0, splitY, W, H - splitY, 0, splitY, W, H - splitY);
 
-    for (let i = 0; i < STRIPS; i++) {
+    for (let i = 0; i < UPPER_STRIPS; i++) {
       const sy = i * stripH;
-      const sh = Math.min(stripH + 1.5, H - sy);
+      const sh = Math.min(stripH + 1.5, splitY - sy);
       const cy = sy + stripH * 0.5;
       const v = cy / H;
 
