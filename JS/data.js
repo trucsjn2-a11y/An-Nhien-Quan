@@ -208,7 +208,13 @@ items:[
   {id:'satinskirt_champagne',name:'Chân váy lụa đuôi cá champagne',type:'Váy',layer:'bottom',style:'Thanh lịch',color:'Vàng champagne',cost:142,price:289,size:'S–L'},
   {id:'satinskirt_sage',name:'Chân váy lụa đuôi cá xanh bơ',type:'Váy',layer:'bottom',season:'Xuân',style:'Thanh lịch',color:'Xanh bơ',cost:145,price:295,size:'S–L'},
   {id:'maryjane_ivory',name:'Giày Mary Jane kem ngọc',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Trắng ngà',cost:175,price:355,size:'36–39'},
-  {id:'maryjane_mocha',name:'Giày Mary Jane nâu mocha',type:'Giày',layer:'shoes',season:'Thu',style:'Thanh lịch',color:'Nâu mocha',cost:180,price:365,size:'36–39'}
+  {id:'maryjane_mocha',name:'Giày Mary Jane nâu mocha',type:'Giày',layer:'shoes',season:'Thu',style:'Thanh lịch',color:'Nâu mocha',cost:180,price:365,size:'36–39'},
+ {id:'heel_stiletto_red',name:'Cao gót mũi nhọn đỏ rượu',type:'Giày',layer:'shoes',style:'Sang trọng',color:'Đỏ rượu',cost:225,price:449,size:'36–39'},
+ {id:'heel_stiletto_nude',name:'Cao gót mũi nhọn kem nude',type:'Giày',layer:'shoes',style:'Thanh lịch',color:'Kem nude',cost:215,price:429,size:'36–39'},
+ {id:'heel_pearl_ivory',name:'Cao gót quai ngọc trai trắng',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Trắng ngà',cost:245,price:489,size:'36–39'},
+ {id:'heel_slingback_black',name:'Cao gót slingback nơ đen',type:'Giày',layer:'shoes',style:'Thanh lịch',color:'Đen',cost:220,price:439,size:'36–39'},
+ {id:'heel_strappy_gold',name:'Sandal cao gót ánh kim vàng',type:'Giày',layer:'shoes',style:'Sang trọng',color:'Vàng champagne',cost:238,price:479,size:'36–39'},
+ {id:'heel_crystal_rose',name:'Cao gót pha lê hồng phấn',type:'Giày',layer:'shoes',style:'Nữ tính',color:'Hồng phấn',cost:255,price:509,size:'36–39'}
 ],
 names:['Linh','Mai','Khánh','An','Phương','Nhi','Hà','Vy','Quỳnh','Trang','Ngọc','Thảo'],
 levels:[

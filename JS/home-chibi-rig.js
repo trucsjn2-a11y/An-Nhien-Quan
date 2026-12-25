@@ -85,6 +85,8 @@
     sneakers: '#f5f2ec', sneakers_black: '#2c2d32', loafers: '#2b282c', loafers_brown: '#8a593b',
     boots: '#7c5036', boots_black: '#26262a', heels: '#8f2436', heels_black: '#28262b',
     maryjane_ivory: '#f2e8d8', maryjane_mocha: '#7d5a46',
+    heel_stiletto_red: '#7d1728', heel_stiletto_nude: '#d8b498', heel_pearl_ivory: '#f6f1e6',
+    heel_slingback_black: '#232328', heel_strappy_gold: '#d8be88', heel_crystal_rose: '#eac4ca',
     // Bags
     tote: '#efe5d3', tote_black: '#2c2d32', crossbody: '#2a282d', crossbody_cream: '#efe8dc',
     strawbag: '#d8b982', strawbag_cream: '#e8d7b4', minibag: '#e8a8b8', minibag_black: '#2a282e',
