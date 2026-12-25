@@ -1493,6 +1493,12 @@
       const liveOutfit = (isOwner && window.HomeBridge && typeof window.HomeBridge.getState === 'function' && window.HomeBridge.getState())
         ? window.HomeBridge.getState().outfit
         : null;
+      let shopExpr = null;
+      if (!isOwner && a.kind === 'cust') {
+        if (a.state === 'browse' || a.state === 'inspect' || a.state === 'queue') shopExpr = 'think';
+        else if (a.bought || a.satisfied) shopExpr = 'love';
+        else if (typeof a.patience === 'number' && a.patience < 0.25) shopExpr = 'tired';
+      }
       window.HomeChibiRig.draw(ctx, {
         actorId: isOwner ? 'owner' : (a.id || (a.kind + '_' + (a.sprite || 'npc'))),
         npcSprite: isOwner ? null : (a.sprite || a.kind),
@@ -1503,7 +1509,9 @@
         state: poseState,
         nowMs: performance.now(),
         headImg: (im && im.complete && im.naturalWidth > 0) ? im : null,
-        outfit: liveOutfit
+        outfit: liveOutfit,
+        expr: shopExpr,
+        ambientTint: 'warm'
       });
     } else {
       if (!im.complete || !im.naturalWidth) return;

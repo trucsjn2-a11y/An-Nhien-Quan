@@ -785,20 +785,24 @@
         ? ('Đã ghé ' + rec.count + ' lần' + (rec.lastActivityLabel ? ' · Lần cuối: ' + rec.lastActivityLabel : ''))
         : 'Chưa từng ghé thăm nhà bạn';
 
-      return '<div class="h25-guest-row ' + (isHere ? 'is-here' : '') + '">' +
-        '<img class="h25-guest-row-thumb" src="' + spUrl + '" alt="' + npc.name + '">' +
-        '<div class="h25-guest-row-meta">' +
-          '<div class="h25-guest-row-head"><strong>' + npc.name + '</strong><span>' + npc.job + '</span></div>' +
-          '<div class="h25-guest-hearts">' + hStr + ' <small>(' + (npc.rel || 0) + '/100)</small></div>' +
-          '<p>' + memText + '</p>' +
-        '</div>' +
-        '<div class="h25-guest-row-act">' +
-          (isHere
+      const spouseId = B.getSpouseId ? B.getSpouseId() : null;
+      const isSpouseRow = Boolean(spouseId && npc.id === spouseId);
+      const actHtml = isSpouseRow
+        ? (isHere
+            ? '<button type="button" class="h25-btn h25-btn-primary" data-guest-talk="' + npc.id + '">Trò chuyện</button>'
+            : '<span class="h25-btn h25-btn-soft" style="opacity:.75;cursor:default">Đang ở nhà</span>')
+        : (isHere
             ? '<button type="button" class="h25-btn h25-btn-primary" data-guest-talk="' + npc.id + '">Tiếp đón</button>' +
               '<button type="button" class="h25-btn h25-btn-soft" data-guest-leave="' + npc.id + '">Tiễn về</button>'
-            : '<button type="button" class="h25-btn h25-btn-primary" data-guest-invite="' + npc.id + '">Mời về nhà</button>'
-          ) +
+            : '<button type="button" class="h25-btn h25-btn-primary" data-guest-invite="' + npc.id + '">Mời về nhà</button>');
+      return '<div class="h25-guest-row ' + (isHere ? 'is-here' : '') + (isSpouseRow ? ' is-spouse' : '') + '">' +
+        '<img class="h25-guest-row-thumb" src="' + spUrl + '" alt="' + npc.name + '">' +
+        '<div class="h25-guest-row-meta">' +
+          '<div class="h25-guest-row-head"><strong>' + npc.name + (isSpouseRow ? ' · Bạn đời' : '') + '</strong><span>' + npc.job + '</span></div>' +
+          '<div class="h25-guest-hearts">' + hStr + ' <small>(' + (npc.rel || 0) + '/100)</small></div>' +
+          '<p>' + (isSpouseRow ? 'Đang sống chung nhà cùng bạn.' : memText) + '</p>' +
         '</div>' +
+        '<div class="h25-guest-row-act">' + actHtml + '</div>' +
       '</div>';
     }).join('');
 
@@ -1060,7 +1064,7 @@
       if (pointers.size === 0) {
         dragging = false;
         canvasEl.classList.remove('is-dragging');
-        if (wasSingle && movedDist <= 8) {
+        if (e.type === 'pointerup' && wasSingle && movedDist <= 8) {
           const loc = getLocalXY(e.clientX, e.clientY);
           handleCanvasTap(loc.x, loc.y);
         }
@@ -1222,7 +1226,7 @@
           '<span class="h25-pill"><b id="h25CashVal">0đ</b></span>' +
           '<span class="h25-pill is-energy-pill">Năng lượng <b id="h25EnergyVal">85%</b></span>' +
           '<button type="button" class="h25-icon-btn h25-mobile-needs-btn" id="h25MobileNeedsBtn">Sinh hoạt</button>' +
-          '<button type="button" class="h25-icon-btn" id="h25CloseTopBtn">Về tiệm</button>' +
+          '<button type="button" class="h25-icon-btn" id="h25GoParkBtn">Công viên</button><button type="button" class="h25-icon-btn" id="h25GoCafeBtn">Cà phê</button><button type="button" class="h25-icon-btn" id="h25GoRestBtn">Nhà hàng</button><button type="button" class="h25-icon-btn" id="h25GoMallBtn">TTTM</button><button type="button" class="h25-icon-btn" id="h25GoSalonBtn">Salon</button><button type="button" class="h25-icon-btn" id="h25GoResortBtn">Nghỉ dưỡng</button><button type="button" class="h25-icon-btn" id="h25GoMarketBtn">Chợ đêm</button><button type="button" class="h25-icon-btn" id="h25CloseTopBtn">Về tiệm</button>' +
         '</div>' +
       '</header>' +
       '<div class="h25-body">' +
@@ -1302,6 +1306,20 @@
     bindCanvasGestures();
 
     overlayEl.querySelector('#h25CloseTopBtn').onclick = () => close(false);
+    const parkBtn = overlayEl.querySelector('#h25GoParkBtn');
+    if (parkBtn) parkBtn.addEventListener('click', () => { close(true); if (window.Park25D && window.Park25D.open) window.Park25D.open(); });
+    const mallBtn = overlayEl.querySelector('#h25GoMallBtn');
+    if (mallBtn) mallBtn.addEventListener('click', () => { close(true); if (window.Mall25D && window.Mall25D.open) window.Mall25D.open(); });
+    const salonBtn = overlayEl.querySelector('#h25GoSalonBtn');
+    if (salonBtn) salonBtn.addEventListener('click', () => { close(true); if (window.Salon25D && window.Salon25D.open) window.Salon25D.open(); });
+    const resortBtn = overlayEl.querySelector('#h25GoResortBtn');
+    if (resortBtn) resortBtn.addEventListener('click', () => { close(true); if (window.Resort25D && window.Resort25D.open) window.Resort25D.open(); });
+    const marketBtn = overlayEl.querySelector('#h25GoMarketBtn');
+    if (marketBtn) marketBtn.addEventListener('click', () => { close(true); if (window.NightMarket25D && window.NightMarket25D.open) window.NightMarket25D.open(); });
+    const restBtn = overlayEl.querySelector('#h25GoRestBtn');
+    if (restBtn) restBtn.addEventListener('click', () => { close(true); if (window.Restaurant25D && window.Restaurant25D.open) window.Restaurant25D.open(); });
+    const cafeBtn = overlayEl.querySelector('#h25GoCafeBtn');
+    if (cafeBtn) cafeBtn.onclick = () => { close(true); if (window.Cafe25D && window.Cafe25D.open) window.Cafe25D.open(); };
     overlayEl.querySelector('#h25BackShopBtn').onclick = () => {
       const B = getBridge();
       if (B) B.openShop();
@@ -1490,6 +1508,8 @@
   }
 
   function open(opts) {
+    if (window.Sound) { window.Sound.setScene('home'); window.Sound.play('door'); }
+    window.LocationSafety.closeOthers("Home25D");
     buildDom();
     const B = getBridge();
     const h25 = ensureHome25dState();
@@ -1529,7 +1549,11 @@
   }
 
   function close(silent) {
+    if (window.Sound) { window.Sound.setScene('shop'); window.Sound.play('close'); }
     if (!opened) return;
+    if (window.HomeNpc && window.HomeNpc.checkAutoLeave) {
+      window.HomeNpc.checkAutoLeave(ensureHome25dState(), getBridge(), 'leave_home');
+    }
     if (runtime.buildMode) setBuildMode(false);
     opened = false;
     cancelAnimationFrame(rafId);

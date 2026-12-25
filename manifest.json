@@ -1,0 +1,26 @@
+{
+  "name": "An Nhiên • Boutique Thời Trang",
+  "short_name": "An Nhiên",
+  "description": "Game quản lý tiệm thời trang & mô phỏng đời sống 2.5D An Nhiên Boutique.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a100c",
+  "theme_color": "#1a100c",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "Assets/Icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "Assets/Icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

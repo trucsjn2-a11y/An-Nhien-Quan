@@ -200,6 +200,11 @@
   }
 
   function inviteGuest(h25, npcId, gridSize, layout, playerPos, tierId, day, bridge) {
+    const _spId = bridge && bridge.getSpouseId ? bridge.getSpouseId() : null;
+    if (_spId && npcId === _spId) {
+      if (bridge && bridge.toast) bridge.toast('Bạn đời của bạn đang sống chung trong nhà rồi!');
+      return false;
+    }
     const v = ensureNpcHomeState(h25);
     const npcs = bridge && bridge.getCityNpcs ? bridge.getCityNpcs() : [];
     const npc = npcs.find(n => n.id === npcId);
@@ -208,6 +213,8 @@
     const pos = pickGuestTile(gridSize, layout, playerPos, tierId);
     v.activeGuestId = npc.id;
     v.guestPos = pos;
+    v.guestActCount = 0;
+    v.guestInviteDay = day || 1;
     v.proactiveDismissed = true;
     v.proactiveDay = day || v.proactiveDay;
 
@@ -245,8 +252,45 @@
     return { ok: true };
   }
 
+  const GUEST_MAX_ACTIVITIES = 2;
+
+  function checkAutoLeave(h25, bridge, reason) {
+    const v = ensureNpcHomeState(h25);
+    if (!v.activeGuestId) return false;
+    const spouseId = (bridge && typeof bridge.getSpouseId === 'function') ? bridge.getSpouseId() : null;
+    if (spouseId && v.activeGuestId === spouseId) return false;
+    const clk = bridge && bridge.getClock ? bridge.getClock() : { day: 1, hour: 9 };
+    const npcs = bridge && bridge.getCityNpcs ? bridge.getCityNpcs() : [];
+    const npc = npcs.find(n => n.id === v.activeGuestId);
+    const name = npc ? npc.name : 'Khách';
+
+    let leaveMsg = null;
+    if (reason === 'leave_home') {
+      leaveMsg = name + ' chào tạm biệt và ra về khi bạn rời nhà.';
+    } else if (v.guestInviteDay && clk.day !== v.guestInviteDay) {
+      leaveMsg = '';
+    } else if ((clk.hour || 0) >= 22) {
+      leaveMsg = 'Đã khuya rồi, ' + name + ' xin phép chào tạm biệt về nghỉ ngơi nhé!';
+    } else if ((v.guestActCount || 0) >= GUEST_MAX_ACTIVITIES) {
+      leaveMsg = 'Hôm nay ghé chơi vui quá! ' + name + ' xin phép về trước, hẹn gặp lại An Nhiên nhé!';
+    }
+    if (leaveMsg === null) return false;
+
+    v.activeGuestId = null;
+    v.guestPos = null;
+    v.guestActCount = 0;
+    if (bridge) {
+      bridge.save();
+      if (leaveMsg) bridge.toast(leaveMsg);
+    }
+    return true;
+  }
+
   function getActiveGuest(h25, bridge) {
     const v = ensureNpcHomeState(h25);
+    if (v.activeGuestId) {
+      checkAutoLeave(h25, bridge, 'tick');
+    }
     const npcs = bridge && bridge.getCityNpcs ? bridge.getCityNpcs() : [];
     const spouseId = (bridge && typeof bridge.getSpouseId === 'function') ? bridge.getSpouseId() : null;
     const targetId = v.activeGuestId || spouseId;
@@ -374,8 +418,17 @@
     bridge.sfx(act.isGift || act.id === 'mini_party' ? 'levelUp' : 'coin');
     bridge.save();
     bridge.renderTop();
-    bridge.toast(act.label + ' cùng ' + npc.name + ' hoàn tất!');
-    return { ok: true, statPops };
+    const _spId2 = (bridge && typeof bridge.getSpouseId === 'function') ? bridge.getSpouseId() : null;
+    const _isSp2 = Boolean(_spId2 && npc.id === _spId2);
+    let autoLeft = false;
+    if (!_isSp2 && v.activeGuestId === npc.id) {
+      v.guestActCount = (v.guestActCount || 0) + 1;
+      autoLeft = checkAutoLeave(h25, bridge, 'activity');
+    }
+    if (!autoLeft) {
+      bridge.toast(act.label + ' cùng ' + npc.name + ' hoàn tất!');
+    }
+    return { ok: true, statPops, autoLeft };
   }
 
   function drawVisitor(ctx, gridToScreen, zoom, guest, nowMs, isHovered) {
@@ -475,6 +528,7 @@
     pickGuestTile,
     inviteGuest,
     dismissGuest,
+    checkAutoLeave,
     getActiveGuest,
     getGreetingLine,
     checkProactiveInvite,

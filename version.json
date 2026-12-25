@@ -1,5 +1,5 @@
 {
-  "v": "6.7.0",
-  "version": "6.7.0",
-  "notes": "Tách lại toàn bộ 15 file đầu NPC bám sát chính xác đường viền cằm và má gốc để không còn NPC nào bị cắt ngang mặt"
+  "v": "7.13.8",
+  "version": "7.13.8",
+  "notes": "Can chinh dung vi tri cam tay va ty le cho 4 mau tui xach bi lech (minibag_black, tote_black, crossbody, crossbody_cream)."
 }
