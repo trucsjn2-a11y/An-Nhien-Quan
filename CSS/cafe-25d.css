@@ -219,3 +219,109 @@
 .c25-menu-list{display:grid;gap:8px;margin-top:8px}
 .c25-npc-head{display:flex;align-items:center;gap:10px;margin:8px 0}
 .c25-npc-ava{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35)}
+
+/* === v7.15.5: Fix NPC portrait overflow, safe-area topbar, and compact mobile 2.5D layout === */
+.c25-card{min-width:0;overflow:hidden}
+.c25-npc-hero > img{
+  width:58px;
+  height:72px;
+  border-radius:10px;
+  object-fit:cover;
+  object-position:top center;
+  flex:none;
+  border:1.5px solid #dca954;
+  background:#2f2018;
+  display:block;
+}
+.c25-npc-hero > div{
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.c25-npc-hero > div b{font-size:14px;color:#fff2dc;line-height:1.25}
+.c25-npc-hero > div small{display:block;font-size:11px;color:#d8c1a6;line-height:1.3}
+
+@media (max-width:860px){
+  .c25-topbar{
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:5px 8px;
+    padding:calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
+  }
+  .c25-top-left, .c25-brand{
+    min-width:0;
+    flex:1 1 auto;
+    gap:6px;
+    flex-wrap:nowrap;
+  }
+  .c25-title, .c25-brand b{
+    font-size:14px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .c25-badge{display:none}
+  .c25-top-center, .c25-clock-pill{
+    flex:none;
+    padding:3px 9px;
+    font-size:11px;
+    gap:5px;
+    white-space:nowrap;
+  }
+  .c25-dot{width:6px;height:6px;flex:none}
+  .c25-top-right, .c25-right{
+    width:100%;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+    gap:5px;
+    padding-bottom:1px;
+  }
+  .c25-top-right::-webkit-scrollbar, .c25-right::-webkit-scrollbar{display:none}
+  .c25-pill{
+    flex:0 0 auto;
+    white-space:nowrap;
+    font-size:11px;
+    padding:4px 8px;
+  }
+  .c25-nav-btn{
+    flex:0 0 auto;
+    white-space:nowrap;
+    font-size:11px;
+    padding:4px 9px;
+    border-radius:8px;
+  }
+  .c25-hint-bar, .c25-hint{
+    top:6px;
+    left:8px;
+    right:8px;
+    padding:4px 9px;
+    font-size:10.5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .c25-zoom-bar, .c25-stage-tools{
+    left:8px;
+    bottom:8px;
+    gap:4px;
+  }
+  .c25-zoom-bar button, .c25-stage-tools button{
+    padding:4px 9px;
+    font-size:11px;
+    border-radius:8px;
+  }
+  .c25-body{
+    grid-template-columns:1fr;
+    grid-template-rows:minmax(0,1fr) minmax(220px, 36dvh);
+  }
+  .c25-side{
+    padding:10px 10px calc(12px + env(safe-area-inset-bottom));
+    gap:8px;
+  }
+  .c25-card{padding:10px;gap:6px}
+  .c25-npc-hero > img, .c25-npc-photo{width:50px;height:62px}
+}
