@@ -221,7 +221,8 @@
 .c25-npc-ava{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.35)}
 
 /* === v7.15.5: Fix NPC portrait overflow, safe-area topbar, and compact mobile 2.5D layout === */
-.c25-card{min-width:0;overflow:hidden}
+.c25-card{flex-shrink:0;min-width:0;overflow:hidden}
+.c25-side{-webkit-overflow-scrolling:touch}
 .c25-npc-hero > img{
   width:58px;
   height:72px;
