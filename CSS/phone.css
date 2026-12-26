@@ -455,9 +455,60 @@ body main{
   }
 }
 @media (max-width:859px){
-  body .iso-zoom-hud{top:10px !important}
-  body main > .screen:not(#shop):not(#wardrobe):not([hidden]){top:8px !important}
-  body .toast{top:12px !important}
+  body .iso-zoom-hud{
+    top:calc(8px + env(safe-area-inset-top)) !important;
+    right:calc(8px + env(safe-area-inset-right)) !important;
+    padding:3px 5px !important;
+    gap:3px !important;
+  }
+  body #shop .scene-label{
+    display:flex !important;
+    align-items:center !important;
+    gap:5px !important;
+    top:calc(8px + env(safe-area-inset-top)) !important;
+    left:calc(8px + env(safe-area-inset-left)) !important;
+    max-width:calc(100vw - 122px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
+    padding:3px 8px !important;
+    font-size:10px !important;
+    line-height:1.2 !important;
+    white-space:nowrap !important;
+    overflow:hidden !important;
+    text-overflow:ellipsis !important;
+  }
+  body .app.iso-build-active #shop .scene-label{
+    display:none !important;
+  }
+  body #shop .event-pill:not([hidden]){
+    top:calc(36px + env(safe-area-inset-top)) !important;
+    left:calc(8px + env(safe-area-inset-left)) !important;
+  }
+  body main > .screen:not(#shop):not(#wardrobe):not([hidden]){
+    top:calc(8px + env(safe-area-inset-top)) !important;
+  }
+  body main > section#wardrobe.screen:not(#shop):not([hidden]){
+    padding-top:calc(8px + env(safe-area-inset-top)) !important;
+  }
+  body .modal{
+    padding:calc(8px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)) !important;
+  }
+  body .modal-card{
+    max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  }
+  .ip18-backdrop{
+    padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)) !important;
+  }
+  body #shop #salesPanel #saleItems .quick-pick-wrap,
+  body #shop #salesPanel #saleItems .pick-hint{
+    grid-column:1 / -1 !important;
+    width:100% !important;
+    min-width:0 !important;
+  }
+  body .drama-flash-banner{
+    top:calc(44px + env(safe-area-inset-top)) !important;
+  }
+  body .toast{
+    top:calc(12px + env(safe-area-inset-top)) !important;
+  }
 }
 @media (orientation:landscape) and (max-height:540px){
   body main > .nav,
@@ -470,7 +521,20 @@ body main{
   body .iso-build-drawer,
   body main > .screen:not(#shop):not(#wardrobe):not([hidden]),
   body .toast{
-    top:8px !important;
+    top:calc(8px + env(safe-area-inset-top)) !important;
+  }
+  body #shop .scene-label{
+    display:flex !important;
+    align-items:center !important;
+    gap:5px !important;
+    top:calc(8px + env(safe-area-inset-top)) !important;
+    left:calc(10px + env(safe-area-inset-left)) !important;
+  }
+  body .app.iso-build-active #shop .scene-label{
+    display:none !important;
+  }
+  body #shop .event-pill:not([hidden]){
+    top:calc(34px + env(safe-area-inset-top)) !important;
   }
   body #shop #salesPanel{
     bottom:calc(50px + env(safe-area-inset-bottom)) !important;

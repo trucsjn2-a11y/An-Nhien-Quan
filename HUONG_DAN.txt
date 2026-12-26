@@ -1,0 +1,7 @@
+AN NHIEN BOUTIQUE v7.15.2
+
+Giải nén toàn bộ ZIP. Mở index.html bằng trình duyệt hoặc đăng toàn bộ cấu trúc thư mục lên GitHub Pages. Giữ nguyên các tên thư mục Assets, CSS, JS.
+
+Nếu cập nhật game từ bản cũ, giữ nguyên địa chỉ web và trình duyệt; nên xuất sao lưu tiến trình trong Cài đặt trước khi cập nhật.
+
+Bản này đã tích hợp đánh giá phối đồ, StyleFeed và thông báo cập nhật. Thông báo chỉ hiện một lần mỗi phiên bản; mở lại trong Cài đặt > Lịch sử cập nhật.

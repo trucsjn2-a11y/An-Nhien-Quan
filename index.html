@@ -4,7 +4,7 @@
   <meta http-equiv="Expires" content="0">
   <script>
   (function(){
-    var APP_VER = '7.15.2';
+    var APP_VER = '7.15.4';
     window.APP_VERSION=APP_VER;
     if(location.protocol!=='http:'&&location.protocol!=='https:')return;
     function parseVer(s){
@@ -77,7 +77,7 @@
     setInterval(function(){lastChk=Date.now();checkVer(false);},300000);
   })();
   </script>
-<link rel="stylesheet" href="CSS/phone.css?v=7.13.19"><link rel="stylesheet" href="CSS/style-review.css?v=7.15.0"><link rel="stylesheet" href="CSS/stylefeed5.css?v=7.15.0"><style>
+<link rel="stylesheet" href="CSS/phone.css?v=7.15.4"><link rel="stylesheet" href="CSS/style-review.css?v=7.15.0"><link rel="stylesheet" href="CSS/stylefeed5.css?v=7.15.0"><style>
 #anReleaseNotice{box-sizing:border-box;width:min(540px,calc(100% - 28px));max-height:88vh;max-height:88dvh;margin:auto;padding:0;border:1px solid #d5b59a;border-radius:20px;background:#fffaf4;color:#503531;box-shadow:0 20px 60px #24161055;font:14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}
 #anReleaseNotice::backdrop{background:#241610a6}
 #anReleaseNotice header{padding:22px 24px 12px;background:linear-gradient(145deg,#f2dfcc,#fffaf4)}
@@ -261,6 +261,11 @@
   'use strict';
   // Khi phát hành: thêm mục mới lên đầu danh sách và đồng bộ APP_VER + version.json.
   var releases=[
+    {version:'7.15.4',title:'Tối ưu hiển thị điện thoại và đồng hồ game',items:[
+      'Khắc phục lỗi dải chọn đồ khi bán hàng trên điện thoại bị cắt nửa khung bên phải.',
+      'Đẩy toàn bộ giao diện, nút trên cùng và hộp thoại xuống dưới vùng tai thỏ/Dynamic Island trên iPhone và điện thoại tràn viền.',
+      'Hiển thị lại thanh giờ trong game gọn gàng trên màn hình tiệm và đồng bộ đồng hồ trên điện thoại trong game theo đúng giờ game.'
+    ]},
     {version:'7.15.2',title:'Thông báo và lịch sử cập nhật',include:['7.15.0','7.14.0'],items:[
       'Thông báo chỉ hiện một lần mỗi phiên bản; xem lại tại Cài đặt → Lịch sử cập nhật.'
     ]},
@@ -350,7 +355,7 @@
   <script src="JS/nightmarket-25d.js?v=7.13.9"></script>
 <script src="JS/phone-messages.js?v=7.13.9"></script>
 <script src="JS/phone-social.js?v=7.15.0"></script>
-<script src="JS/phone.js?v=7.13.9"></script>
+<script src="JS/phone.js?v=7.15.4"></script>
 <script>
 (function(){
   if(location.protocol!=='https:')return;

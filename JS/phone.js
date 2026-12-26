@@ -501,13 +501,24 @@ function readText(id, fallback) {
   return el && el.textContent ? el.textContent.trim() : fallback;
 }
 
+function getInGameClockText() {
+  const digits = document.querySelector('#marketTime .clock-digits');
+  if (digits && digits.textContent) {
+    const m = digits.textContent.replace(/\s+/g, '').match(/\d{1,2}:\d{2}/);
+    if (m) return m[0];
+  }
+  const mt = document.getElementById('marketTime');
+  if (mt && mt.textContent) {
+    const m = mt.textContent.match(/\d{1,2}:\d{2}/);
+    if (m) return m[0];
+  }
+  return '08:30';
+}
+
 function syncPhoneData() {
   if (!backdropEl) return;
-  const now = new Date();
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
   const clk = backdropEl.querySelector('#ip18Clock');
-  if (clk) clk.textContent = hh + ':' + mm;
+  if (clk) clk.textContent = getInGameClockText();
 
   const pName = readText('brandPlayerName', 'An Nhiên');
   const dayVal = readText('day', '01');
@@ -667,7 +678,7 @@ function openPhone() {
   syncPhoneData();
   backdropEl.hidden = false;
   if (clockTimer) clearInterval(clockTimer);
-  clockTimer = setInterval(syncPhoneData, 15000);
+  clockTimer = setInterval(syncPhoneData, 1000);
 }
 
 function closePhone() {
