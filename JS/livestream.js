@@ -8,7 +8,7 @@
   const BASE_MAX_SUBMITS = 6;
   const MAX_REP_PER_SESSION = 5;
   const PLATFORM_FEE = 0.12;
-  const SELL_LAYERS = new Set(['top', 'bottom', 'dress', 'outer', 'shoes', 'bag', 'accessory']);
+  const SELL_LAYERS = new Set(['top', 'bottom', 'dress', 'outer', 'shoes', 'bag', 'accessory', 'earring', 'headwear']);
 
   const RANKS = [
     { id: 0, name: 'Tân binh Live', min: 0, maxBurst: 1, baseSubmits: 4, baseViewers: 32, unlockNote: 'Mở khóa phòng quay cơ bản (4 lượt chốt/phiên)' },
@@ -233,7 +233,7 @@
     const hasDress = inStock.some(p => p.layer === 'dress');
     const hasTopBottom = inStock.some(p => p.layer === 'top') && inStock.some(p => p.layer === 'bottom');
     const hasOuter = inStock.some(p => p.layer === 'outer');
-    const hasAccOrBag = inStock.some(p => p.layer === 'bag' || p.layer === 'accessory');
+    const hasAccOrBag = inStock.some(p => p.layer === 'bag' || p.layer === 'accessory' || p.layer === 'earring' || p.layer === 'headwear');
     const hasSeason = inStock.some(p => p.season === season);
 
     const formPool = [];
@@ -288,7 +288,7 @@
     if (k === 'dress') formOk = worn.some(p => p.layer === 'dress');
     else if (k === 'separates') formOk = worn.some(p => p.layer === 'top') && worn.some(p => p.layer === 'bottom');
     else if (k === 'outer') formOk = worn.some(p => p.layer === 'outer');
-    else if (k === 'acc') formOk = worn.some(p => p.layer === 'bag' || p.layer === 'accessory');
+    else if (k === 'acc') formOk = worn.some(p => p.layer === 'bag' || p.layer === 'accessory' || p.layer === 'earring' || p.layer === 'headwear');
     else if (k === 'season') formOk = worn.some(p => p.season === req.season);
     else formOk = worn.length >= 2;
 
@@ -606,7 +606,9 @@
       outer: baseState.outfit.outer || null,
       shoes: baseState.outfit.shoes || null,
       bag: baseState.outfit.bag || null,
-      accessory: baseState.outfit.accessory || null
+      accessory: baseState.outfit.accessory || null,
+      earring: baseState.outfit.earring || null,
+      headwear: baseState.outfit.headwear || null
     });
 
     pinnedReq = generateRequest();
@@ -696,7 +698,9 @@
         ...liveOutfit,
         outer: null,
         bag: null,
-        accessory: null
+        accessory: null,
+        earring: null,
+        headwear: null
       });
       b.sfx('tap');
       refreshLiveView();
@@ -835,7 +839,7 @@
         const p = b.getItems().find(x => x.id === id);
         if (!p) return;
         const worn = new Set(window.Fitting.wearing(liveOutfit));
-        if (worn.has(id) && ['outer', 'bag', 'accessory', 'shoes'].includes(p.layer)) {
+        if (worn.has(id) && ['outer', 'bag', 'accessory', 'earring', 'headwear', 'shoes'].includes(p.layer)) {
           liveOutfit = window.Fitting.normalize({ ...liveOutfit, [p.layer]: null });
         } else {
           liveOutfit = window.Fitting.choose(liveOutfit, id);
