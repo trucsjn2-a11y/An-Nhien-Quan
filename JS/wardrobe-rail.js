@@ -41,7 +41,7 @@ function hangerSvg(layer){
       + '<rect x="86" y="22" width="8" height="11" rx="2" fill="#9a7952" stroke="#6b4e2f" stroke-width="1"/>'
       + '</svg>';
   }
-  if (layer === 'bag' || layer === 'shoes' || layer === 'accessory' || layer === 'earring' || layer === 'headwear') {
+  if (layer === 'bag' || layer === 'shoes' || layer === 'accessory') {
     return '<svg class="wrail-hanger-svg is-hook" viewBox="0 0 120 44" aria-hidden="true">'
       + '<path d="M60 3 C60 1 65 1 65 6 C65 10 60 12 60 22 C60 27 55 29 55 25" fill="none" stroke="#a6814e" stroke-width="2.6" stroke-linecap="round"/>'
       + '<circle cx="60" cy="24" r="3" fill="#cfa76c"/>'
@@ -208,7 +208,7 @@ function setActiveIndex(idx){
 
 function supportsRail(wardMode, wardFilter){
   if (wardMode !== 'clothes') return false;
-  if (wardFilter === 'Giày' || wardFilter === 'Túi xách' || wardFilter === 'Trang sức') return false;
+  if (wardFilter === 'Giày' || wardFilter === 'Túi & Phụ kiện') return false;
   return true;
 }
 

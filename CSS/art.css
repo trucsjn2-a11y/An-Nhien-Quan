@@ -51,29 +51,29 @@
 .hot-trend-badge{position:absolute;top:6px;left:6px;z-index:2;padding:2px 6px;border-radius:999px;background:linear-gradient(135deg,#ff5e8a,#ff944d);color:#fff;font-size:10px;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 6px rgba(0,0,0,.28);pointer-events:none}
 .rack-item{position:relative}
 .rack-item .hot-trend-badge{top:4px;left:4px;font-size:9px;padding:1px 5px}
-.vip-order-box,.ward-vip-box{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff8ea,#f7ecda);border:1px solid #d9b882;font-size:12px;color:#3d281f}
+.vip-order-box,.ward-vip-box{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(255,204,102,.14),rgba(176,120,255,.12));border:1px solid rgba(255,210,120,.38);font-size:12px}
 .vip-order-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.vip-order-head b{color:#6e430b;font-size:13.5px}
-.vip-due{padding:2px 8px;border-radius:999px;background:#f3dfba;border:1px solid #d5ab66;color:#6a3f09;font-size:10.5px;font-weight:700;white-space:nowrap}
-.vip-order-meta{margin:0 0 8px;color:#543e33;line-height:1.48}
-.vip-order-meta strong{color:#2c1810;font-weight:700}
+.vip-order-head b{color:#ffe4a0;font-size:13px}
+.vip-due{padding:2px 7px;border-radius:999px;background:rgba(255,210,120,.2);color:#ffeaad;font-size:10.5px;font-weight:700;white-space:nowrap}
+.vip-order-meta{margin:0 0 8px;color:var(--muted);line-height:1.45}
+.vip-order-meta strong{color:#fff}
 .vip-order-actions{display:flex;gap:8px;flex-wrap:wrap}
 .vip-checklist{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px 0 9px;font-size:11.5px}
-.vip-check{padding:5px 8px;border-radius:7px;background:#efe3d0;border:1px solid #dccab0;color:#4f3b31;font-weight:500}
-.vip-check.ok{background:#dcf3e4;border:1px solid #8fd0a8;color:#185c34;font-weight:600}
-.upsell-card{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:linear-gradient(135deg,#edf8f1,#fdf3df);border:1px solid #96cfa9;margin-bottom:8px;color:#3d281f}
+.vip-check{padding:4px 7px;border-radius:7px;background:rgba(0,0,0,.18);color:var(--muted)}
+.vip-check.ok{background:rgba(76,196,128,.18);color:#b8f5cf}
+.upsell-card{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(116,220,175,.16),rgba(255,193,94,.14));border:1px solid rgba(116,220,175,.38);margin-bottom:8px}
 .upsell-card img{width:62px;height:62px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.08);padding:4px;flex:0 0 auto}
 .upsell-info{min-width:0;flex:1}
-.upsell-info b{display:block;font-size:13px;color:#2c1810}
+.upsell-info b{display:block;font-size:13px;color:#fff}
 .upsell-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
-.upsell-price{margin-top:4px;font-size:12.5px;color:#186137;font-weight:700}
+.upsell-price{margin-top:4px;font-size:12.5px;color:#9cf2c5;font-weight:700}
 .upsell-price s{color:var(--muted);font-weight:400;margin-right:6px}
 .product .product-buttons.has-flash .try-one{grid-column:auto}
-.product .product-buttons .btn-flash{background:#fde8d4;color:#8c3a06;border:1px solid #e09f67;border-radius:8px;cursor:pointer;font-weight:600}
+.product .product-buttons .btn-flash{background:rgba(255,148,77,.18);color:#ffd2a8;border:1px solid rgba(255,148,77,.42);border-radius:8px;cursor:pointer}
 .product .product-buttons .btn-flash:hover{background:rgba(255,148,77,.3)}
 .lb-stock-tag{display:inline-block;margin:3px 0 6px;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:600}
-.lb-stock-tag.ok{background:#dcf3e4;color:#185c34;border:1px solid #8fd0a8}
-.lb-stock-tag.miss{background:#fce7d4;color:#8f3c08;border:1px solid #e0a570}
+.lb-stock-tag.ok{background:rgba(76,196,128,.18);color:#b8f5cf}
+.lb-stock-tag.miss{background:rgba(255,148,77,.18);color:#ffd2a8}
 
 /* === v1.4.2 Dedicated VIP Tab Styles === */
 .vip-screen-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
@@ -81,7 +81,7 @@
 .vip-preview-stage{height:290px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:radial-gradient(circle at 50% 42%,rgba(255,220,180,.12),rgba(20,14,24,.55));overflow:hidden}
 .vip-preview-stage canvas{height:100%;width:auto;max-width:100%;object-fit:contain}
 .vip-preview-meta{margin:0;font-size:12px;color:var(--muted);text-align:center}
-.vip-main-card{padding:16px;border-radius:14px;background:linear-gradient(135deg,#fff8ea,#f7ecda);border:1px solid #d9b882;color:#3d281f}
+.vip-main-card{padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(255,204,102,.14),rgba(176,120,255,.12));border:1px solid rgba(255,210,120,.38)}
 .vip-main-card .vip-order-head{margin-bottom:8px}
 .vip-main-card .vip-order-head b{font-size:16px}
 .vip-main-card .vip-order-meta{font-size:13px;margin-bottom:12px}

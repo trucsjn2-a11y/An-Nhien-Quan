@@ -564,7 +564,7 @@
         if (isTrend(x.p.id)) s += 30;
         if (x.p.season === curSeason) s += 20;
         if (r.type === 'gown_wardrobe' && (x.p.layer === 'dress' || x.p.festival)) s += 40;
-        if (r.type === 'bag_tree' && (x.p.layer === 'bag' || x.p.layer === 'accessory' || x.p.layer === 'earring' || x.p.layer === 'headwear' || x.p.layer === 'shoes')) s += 40;
+        if (r.type === 'bag_tree' && (x.p.layer === 'bag' || x.p.layer === 'accessory' || x.p.layer === 'shoes')) s += 40;
         if (r.type === 'fold_table' && (x.p.layer === 'top' || x.p.layer === 'bottom')) s += 30;
         return s + (x.p.price || 0) * 0.01;
       };

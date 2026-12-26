@@ -87,12 +87,12 @@ items:[
 {id:'pendant_star',name:'Dây chuyền trăng sao bạc',type:'Phụ kiện',layer:'accessory',style:'Tối giản',cost:98,price:209,color:'Bạc sáng',size:'Free'},
 {id:'scarf_silk',name:'Khăn lụa cổ kem hoa văn',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:88,price:185,color:'Kem vàng',size:'Free'},
 {id:'scarf_rose',name:'Khăn lụa cổ hồng đất',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:90,price:189,color:'Hồng đất',size:'Free'},
-{id:'earring_pearl_drop',name:'Bông tai ngọc trai thả dáng',type:'Phụ kiện',layer:'earring',style:'Thanh lịch',cost:86,price:179,color:'Trắng ngọc',size:'Free'},
-{id:'earring_gold_hoop',name:'Bông tai khoen tròn vàng',type:'Phụ kiện',layer:'earring',style:'Tối giản',cost:78,price:165,color:'Vàng ánh',size:'Free'},
-{id:'earring_crystal_tassel',name:'Bông tai pha lê dáng dài',type:'Phụ kiện',layer:'earring',style:'Sang trọng',cost:112,price:235,color:'Bạc pha lê',size:'Free'},
-{id:'earring_ruby_heart',name:'Bông tai trái tim hồng ngọc',type:'Phụ kiện',layer:'earring',style:'Nữ tính',cost:98,price:205,color:'Đỏ ruby',size:'Free'},
-{id:'tiara_crystal_princess',name:'Vương miện pha lê công chúa',type:'Phụ kiện',layer:'headwear',style:'Sang trọng',cost:145,price:299,color:'Bạc pha lê',size:'Free'},
-{id:'hairpin_pearl_bow',name:'Cài tóc nơ ngọc trai kem',type:'Phụ kiện',layer:'headwear',style:'Nữ tính',cost:82,price:172,color:'Trắng ngọc',size:'Free'}
+{id:'earring_pearl_drop',name:'Bông tai ngọc trai thả dáng',type:'Phụ kiện',layer:'accessory',style:'Thanh lịch',cost:86,price:179,color:'Trắng ngọc',size:'Free'},
+{id:'earring_gold_hoop',name:'Bông tai khoen tròn vàng',type:'Phụ kiện',layer:'accessory',style:'Tối giản',cost:78,price:165,color:'Vàng ánh',size:'Free'},
+{id:'earring_crystal_tassel',name:'Bông tai pha lê dáng dài',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:112,price:235,color:'Bạc pha lê',size:'Free'},
+{id:'earring_ruby_heart',name:'Bông tai trái tim hồng ngọc',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:98,price:205,color:'Đỏ ruby',size:'Free'},
+{id:'tiara_crystal_princess',name:'Vương miện pha lê công chúa',type:'Phụ kiện',layer:'accessory',style:'Sang trọng',cost:145,price:299,color:'Bạc pha lê',size:'Free'},
+{id:'hairpin_pearl_bow',name:'Cài tóc nơ ngọc trai kem',type:'Phụ kiện',layer:'accessory',style:'Nữ tính',cost:82,price:172,color:'Trắng ngọc',size:'Free'}
 ,
 {id:'set_spring_sakura',name:'Bộ lụa hoa anh đào Xuân',type:'Đồ bộ',layer:'dress',style:'Nữ tính',color:'Hồng phấn',season:'Xuân',cost:192,price:389,size:'S–M',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
 {id:'set_spring_mint',name:'Bộ công sở xanh mint Xuân',type:'Đồ công sở',layer:'dress',style:'Thanh lịch',color:'Xanh bạc hà',season:'Xuân',cost:205,price:415,size:'S–L',note:'Đồ bộ thiết kế mùa Xuân phối sẵn đồng bộ.'},
@@ -355,7 +355,7 @@ weeklyTrends:[
  {id:'trend_street',icon:'',name:'Đường phố năng động',styles:['Đường phố'],layers:['outer','shoes'],bonus:0.22,desc:'Áo khoác, hoodie & giày cá tính được săn đón (+22% ngân sách).'},
  {id:'trend_chic',icon:'',name:'Thanh lịch công sở',styles:['Thanh lịch'],layers:['top','outer'],bonus:0.20,desc:'Sơ mi, blazer & phong cách thanh lịch bán rất chạy (+20% ngân sách).'},
  {id:'trend_basic',icon:'',name:'Tối giản hằng ngày',styles:['Cơ bản'],layers:['top','bottom'],bonus:0.18,desc:'Áo thun, quần suông cơ bản dễ phối đang lên ngôi (+18% ngân sách).'},
- {id:'trend_acc',icon:'',name:'Điểm nhấn phụ kiện',styles:['Thanh lịch','Nữ tính'],layers:['bag','accessory','earring','headwear','shoes'],bonus:0.25,desc:'Túi xách, giày & phụ kiện tạo điểm nhấn (+25% ngân sách).'},
+ {id:'trend_acc',icon:'',name:'Điểm nhấn phụ kiện',styles:['Thanh lịch','Nữ tính'],layers:['bag','accessory','shoes'],bonus:0.25,desc:'Túi xách, giày & phụ kiện tạo điểm nhấn (+25% ngân sách).'},
  {id:'trend_layer',icon:'',name:'Phối lớp cá tính',styles:['Đường phố','Thanh lịch'],layers:['outer','dress'],bonus:0.22,desc:'Áo khoác layer & đầm phối ngoài tăng mạnh sức mua (+22% ngân sách).'}
 ],
 seasons:[
