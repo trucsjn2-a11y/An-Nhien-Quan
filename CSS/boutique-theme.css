@@ -1779,3 +1779,75 @@ main > .screen:not(#shop){
 .wd-chip.active{background:linear-gradient(135deg,#c98a32,#a46a1c) !important;border-color:#8d5913 !important;color:#fff !important;font-weight:700 !important}
 
 .wh-badge{white-space:nowrap !important;width:auto !important;flex:0 0 auto !important;display:inline-flex !important;align-items:center !important}
+
+/* ==========================================================================
+   v7.13.31 — FULL CREAM-MODAL HIGH-CONTRAST FIX (Events, Morning Brief, VIP)
+   ========================================================================== */
+.rand-ev-tag{
+  background:#f4e2bf !important;
+  border:1px solid #cca25b !important;
+  color:#5e3708 !important;
+}
+.rand-ev-choice b,
+.story-choice-btn b{
+  color:#2f1d15 !important;
+}
+.rand-ev-choice small,
+.story-choice-btn small{
+  color:#5f4332 !important;
+}
+.mb-time{
+  background:#f4e2bf !important;
+  border:1px solid #cca25b !important;
+  color:#5e3708 !important;
+}
+.mb-item{
+  background:#fffaf0 !important;
+  border:1px solid #dec6a0 !important;
+}
+.mb-item small{
+  color:#8f5e1e !important;
+  font-weight:700 !important;
+}
+.mb-item b{
+  color:#2e1a12 !important;
+}
+.mb-item span{
+  color:#574236 !important;
+}
+.vip-order-box,
+.ward-vip-box,
+.vip-main-card{
+  background:linear-gradient(135deg,#fff8ea,#f7ecda) !important;
+  border:1px solid #d9b882 !important;
+  color:#3d281f !important;
+}
+.vip-order-head b{color:#6e430b !important}
+.vip-due{
+  background:#f3dfba !important;
+  border:1px solid #d5ab66 !important;
+  color:#6a3f09 !important;
+}
+.vip-order-meta{color:#543e33 !important}
+.vip-order-meta strong{color:#2c1810 !important;font-weight:700 !important}
+.vip-check{
+  background:#efe3d0 !important;
+  border:1px solid #dccab0 !important;
+  color:#4f3b31 !important;
+}
+.vip-check.ok{
+  background:#dcf3e4 !important;
+  border:1px solid #8fd0a8 !important;
+  color:#185c34 !important;
+  font-weight:600 !important;
+}
+.upsell-card{
+  background:linear-gradient(135deg,#edf8f1,#fdf3df) !important;
+  border:1px solid #96cfa9 !important;
+  color:#3d281f !important;
+}
+.upsell-info b{color:#2c1810 !important}
+.upsell-price{color:#186137 !important}
+.lb-stock-tag.ok{background:#dcf3e4 !important;color:#185c34 !important;border:1px solid #8fd0a8 !important}
+.lb-stock-tag.miss{background:#fce7d4 !important;color:#8f3c08 !important;border:1px solid #e0a570 !important}
+.product .product-buttons .btn-flash{background:#fde8d4 !important;color:#8c3a06 !important;border:1px solid #e09f67 !important;font-weight:600 !important}
