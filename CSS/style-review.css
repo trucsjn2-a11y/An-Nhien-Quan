@@ -1,0 +1,12 @@
+#styleReviewPanel{box-sizing:border-box;width:min(720px,94vw);max-height:90vh;max-height:90dvh;padding:18px;border:1px solid #dbbca8;border-radius:20px;background:#fffaf4;color:#503531;font:14px/1.45 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;margin:auto}
+#styleReviewPanel::backdrop{background:#23141299}
+#styleReviewPanel header,#reviewParts div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#styleReviewPanel header{font-size:18px;margin-bottom:12px}
+#styleReviewPanel button,#reviewTheme{font:inherit;background:#fff;border:1px solid #dec2ae;border-radius:10px;padding:7px 12px;color:#613c32;cursor:pointer}
+#reviewScore{font-size:17px;color:#934833;display:block;margin:10px 0}
+#reviewTip{background:#f7eadf;border-radius:12px;padding:12px}
+#reviewParts progress{width:100%;height:9px;accent-color:#a86049;margin-bottom:7px}
+#reviewPieces div{padding:7px 0;border-bottom:1px solid #ecdccf}
+#reviewPieces small{display:block;color:#765b51;font-size:12px}
+#styleReviewPanel section{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:580px){#styleReviewPanel section{grid-template-columns:1fr;gap:6px}#styleReviewPanel{padding:13px}}

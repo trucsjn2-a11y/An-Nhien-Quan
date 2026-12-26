@@ -1,0 +1,5 @@
+An Nhiên Boutique 7.14.0 — Giai đoạn 2
+Bản vá dùng cho 7.13.31. Giải nén và chép đè đúng cấu trúc. Bản đầy đủ chỉ cần giải nén và mở index.html.
+Trong Thay trang phục, bấm Đánh giá, chọn chủ đề. Xem điểm từng phần và thuộc tính từng món. Thay đổi chủ đề tại đây chỉ dùng để thử. Khi đăng bài, StyleFeed dùng chủ đề chọn lúc đăng và giữ điểm ẩn.
+Hợp chủ đề 35, phối màu 25, họa tiết 15, hoàn thiện 20, mùa và xu hướng 5. Trừ riêng nếu lệch hoàn cảnh. Không cộng vì giá cao. Các thuộc tính mới suy từ dữ liệu danh mục, không phân tích ảnh. Đấu thời trang, đơn VIP và studio giữ luật riêng.
+Giữ nguyên dữ liệu lưu. Để tiếp tục bản lưu, cập nhật tại cùng địa chỉ và trình duyệt.

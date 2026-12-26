@@ -197,7 +197,7 @@
         '<div class="c25-card">' +
           '<div class="c25-card-head"><h3>Kệ tạp chí thời trang</h3><small>Bắt nhịp xu hướng</small></div>' +
           (peeked && tr
-            ? '<div class="c25-quote">Tin thời trang ngày mai: Khách sẽ chuộng phong cách <b>' + tr.style + '</b>' + (tr.tag ? ' (' + tr.tag + ')' : '') + '!</div>'
+            ? '<div class="c25-quote">Tin thời trang ngày mai: Khách sẽ chuộng phong cách <b>' + (tr.name || (tr.styles && tr.styles.join(', ')) || 'Cơ bản') + '</b>' + (tr.bonus ? ' (+' + Math.round(tr.bonus * 100) + '%)' : '') + '!</div>'
             : '<div class="c25-quote">Kệ gỗ trưng bày nhiều ấn phẩm tạp chí thời trang mới nhất và túi hạt cà phê rang mộc.</div>') +
           '<button type="button" class="c25-act-btn primary full" id="c25ReadMagBtn" ' + (peeked ? 'disabled' : '') + '>' + (peeked ? 'Đã đọc tạp chí hôm nay' : 'Đọc tạp chí & xem xu hướng ngày mai (+10 XP · 15p)') + '</button>' +
         '</div>';

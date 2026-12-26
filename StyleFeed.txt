@@ -1,0 +1,7 @@
+An Nhiên Boutique 7.15.0
+Bản vá dành cho v7.14.0. Sao lưu tiến trình trước khi cập nhật. Giải nén đè vào thư mục game và giữ cùng địa chỉ chơi.
+Điện thoại > StyleFeed. Nút Hồ sơ để sửa tiểu sử, mở album và ghim bài. Bạn bè để theo dõi. Bấm tên tác giả để xem hồ sơ. Dạng thẻ có Chi tiết để xem món đồ, bình luận, thả tim, chia sẻ.
+Đăng bài dùng bộ hiện tại hoặc Lookbook. Có địa điểm, hashtag và gắn thẻ. Bạn bè gồm người theo dõi bởi bạn hoặc quan hệ từ 20. Giới hạn người xem mô phỏng trong game offline.
+Hợp đồng cần đúng món, địa điểm, chủ đề, công khai và còn hạn. Thương lượng tăng 20% thù lao, giảm 1 ngày. Mỗi lần quá hạn mất 2 danh tiếng.
+Mỗi 5 lượt thích tự nhiên của bài công khai tăng một người theo dõi. Từ 100 lượt thích, món chính có thể trở thành xu hướng đến hết 2 ngày tiếp theo. NPC đăng bài phối theo trên StyleFeed. Kiểm tra Hoạt động để phản hồi tranh luận.
+Bảng tin tối đa 24 bài, album giữ 30 bài mới nhất. Dữ liệu StyleFeed được nhập từ bản cũ và lưu theo tiến trình game. Không cần máy chủ. Điểm phối đồ vẫn ẩn.

@@ -341,6 +341,7 @@ function seasonIcon(){return ''}
 function isSeasonItem(p,day=state.day){return !!(p&&p.season&&p.season===curSeason(day).id)}
 function isTrendItem(p,day=state.day){
  if(!p||isPersonal(p))return false;
+ if(state.creatorTrend?.id===p.id&&state.creatorTrend.end>=day)return true;
  const tr=curTrend(day);
  return tr.styles.includes(p.style)||tr.layers.includes(p.layer);
 }
@@ -5765,7 +5766,7 @@ function showMorningBriefing(){
  const body='<div class="morning-brief">'+
   '<div class="mb-top"><span class="mb-time">07:00 · NGÀY '+state.day+'</span><b>Chào buổi sáng tại thành phố!</b></div>'+
   '<div class="mb-grid">'+
-   '<div class="mb-item"><small>Thời tiết & Xu hướng</small><b>'+w.label+'</b><span>Xu hướng: '+tr.style+(tr.tag?' ('+tr.tag+')':'')+'</span></div>'+
+   '<div class="mb-item"><small>Thời tiết & Xu hướng</small><b>'+w.label+'</b><span>Xu hướng: '+(tr.name||(tr.styles&&tr.styles.join(', '))||'Cơ bản')+(tr.bonus?' (+'+Math.round(tr.bonus*100)+'%)':'')+'</span></div>'+
    '<div class="mb-item"><small>Sự kiện & Lễ hội</small><b>'+(fest?fest.name:ev.name)+'</b><span>'+(fest?'Chuẩn bị Quốc phục lễ hội!':ev.desc)+'</span></div>'+
    '<div class="mb-item"><small>Khách thưởng hôm nay</small><b>'+(bonusVis>0?'+'+bonusVis+' khách đặt lịch ghé tiệm':'Nhịp khách tiêu chuẩn')+'</b><span>'+(activeNpcs.length?activeNpcs.length+' NPC thành phố đang hỗ trợ buff':'Trò chuyện NPC đạt 40đ để mở buff')+'</span></div>'+
    '<div class="mb-item"><small>Chủ đề Hội trường thời trang</small><b>'+theme.name+'</b><span>'+theme.want+'</span></div>'+
@@ -6181,7 +6182,7 @@ $('settings').onclick=()=>{
  };
  if($('giftCodeBtn'))$('giftCodeBtn').onclick=applyCode;
  if($('giftCodeInput'))$('giftCodeInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyCode();}};
- $('restart').onclick=()=>{modal('Xóa tiến trình?', '<p>Toàn bộ hàng, vốn và tiến độ sẽ trở về ban đầu.</p><div class="form-buttons"><button class="secondary" id="cancelRestart">Hủy</button><button class="primary" id="confirmRestart">Chơi mới</button></div>');$('cancelRestart').onclick=closeModal;$('confirmRestart').onclick=()=>{state=fresh();ensureDecorState(state);ensureLifeState(state);ensureExtraState(state);ensureStaffState(state);ensureDramaState(state);ensureIdentityState(state);ensureStoryState(state);ensureAtelierState(state);ensureSkillState(state);ensureTutorialState(state);ensureEventDeckState(state);ensureCompleteState(state);if(window.IsoShop&&typeof window.IsoShop.resetAll==='function')window.IsoShop.resetAll();if(window.Livestream&&window.Livestream.reset)window.Livestream.reset();picked=null;feedback='';save();closeModal();renderAvatar(true);setTab('shop');if(window.Livestream&&window.Livestream.updateButton)window.Livestream.updateButton();openNameModal(true)}}};
+ $('restart').onclick=()=>{modal('Xóa tiến trình?', '<p>Toàn bộ hàng, vốn và tiến độ sẽ trở về ban đầu.</p><div class="form-buttons"><button class="secondary" id="cancelRestart">Hủy</button><button class="primary" id="confirmRestart">Chơi mới</button></div>');$('cancelRestart').onclick=closeModal;$('confirmRestart').onclick=()=>{state=fresh();state.sfNew=true;ensureDecorState(state);ensureLifeState(state);ensureExtraState(state);ensureStaffState(state);ensureDramaState(state);ensureIdentityState(state);ensureStoryState(state);ensureAtelierState(state);ensureSkillState(state);ensureTutorialState(state);ensureEventDeckState(state);ensureCompleteState(state);if(window.IsoShop&&typeof window.IsoShop.resetAll==='function')window.IsoShop.resetAll();if(window.Livestream&&window.Livestream.reset)window.Livestream.reset();picked=null;feedback='';save();closeModal();renderAvatar(true);setTab('shop');if(window.Livestream&&window.Livestream.updateButton)window.Livestream.updateButton();openNameModal(true)}}};
 let calSelectedDay=null,calPage=null;
 function getCalendarDayEvents(d){
  const list=[];
@@ -6648,97 +6649,31 @@ window.PhoneContactsBridge={
  }
 };
 
+const reviewLook=(raw,tag)=>StyleReview.rate(raw||state.outfit,tag,{get:byId,season:p=>isSeasonItem(p),trend:p=>isTrendItem(p)});
+let reviewTheme='';
+$('styleReviewBtn').onclick=()=>{
+ const panel=$('styleReviewPanel'),select=$('reviewTheme');
+ function refresh(){
+  const r=reviewLook(state.outfit,reviewTheme);
+  select.value=r.tag;
+  $('reviewScore').textContent=r.score+'/100 · '+r.rank;
+  $('reviewTip').textContent=r.tip;
+  $('reviewParts').innerHTML=r.parts.map(([title,v,max])=>'<div><span>'+title+'</span><b>'+v+'/'+max+'</b><progress max="'+max+'" value="'+v+'"></progress></div>').join('')+(r.penalty?'<p>Trừ '+r.penalty+' điểm do lệch hoàn cảnh</p>':'');
+  $('reviewPieces').replaceChildren(...r.pieces.map(p=>{
+   const el=document.createElement('div'),name=document.createElement('b'),info=document.createElement('small');
+   name.textContent=p.name;
+   info.textContent=[p.style,p.color,p.tone,p.pattern,p.use,p.season||'Quanh năm'].filter(Boolean).join(' · ');
+   el.append(name,info);return el;
+  }));
+ }
+ select.replaceChildren(...Object.keys(StyleReview.themes).map(t=>new Option(t,t)));
+ select.onchange=()=>{reviewTheme=select.value;refresh()};
+ refresh();panel.showModal();
+};
+
 window.HomeBridge={
  getState:()=>state,
- evalSocialOutfit:(rawOutfit,styleTag)=>{
-  const o=Fitting.normalize(rawOutfit||state.outfit);
-  const allIds=Fitting.wearing(o);
-  const sellIds=allIds.filter(id=>!isPersonal(byId(id)));
-  const worn=sellIds.map(byId).filter(Boolean);
-  let score=0;
-  // 1. Completeness (max 35)
-  const hasDress=!!o.dress,hasTop=!!o.top,hasBottom=!!o.bottom;
-  if(hasDress||(hasTop&&hasBottom))score+=18;
-  else if(hasTop||hasBottom)score+=8;
-  if(o.shoes)score+=6;
-  if(o.bag)score+=5;
-  let extra=0;
-  if(o.outer)extra+=2;
-  if(o.accessory)extra+=2;if(o.earring)extra+=2;if(o.headwear)extra+=2;
-  if(o.hair&&o.hair!=='default_bob')extra+=1;
-  if(o.makeup&&(o.makeup.lip||o.makeup.blush||o.makeup.eye))extra+=1;
-  score+=Math.min(6,extra);
-
-  // 2. Style tag match (max 28)
-  const mainStyle=outfitStyle(o)||'Cơ bản';
-  const tagMap={
-    'Thanh lịch':['Thanh lịch','Công sở','Tối giản','Nhẹ nhàng'],
-    'Dạo phố':['Dạo phố','Trẻ trung','Tối giản','Cơ bản','Dễ thương'],
-    'Tiệc tối':['Tiệc tối','Sang trọng','Dự tiệc','Đồ cưới','Quyến rũ','Lễ hội'],
-    'Cổ điển':['Cổ điển','Việt phục','Quốc phục','Hoài cổ','Lễ hội'],
-    'Năng động':['Năng động','Thể thao','Dạo phố','Trẻ trung','Cá tính']
-  };
-  const accept=tagMap[styleTag]||[styleTag];
-  const exactMain=accept.includes(mainStyle);
-  const matchCnt=worn.filter(p=>p.style&&accept.includes(p.style)).length;
-  if(exactMain)score+=18;
-  else if(matchCnt>0)score+=10;
-  if(matchCnt>=2)score+=10;
-  else if(matchCnt===1&&exactMain)score+=4;
-
-  // 3. Color harmony (max 15, penalty for clashing brights)
-  const getTone=(id)=>{
-    const k=String(id||'').toLowerCase();
-    if(/white|ivory|cream|milk|snow|black|charcoal|dark|jet|gray|grey|beige|camel|mocha|brown|khaki|navy|denim|silver|champagne/.test(k))return 'neutral';
-    if(/pink|rose|sakura|blush|peach|lotus|mint|sage|sky|lilac|lavender|butter|pastel|baby/.test(k))return 'pastel';
-    if(/red|wine|ruby|crimson|berry|tet|noel|coral|orange|terracotta|gold|yellow/.test(k))return 'warm_bold';
-    if(/emerald|jade|forest|olive|blue|indigo|purple|violet/.test(k))return 'cool_bold';
-    return 'neutral';
-  };
-  const garmentIds=[o.dress,o.top,o.bottom,o.outer,o.shoes,o.bag].filter(Boolean);
-  const tones=garmentIds.map(getTone);
-  const nonNeutral=tones.filter(t=>t!=='neutral');
-  const uniqBold=new Set(nonNeutral.filter(t=>t==='warm_bold'||t==='cool_bold'));
-  if(garmentIds.length>=2){
-    if(uniqBold.size>=2&&nonNeutral.length>=3)score-=5;
-    else if(nonNeutral.length<=2)score+=14;
-    else if(new Set(nonNeutral).size===1)score+=15;
-    else score+=9;
-  }else if(garmentIds.length===1){
-    score+=6;
-  }
-
-  // 4. Trend, season & craftsmanship (max 22)
-  const totalCost=worn.reduce((s,p)=>s+(p.cost||75),0);
-  score+=Math.min(10,Math.round(totalCost/65));
-  if(worn.some(p=>isTrendItem(p)))score+=7;
-  if(worn.some(p=>isSeasonItem(p)))score+=5;
-
-  // 5. Context mismatch penalties (sleepwear / swimwear / mismatched formal-sport)
-  const idsJoined=garmentIds.join(' ').toLowerCase();
-  const isSleep=/sleep_|pajama|robe/.test(idsJoined);
-  const isSwim=/swim_|bikini|sarong/.test(idsJoined);
-  const isSport=/sport_|track|hoodie|sneakers/.test(idsJoined);
-  const isFormal=/wedding_|viet_|aodai|ballgown|evening|gala/.test(idsJoined);
-  let mismatchReason='';
-  if(isSleep){
-    score-=30;
-    mismatchReason='sleep';
-  }else if(isSwim){
-    score-=(styleTag==='Năng động'||styleTag==='Dạo phố'?18:32);
-    mismatchReason='swim';
-  }else if(isSport&&(styleTag==='Tiệc tối'||styleTag==='Cổ điển')){
-    score-=20;
-    mismatchReason='sport_formal';
-  }else if(isFormal&&styleTag==='Năng động'){
-    score-=20;
-    mismatchReason='formal_sport';
-  }
-
-  score=Math.max(12,Math.min(100,Math.round(score)));
-  const repReward=score>=86?5:(score>=72?4:(score>=52?3:2));
-  return {score,pieceCount:allIds.length,detectedStyle:mainStyle,repReward,mismatchReason,bodyShape:state.bodyShape||'standard'};
- },
+ evalSocialOutfit:(rawOutfit,styleTag)=>({...reviewLook(rawOutfit,styleTag),bodyShape:state.bodyShape||'standard'}),
   getLife:()=>ensureLifeState(state),
  getHome:()=>homes.find(x=>x.id===ensureLifeState(state).homeId)||homes[0],
  getHomes:()=>homes,

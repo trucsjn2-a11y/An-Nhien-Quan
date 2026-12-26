@@ -230,36 +230,125 @@ let composeState = {
 let liveTimer = null;
 let activeFeedContainer = null;
 
-function safeLoad() {
-  if (store) return store;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.posts)) {
-        store = parsed;
-        return store;
-      }
-    }
-  } catch (e) {}
-  store = {
-    posts: [],
-    lastSeedKey: '',
-    initialSeeded: false,
-    unseenCount: 0,
-    postedCountByDay: {},
-    seq: 1
-  };
-  return store;
+const sfState=()=>window.HomeBridge?.getState?.();
+const sfPeople=()=>Object.values(getContactsMap()).filter(c=>c.id&&c.name);
+const sfName=id=>getContactsMap()[id]?.name||id;
+const sfItems=p=>p.outfit?Fitting.wearing(Fitting.normalize(p.outfit)).filter(id=>!(p.outfit.outer?.startsWith('hoodie')&&id===p.outfit.top)).map(id=>window.FASHION.items.find(x=>x.id===id)).filter(Boolean):[];
+function sf(){
+ const st=safeLoad();
+ return st.network ||= {following:[],fans:0,bio:'',news:[],album:[],jobs:0,events:0};
+}
+function sfNews(msg){const s=sf();s.news.unshift('Ngày '+getGameClock().day+' · '+msg);s.news.length=Math.min(25,s.news.length)}
+function sfJob(day){
+ const s=sf();
+ if(s.job?.status==='active'&&day>s.job.end){s.job.status='expired';sfNews('Trễ hẹn với '+s.job.brand+' · mất 2 danh tiếng');window.HomeBridge?.addRep?.(-2)}
+ if(!s.job||s.job.status!=='active'&&day>s.job.day){
+ const [brand,id,venue,tag]=[['Mộc','tee','cafe','Dạo phố'],['Hạ','floral','park','Thanh lịch'],['Chàm','jeans','mall','Năng động']][(day-1)%3];
+ s.job={brand,id,venue,tag,day,end:day+2,status:'offer',fee:150+Math.min(600,Math.floor(s.fans/5))};
+ }
+ return s.job
+}
+function sfGrowth(p,day){
+ if(!p.publicPost)return;
+ const s=sf(),gain=Math.floor(p.organicLikes/5)-(p.newFans||0);
+ if(gain>0){s.fans+=gain;p.newFans=(p.newFans||0)+gain}
+ if(p.organicLikes>=100&&!p.breakout){
+ p.breakout=true;const item=sfItems(p).find(x=>['dress','top','outer'].includes(x.layer));
+ if(item&&sfState()){sfState().creatorTrend={id:item.id,end:day+2,outfit:p.outfit,tag:p.styleTag};sfNews(item.name+' lên xu hướng đến hết ngày '+(day+2))}
+ if(!s.event&&s.eventDay!==day){s.event='credit';s.eventDay=day;sfNews('Có tranh luận về nguồn cảm hứng của bộ phối. Mở Hoạt động để phản hồi.')}
+ }
+}
+let sfVenue='shop',sfTag='',sfHash='',sfPrivate=false;
+function sfCompose(root){
+ const button=root.querySelector('#ipsPublishBtn');if(!button)return;
+ const card=document.createElement('div');card.className='sf5';
+ card.innerHTML='<label>Địa điểm<select id="sfVenue"></select></label><label>Gắn thẻ<select id="sfTag"></select></label><label>Hashtag<input id="sfHash" maxlength="48" placeholder="#GuCuaToi"></label><label>Người xem<select id="sfAudience"><option value="all">Công khai</option><option value="friends">Bạn bè · giới hạn tương tác</option></select></label>';
+ button.before(card);
+ const v=card.querySelector('#sfVenue'),t=card.querySelector('#sfTag'),h=card.querySelector('#sfHash'),a=card.querySelector('#sfAudience');
+ v.add(new Option('An Nhiên Boutique','shop'));Object.entries(VENUE_LABELS).forEach(([k,l])=>v.add(new Option(l,k)));
+ t.add(new Option('Không gắn thẻ',''));sfPeople().forEach(c=>t.add(new Option(c.name,c.id)));
+ v.value=sfVenue;t.value=sfTag;h.value=sfHash;a.value=sfPrivate?'friends':'all';
+ v.onchange=()=>sfVenue=v.value;t.onchange=()=>sfTag=t.value;h.oninput=()=>sfHash=h.value;a.onchange=()=>sfPrivate=a.value==='friends';
+}
+function sfPublish(p,clk){
+ const s=sf(),j=sfJob(clk.day);
+ p.publicPost=!sfPrivate;p.day=clk.day;p.minute=clk.hour*60+clk.min;
+ p.venueId=sfVenue;if(VENUE_LABELS[sfVenue]){p.venueName=VENUE_LABELS[sfVenue];p.backdrop=VENUE_BACKDROPS[sfVenue]}
+ const tags=(sfHash.match(/[\p{L}\p{M}\d_]+/gu)||[]).slice(0,4).map(x=>'#'+x);
+ p.caption+=[...tags,sfTag?'@'+sfName(sfTag):'',sfPrivate?'· Bạn bè':''].filter(Boolean).map(x=>' '+x).join('');
+ if(sfPrivate){p.targetLikes=Math.min(8,p.targetLikes,sfPeople().filter(c=>s.following.includes(c.id)||window.HomeBridge?.getCityNpcRel?.(c.id)>=20).length);p.pendingComments=p.pendingComments.filter(c=>s.following.includes(c.authorId)||window.HomeBridge?.getCityNpcRel?.(c.authorId)>=20)}
+ else{
+ p.targetLikes+=Math.min(100,Math.floor(s.fans/10))+(clk.hour>=18?8:0);
+ if(sfTag&&getContactsMap()[sfTag])p.pendingComments.unshift({authorId:sfTag,authorName:sfName(sfTag),text:'Cảm ơn đã gắn thẻ mình! Hẹn hôm nào đi chụp chung nhé.',unlockSec:4});
+ if(j.status==='active'&&j.venue===sfVenue&&j.tag===p.styleTag&&sfItems(p).some(x=>x.id===j.id)){
+ j.status='paid';j.day=clk.day;s.jobs++;sfNews(j.brand+' đã thanh toán '+j.fee+'.000đ');window.HomeBridge.addCash(j.fee);window.HomeBridge.toast('Hoàn thành hợp đồng · +'+j.fee+'.000đ')}
+ }
+ s.album.unshift(p);s.album=s.album.slice(0,30);sfTag='';sfVenue='shop';sfHash='';sfPrivate=false
+}
+function sfMount(root,back){
+ const s=sf(),st=safeLoad(),day=getGameClock().day;
+ const bar=document.createElement('div');bar.className='sf5 sfNav';
+ bar.innerHTML='<button data-hub="me">Hồ sơ · '+s.fans+'</button><button data-hub="people">Bạn bè</button><button data-hub="job">Hợp đồng</button><button data-hub="news">Hoạt động'+(s.event?' •':'')+'</button>';
+ root.querySelector('.ips-scroll').prepend(bar);
+ const e=escHtml;
+ function open(page,id){
+ let d=document.getElementById('sfDialog');
+ if(!d){d=document.createElement('dialog');d.id='sfDialog';d.className='sf5';document.body.append(d);d.onclose=()=>{d.remove();if(root.isConnected&&root.querySelector('#ipsOpenCompose'))renderFeed(root,back)}}
+ let html='',title='',registry={};
+ const posts=[...new Map([...s.album,...st.posts].map(p=>[p.id,p])).values()];
+ const p=posts.find(p=>p.id===id);
+ function album(arr){return '<div class="sfAlbum">'+arr.map((q,i)=>{
+ const k='sf'+i;if(q.outfit)registry[k]={outfit:q.outfit,bodyShape:q.bodyShape||'standard'};
+ return '<button data-post="'+e(q.id)+'">'+(q.outfit?'<canvas width="180" height="300" class="ips-outfit-canvas" data-ips-outfit-key="'+k+'"></canvas>':'<img src="'+e(q.authorAvatar)+'">')+e(q.styleTag)+' · ♥ '+q.likes+'</button>'
+ }).join('')+'</div>'}
+ if(page==='me'){
+ title='Trang cá nhân';html='<b>'+e(document.getElementById('brandPlayerName')?.textContent||'An Nhiên')+'</b><p>'+(s.fans>=10000?'Fashion Blogger':s.fans>=1000?'Người có sức ảnh hưởng':s.fans>=100?'Gương mặt triển vọng':'Người mới')+' · '+s.fans+' người theo dõi · Đang theo dõi '+s.following.length+' · '+s.jobs+' hợp đồng</p><label>Tiểu sử<input maxlength="90" id="sfBio" value="'+e(s.bio)+'"></label><button data-do="bio">Lưu tiểu sử</button><h4>Album gần đây</h4>'+album(posts.filter(q=>q.isPlayer).sort((a,b)=>Number(b.id===s.pin)-Number(a.id===s.pin)))}
+ if(page==='people'){title='Cộng đồng';html=sfPeople().map(c=>'<button data-person="'+e(c.id)+'">'+e(c.name)+(s.following.includes(c.id)?' ✓':'')+'</button>').join(' ')||'Chưa có liên hệ.'}
+ if(page==='person'){const c=getContactsMap()[id]||{};title=c.name||id;html='<p>'+e(c.job)+' · '+e(c.favStyle||st.posts.find(q=>q.authorId===id)?.styleTag||'Chưa có bài')+'</p><button data-do="follow">'+(s.following.includes(id)?'Bỏ theo dõi':'Theo dõi')+'</button>'+album(posts.filter(q=>q.authorId===id))}
+ if(page==='job'){title='Hợp đồng quảng cáo';const j=sfJob(day),it=window.FASHION.items.find(x=>x.id===j.id);
+ html='<b>'+j.brand+' · '+j.fee+'.000đ</b><p>Đăng công khai với '+e(it.name)+' tại '+e(VENUE_LABELS[j.venue])+', chọn chủ đề '+j.tag+'. Hạn hết ngày '+j.end+'.</p>'+({offer:'<button data-do="accept">Nhận lời</button> <button data-do="deal">Thương lượng +20% · rút ngắn 1 ngày</button> <button data-do="decline">Từ chối</button>',paid:'Đã thanh toán',active:'Đang thực hiện',expired:'Đã quá hạn',declined:'Đã từ chối'})[j.status];safeSave()}
+ if(page==='news'){title='Hoạt động';html=(s.event?'<p>Một tài khoản cho rằng bạn sao chép mẫu phối. Bạn muốn trả lời thế nào?</p><button data-do="credit">Chia sẻ nguồn cảm hứng · +2 danh tiếng</button> <button data-do="quiet">Để tranh luận lắng xuống</button>':'')+s.news.map(n=>'<p>'+e(n)+'</p>').join('')||'Chưa có thông báo.'}
+ if(page==='post'&&p){title=p.authorName;html='<p>'+e(p.caption)+'</p>'+album([p])+(p.isPlayer?'<button data-do="pin">'+(s.pin===id?'Bỏ ghim':'Ghim lên hồ sơ')+'</button>':'')+' <button data-do="share">'+(p.shared?'Đã chia sẻ đến bạn bè':'Chia sẻ đến bạn bè')+'</button>'+sfItems(p).map(x=>'<p>'+e(x.name)+' · '+e(x.color)+' · '+e(x.style)+'</p>').join('')+'<h4>Bình luận</h4>'+p.comments.map((c,i)=>'<p><b>'+e(c.authorName)+'</b> '+e(c.text)+' <button data-heart="'+i+'">'+(c.heart?'♥':'♡')+'</button></p>').join('')+'<input id="sfReply" maxlength="140" placeholder="Viết bình luận"><button data-do="reply">Gửi</button>'}
+ d.innerHTML='<header><strong>'+e(title)+'</strong><button data-do="close">Đóng</button></header>'+html;
+ if(!d.open)d.showModal();renderOutfitCanvases(d,registry);
+ d.onclick=ev=>{
+ const b=ev.target.closest('button');if(!b)return;const a=b.dataset.do;
+ if(a==='close')return d.close();
+ if(b.dataset.person)return open('person',b.dataset.person);
+ if(b.dataset.post)return open('post',b.dataset.post);
+ if(a==='bio'){s.bio=d.querySelector('#sfBio').value.trim();safeSave();return d.close()}
+ if(a==='follow')s.following=s.following.includes(id)?s.following.filter(x=>x!==id):[...s.following,id];
+ if(a==='pin')s.pin=s.pin===id?'':id;
+ if(a==='reply'){const text=d.querySelector('#sfReply').value.trim();if(!text)return;p.comments.push({authorId:'player',authorName:'Bạn',text});p.comments=p.comments.slice(-40)}
+ if(b.dataset.heart!=null){const c=p.comments[+b.dataset.heart];c.heart=!c.heart}
+ if(a==='share'&&!p.shared){
+ const friends=sfPeople().filter(c=>c.id!==p.authorId&&(s.following.includes(c.id)||window.HomeBridge?.getCityNpcRel?.(c.id)>=20));
+ if(!friends.length){window.HomeBridge.toast('Hãy theo dõi một người bạn khác trước khi chia sẻ.');return}
+ p.shared=true;sfNews('Đã chia sẻ bài của '+p.authorName+' với '+friends.length+' người');
+ const c=friends[0];p.comments.push({authorId:c.id,authorName:c.name,text:'Mình vừa xem bài bạn gửi. '+(p.styleTag==='Tiệc tối'?'Bộ này lên đèn chắc đẹp lắm!':'Hôm nào cùng thử phong cách này nhé!')});
+ if(p.publicPost)p.targetLikes+=5
+ }
+ if(['deal','accept','decline'].includes(a)&&s.job.status==='offer'){s.job.status=a==='decline'?'declined':'active';if(a==='deal'){s.job.end--;s.job.fee=Math.round(s.job.fee*1.2)}}
+ if(s.event&&['credit','quiet'].includes(a)){s.event='';s.events++;sfNews(a==='credit'?'Đã giải thích nguồn cảm hứng.':'Cuộc tranh luận đã khép lại.');if(a==='credit')window.HomeBridge.addRep(2)}
+ safeSave();open(page,id)
+ };
+ }
+ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.hub));
+ root.querySelectorAll('[data-sfpost]').forEach(b=>b.onclick=()=>open('post',b.dataset.sfpost));
+ root.querySelectorAll('[data-sfauthor]').forEach(b=>b.onclick=()=>open(b.dataset.sfauthor==='player'?'me':'person',b.dataset.sfauthor));
 }
 
-function safeSave() {
-  if (!store) return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch (e) {}
+function safeLoad(){
+ const gs=sfState();
+ if(gs?.styleFeed5){store=gs.styleFeed5;if(store.network&&!store.linked5){store.network.album=store.network.album.map(q=>store.posts.find(p=>p.id===q.id)||q);Object.defineProperty(store,'linked5',{value:true})}return store}
+ if(!gs&&store)return store;
+ let old;
+ try{if(!gs?.sfNew)old=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch{}
+ store=old&&Array.isArray(old.posts)?old:{posts:[],lastSeedKey:'',initialSeeded:false,unseenCount:0,postedCountByDay:{},seq:1};
+ if(gs)gs.styleFeed5=store;
+ return store
 }
-
+function safeSave(){if(sfState()){sfState().styleFeed5=store;window.HomeBridge.save()}else if(store)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store))}catch{}}
 function cloneOutfit(o) {
   if (!o || typeof o !== 'object') return null;
   try {
@@ -283,7 +372,7 @@ function getGameClock() {
       }
     } catch (e) {}
   }
-  const dayEl = document.getElementById('day');
+  const dayEl = window.HomeBridge?.getShopClock ? null : document.getElementById('day');
   if (dayEl && dayEl.textContent) {
     const d = parseInt(dayEl.textContent.replace(/\D+/g, ''), 10);
     if (Number.isFinite(d) && d > 0) day = d;
@@ -417,8 +506,9 @@ function syncLiveEngagement(nowMs) {
   const newlyAddedByPost = {};
 
   for (const p of st.posts) {
-    if (!p.isPlayer || !p.createdAtMs || !p.targetLikes) continue;
-    const elapsedSec = Math.max(0, (now - p.createdAtMs) / 1000);
+    if (!p.isPlayer || !p.createdAtMs || (!p.targetLikes&&!p.pendingComments?.length)) continue;
+    const clock=getGameClock();
+    const elapsedSec = Math.max(0, (now - p.createdAtMs) / 1000,p.day?((clock.day-p.day)*1440+clock.hour*60+clock.min-p.minute)*.5:0);
     // Smooth exponential approach to targetLikes over ~115s
     let organicLikes;
     if (elapsedSec >= 115) {
@@ -432,6 +522,7 @@ function syncLiveEngagement(nowMs) {
     const prevOrganic = p.organicLikes || 0;
     if (organicLikes > prevOrganic) {
       p.organicLikes = organicLikes;
+      sfGrowth(p,clock.day);
       p.likes = organicLikes + (p.likedByMe ? 1 : 0);
       anyChanged = true;
     }
@@ -442,6 +533,7 @@ function syncLiveEngagement(nowMs) {
         if (elapsedSec >= (cm.unlockSec || 0)) {
           const added = { authorId: cm.authorId, authorName: cm.authorName, text: cm.text };
           p.comments.push(added);
+          if(p.publicPost)sfNews(cm.authorName+' đã bình luận về bộ '+p.styleTag);
           if (!newlyAddedByPost[p.id]) newlyAddedByPost[p.id] = [];
           newlyAddedByPost[p.id].push(added);
           anyChanged = true;
@@ -481,6 +573,7 @@ function ensureLiveTimer(containerEl) {
     }
     const res = syncLiveEngagement();
     if (res.anyChanged) {
+      const fans=activeFeedContainer.querySelector('[data-hub=me]');if(fans)fans.textContent='Hồ sơ · '+sf().fans;
       const st = safeLoad();
       let hadNewComment = false;
       for (const p of st.posts) {
@@ -666,13 +759,17 @@ function tickFeed() {
     changed = true;
   } else if (st.lastSeedKey !== seedKey) {
     const idx = (clk.day * 3 + (clk.period === 'morning' ? 0 : clk.period === 'afternoon' ? 1 : 2)) % NPC_FEED_TEMPLATES.length;
-    st.posts.unshift(createNpcPost(idx, clk));
+    const npc=createNpcPost(idx,clk),tr=sfState()?.creatorTrend;
+    if(tr&&tr.end>=clk.day){npc.outfit=cloneOutfit(tr.outfit);npc.caption='Thử phối theo An Nhiên hôm nay! #GuAnNhien';npc.styleTag=tr.tag}
+    if(sf().following.includes(npc.authorId))sfNews(npc.authorName+' vừa đăng bài mới');
+    st.posts.unshift(npc);
     if (st.posts.length > 24) st.posts = st.posts.slice(0, 24);
     st.lastSeedKey = seedKey;
     st.unseenCount = Math.min(9, (st.unseenCount || 0) + 1);
     safeSave();
     changed = true;
   }
+  if(sf().job?.status==="active"&&clk.day>sf().job.end){sfJob(clk.day);safeSave()}
   syncLiveEngagement();
   updateBadge();
   return changed;
@@ -797,13 +894,14 @@ function publishPlayerPost() {
     pendingComments
   };
 
+  sfPublish(post,clk);
   st.posts.unshift(post);
   if (st.posts.length > 24) st.posts = st.posts.slice(0, 24);
 
   if (!st.postedCountByDay) st.postedCountByDay = {};
   const todayCnt = st.postedCountByDay[clk.day] || 0;
   let rewardMsg = '';
-  if (todayCnt < 2) {
+  if(!post.publicPost){rewardMsg='Bài dành cho bạn bè · không tính thưởng công khai'}else if (todayCnt < 2) {
     st.postedCountByDay[clk.day] = todayCnt + 1;
     const repGain = evalRes.repReward || 3;
     const moodGain = evalRes.score >= 75 ? 5 : 3;
@@ -920,6 +1018,7 @@ function renderCompose(containerEl, onBackHome) {
   if (ta) {
     ta.oninput = () => { composeState.customCaption = ta.value; };
   }
+  sfCompose(containerEl);
   const pubBtn = containerEl.querySelector('#ipsPublishBtn');
   if (pubBtn) {
     pubBtn.onclick = () => {
@@ -944,6 +1043,7 @@ function renderFeed(containerEl, onBackHome) {
   const registry = {};
 
   const filtered = st.posts.filter(p => {
+    if(feedFilter==='follow')return sf().following.includes(p.authorId);
     if (feedFilter === 'mine') return !!p.isPlayer;
     if (feedFilter === 'trend') return p.likes >= 25 || (p.outfitScore && p.outfitScore >= 75) || !!p.isPlayer;
     return true;
@@ -951,7 +1051,7 @@ function renderFeed(containerEl, onBackHome) {
 
   const tabs = [
     ['all', 'Tất cả (' + st.posts.length + ')'],
-    ['trend', 'Nổi bật'],
+    ['trend', 'Nổi bật'],['follow','Theo dõi'],
     ['mine', 'Bài của tôi']
   ];
 
@@ -963,7 +1063,7 @@ function renderFeed(containerEl, onBackHome) {
       '<div class="ips-grid-2">' +
         filtered.map(p => {
           let visHtml = '<img class="ips-gt-av" src="' + p.authorAvatar + V + '" alt="">';
-          if (p.isPlayer && p.outfit) {
+          if (p.outfit) {
             const gKey = 'grid_' + p.id;
             registry[gKey] = { outfit: p.outfit, bodyShape: p.bodyShape || 'standard' };
             visHtml = '<div class="ips-gt-outfit-wrap"><canvas class="ips-outfit-canvas" data-ips-outfit-key="' + gKey + '"></canvas></div>';
@@ -987,7 +1087,7 @@ function renderFeed(containerEl, onBackHome) {
         filtered.map(p => {
           let avHtml = '<img class="ips-av" src="' + p.authorAvatar + V + '" alt="">';
           let visPortHtml = '<img class="ips-vis-port" src="' + p.authorAvatar + V + '" alt="">';
-          if (p.isPlayer && p.outfit) {
+          if (p.outfit) {
             const avKey = 'av_' + p.id;
             const visKey = 'vis_' + p.id;
             registry[avKey] = { outfit: p.outfit, bodyShape: p.bodyShape || 'standard' };
@@ -1000,18 +1100,19 @@ function renderFeed(containerEl, onBackHome) {
             '<article class="ips-card" id="ips_post_' + p.id + '">' +
               '<div class="ips-card-head">' +
                 avHtml +
-                '<div class="ips-author">' +
+                '<div class="ips-author" data-sfauthor="'+escHtml(p.authorId)+'">' +
                   '<b>' + escHtml(p.authorName) + '</b>' +
                   '<small>' + escHtml(p.venueName) + ' · ' + escHtml(p.timeLabel) + '</small>' +
                 '</div>' +
                 '<span class="ips-style-pill">' + escHtml(p.styleTag) + '</span>' +
               '</div>' +
-              '<div class="ips-visual' + (p.isPlayer && p.outfit ? ' is-player-vis' : '') + '">' +
+              '<div class="ips-visual' + (p.outfit ? ' is-player-vis' : '') + '">' +
                 '<img class="ips-vis-bg" src="' + p.backdrop + V + '" alt="">' +
                 visPortHtml +
                 '<span class="ips-vis-badge">' + escHtml(p.isPlayer ? 'An Nhiên Lookbook' : 'StyleFeed') + '</span>' +
               '</div>' +
               '<p class="ips-caption">' + escHtml(p.caption) + '</p>' +
+              '<button type="button" class="sfOpen" data-sfpost="'+escHtml(p.id)+'">Chi tiết · Trả lời · Chia sẻ</button>'+
               (p.rewardNote ? '<div class="ips-reward-pill">' + escHtml(p.rewardNote) + '</div>' : '') +
               '<div class="ips-actions">' +
                 '<button type="button" class="ips-act-btn' + (p.likedByMe ? ' is-liked' : '') + '" data-ips-like="' + p.id + '">' +
@@ -1054,6 +1155,7 @@ function renderFeed(containerEl, onBackHome) {
     '<div class="ips-scroll">' + bodyHtml + '</div>';
 
   renderOutfitCanvases(containerEl, registry);
+  sfMount(containerEl,onBackHome);
   ensureLiveTimer(containerEl);
 
   const backBtn = containerEl.querySelector('#ipsBackHome');
